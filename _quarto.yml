@@ -1,0 +1,43 @@
+project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "Python-ийн нэг мөртүүд: Товч бөгөөд агуулга сайтай код"
+  subtitle: "Python One-Liners / Однострочники Python — Кристиан Майер (Christian Mayer)"
+  author: "Кристиан Майер (Christian Mayer)"
+  date: "2026-12-04"
+  chapters:
+    - index.qmd
+    - intro.qmd
+    - ch01-python-refresher.qmd
+    - ch02-python-tricks.qmd
+    - ch03a-data-science-part1.qmd
+    - ch03b-data-science-part2.qmd
+    - ch04a-machine-learning-part1.qmd
+    - ch04b-machine-learning-part2.qmd
+    - ch05-regex.qmd
+    - ch06a-algorithms-part1.qmd
+    - ch06b-algorithms-part2.qmd
+    - afterword.qmd
+
+crossref:
+  fig-title: "Зураг"
+  tbl-title: "Хүснэгт"
+
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    toc: true
+    toc-depth: 3
+    number-sections: false
+    html-math-method: mathjax
+  pdf:
+    documentclass: scrreprt
+    pdf-engine: xelatex
+    mainfont: "Times New Roman"
+    sansfont: "Arial"
+    monofont: "Consolas"
+    toc: true
+    number-sections: false
