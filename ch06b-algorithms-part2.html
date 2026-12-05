@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>6. Алгоритмууд (2-р хэсэг) – Python-ийн нэг мөртүүд: Товч бөгөөд агуулга сайтай код</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./afterword.html" rel="next">
+<link href="./ch06a-algorithms-part1.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-8575377b15774f46c10fa1d7752ca172.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ch06b-algorithms-part2.html">6. Алгоритмууд (2-р хэсэг)</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Python-ийн нэг мөртүүд: Товч бөгөөд агуулга сайтай код</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Номын тухай</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Удиртгал ба зохиогчийн тухай</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch01-python-refresher.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1. Python хэлний товч лавлах</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch02-python-tricks.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2. Python-ий заль мэх ба илэрхийллүүд</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch03a-data-science-part1.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3. Өгөгдлийн шинжлэх ухаан (1-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch03b-data-science-part2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3. Өгөгдлийн шинжлэх ухаан (2-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch04a-machine-learning-part1.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4. Машин сургалт (1-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch04b-machine-learning-part2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4. Машин сургалт (2-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch05-regex.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5. Регуляр илэрхийллүүд</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch06a-algorithms-part1.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">6. Алгоритмууд (1-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch06b-algorithms-part2.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">6. Алгоритмууд (2-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./afterword.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Төгсгөл</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#өргөтгөсөн-индекс-хандалт-болон-жагсаалтын-ойлголт-ашиглан-цезарийн-шифр-хэрэгжүүлэх-нь" id="toc-өргөтгөсөн-индекс-хандалт-болон-жагсаалтын-ойлголт-ашиглан-цезарийн-шифр-хэрэгжүүлэх-нь" class="nav-link active" data-scroll-target="#өргөтгөсөн-индекс-хандалт-болон-жагсаалтын-ойлголт-ашиглан-цезарийн-шифр-хэрэгжүүлэх-нь">6.6. Өргөтгөсөн индекс хандалт болон жагсаалтын ойлголт ашиглан Цезарийн шифр хэрэгжүүлэх нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар" id="toc-ерөнхий-тайлбар" class="nav-link" data-scroll-target="#ерөнхий-тайлбар">Ерөнхий тайлбар</a></li>
+  <li><a href="#код" id="toc-код" class="nav-link" data-scroll-target="#код">Код</a></li>
+  <li><a href="#ажиллах-зарчим" id="toc-ажиллах-зарчим" class="nav-link" data-scroll-target="#ажиллах-зарчим">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#эратосфений-шигшүүр-ашиглан-анхны-тоо-хайх-нь" id="toc-эратосфений-шигшүүр-ашиглан-анхны-тоо-хайх-нь" class="nav-link" data-scroll-target="#эратосфений-шигшүүр-ашиглан-анхны-тоо-хайх-нь">6.7. Эратосфений шигшүүр ашиглан анхны тоо хайх нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-1" id="toc-ерөнхий-тайлбар-1" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-1">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-1" id="toc-код-1" class="nav-link" data-scroll-target="#код-1">Код</a></li>
+  <li><a href="#ажиллах-зарчим-1" id="toc-ажиллах-зарчим-1" class="nav-link" data-scroll-target="#ажиллах-зарчим-1">Ажиллах зарчим</a></li>
+  <li><a href="#эратосфений-шигшүүрийн-алгоритм" id="toc-эратосфений-шигшүүрийн-алгоритм" class="nav-link" data-scroll-target="#эратосфений-шигшүүрийн-алгоритм">Эратосфений шигшүүрийн алгоритм</a></li>
+  <li><a href="#нэг-мөрт-кодын-тайлбар" id="toc-нэг-мөрт-кодын-тайлбар" class="nav-link" data-scroll-target="#нэг-мөрт-кодын-тайлбар">Нэг мөрт кодын тайлбар</a></li>
+  </ul></li>
+  <li><a href="#reduce-функц-ашиглан-фибоначчийн-дарааллыг-тооцоолох-нь" id="toc-reduce-функц-ашиглан-фибоначчийн-дарааллыг-тооцоолох-нь" class="nav-link" data-scroll-target="#reduce-функц-ашиглан-фибоначчийн-дарааллыг-тооцоолох-нь">6.8. <code>reduce()</code> функц ашиглан Фибоначчийн дарааллыг тооцоолох нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-2" id="toc-ерөнхий-тайлбар-2" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-2">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-2" id="toc-код-2" class="nav-link" data-scroll-target="#код-2">Код</a></li>
+  <li><a href="#ажиллах-зарчим-2" id="toc-ажиллах-зарчим-2" class="nav-link" data-scroll-target="#ажиллах-зарчим-2">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#рекурсив-хоёртын-хайлтын-алгоритм" id="toc-рекурсив-хоёртын-хайлтын-алгоритм" class="nav-link" data-scroll-target="#рекурсив-хоёртын-хайлтын-алгоритм">6.9. Рекурсив хоёртын хайлтын алгоритм</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-3" id="toc-ерөнхий-тайлбар-3" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-3">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-3" id="toc-код-3" class="nav-link" data-scroll-target="#код-3">Код</a></li>
+  <li><a href="#ажиллах-зарчим-3" id="toc-ажиллах-зарчим-3" class="nav-link" data-scroll-target="#ажиллах-зарчим-3">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#рекурсив-хурдан-эрэмбэлэлтийн-алгоритм" id="toc-рекурсив-хурдан-эрэмбэлэлтийн-алгоритм" class="nav-link" data-scroll-target="#рекурсив-хурдан-эрэмбэлэлтийн-алгоритм">6.10. Рекурсив хурдан эрэмбэлэлтийн алгоритм</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-4" id="toc-ерөнхий-тайлбар-4" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-4">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-4" id="toc-код-4" class="nav-link" data-scroll-target="#код-4">Код</a></li>
+  <li><a href="#ажиллах-зарчим-4" id="toc-ажиллах-зарчим-4" class="nav-link" data-scroll-target="#ажиллах-зарчим-4">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#бүлгийн-дүгнэлт" id="toc-бүлгийн-дүгнэлт" class="nav-link" data-scroll-target="#бүлгийн-дүгнэлт">Бүлгийн дүгнэлт</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">6. Алгоритмууд (2-р хэсэг)</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="өргөтгөсөн-индекс-хандалт-болон-жагсаалтын-ойлголт-ашиглан-цезарийн-шифр-хэрэгжүүлэх-нь" class="level2">
+<h2 class="anchored" data-anchor-id="өргөтгөсөн-индекс-хандалт-болон-жагсаалтын-ойлголт-ашиглан-цезарийн-шифр-хэрэгжүүлэх-нь">6.6. Өргөтгөсөн индекс хандалт болон жагсаалтын ойлголт ашиглан Цезарийн шифр хэрэгжүүлэх нь</h2>
+<p>Энэ хэсэгт бид эртний нууцлалын аргачлал болох <em>Цезарийн шифр (Caesar cipher)</em>-ийн тухай өгүүлэх бөгөөд Гай Юлий Цезарь өөрөө хувийн захидлуудаа дайснууддаа ойлгомжгүй болгохын тулд үүнийг ашиглаж байжээ. Харамсалтай нь Цезарийн шифр хэтэрхий амархан тайлагддаг тул жинхэнэ хамгаалалт өгдөггүй хэдий ч зугаацах болон форумууд дээрх (Эртний Ромд бус, интернет дэх форумууд дээрх) гэнэн хэрэглэгчдийн нүднээс нуух шаардлагатай агуулгыг далдлахад түгээмэл хэрэглэгддэг.</p>
+<section id="ерөнхий-тайлбар" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар">Ерөнхий тайлбар</h3>
+<p>Цезарийн шифрийн үндсэнд шифрлэгдэж буй тэмдэгтүүдийг цагаан толгойн дарааллаар тогтмол тооны байрлалаар <em>шилжүүлэх (shift)</em> санаа оршдог. Цааш нь бид Цезарийн шифрийн нэгэн тусгай тохиолдол болох ROT13 алгоритмыг авч үзье.</p>
+<p>ROT13 нь олон форум дээр (жишээлбэл, Reddit) <em>спойлер (spoiler)</em>-оос хамгаалах эсвэл шинэ хэрэглэгчдээс хэлэлцүүлгийн утгыг нуух зорилгоор ашигладаг энгийн <em>шифрлэлтийн алгоритм (encryption algorithm)</em> юм. ROT13 алгоритмыг <em>тайлах (decrypt)</em> нь маш хялбар — халдагч таны кодыг тэмдэгтүүд хэдэн байрлалаар шилжсэнийг мэдэхгүй байсан ч шифрлэгдсэн текст дэх үсгүүдийн тархалтын магадлалын шинжилгээний тусламжтай эвдэж чадна. Мессежийг жинхэнэ ёсоор шифрлэхийн тулд энэ алгоритмыг хэзээ ч бүү ашиглаарай! Гэсэн хэдий ч ROT13 алгоритмын хэрэглээ цөөнгүй бий:</p>
+<ul>
+<li>интернет форумууд дээрх тааврын хариултыг нуух;</li>
+<li>кино эсвэл номын боломжит спойлеруудыг нуух;</li>
+<li>бусад сул шифрлэлтийн алгоритмуудыг шоглох: «56 битийн DES алгоритм ядаж л ROT13-аас дээр»;</li>
+<li>вэбсайтууд дээрх цахим шуудангийн хаягуудыг спам-ботуудын 99.999%-аас нуух.</li>
+</ul>
+<p>Иймд ROT13 нь ноцтой шифр гэхээсээ илүү интернет соёлын түгээмэл тогтсон хошигнол болон сургалтын хэрэглүүр юм.</p>
+<p>Энэ алгоритмыг ганц өгүүлбэрээр тайлбарлаж болно: <code>ROT13</code> = <em>26 тэмдэгтээс бүрдэх цагаан толгойд шифрлэгдэх тэмдэгт мөрийг 13 байрлалаар (26-аар модультайгаар) шилжүүлэх</em> (Зураг 6.4).</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u06b_p230_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 6.4. ROT13 алгоритмыг ашиглах үед цагаан толгойн тэмдэгт бүр хэрхэн шифрлэгдэж болон тайлагдаж байгааг харуулсан хүснэгт</figcaption>
+</figure>
+</div>
+<p>Өөрөөр хэлбэл, тэмдэгт бүр цагаан толгойн дагуу 13 байрлалаар шилжинэ. Хамгийн сүүлийн тэмдэгт болох <code>z</code>-ийн хязгаараас хэтэрсэн тохиолдолд цагаан толгойн эхний тэмдэгт болох <code>a</code> руу шилжилт хийгдэнэ.</p>
+</section>
+<section id="код" class="level3">
+<h3 class="anchored" data-anchor-id="код">Код</h3>
+<p>Листинг 6.6-д бид ROT13 алгоритмын тусламжтай <code>s</code> тэмдэгтийн мөрийг шифрлэх нэг мөрт код бичнэ!</p>
+<p><strong>Листинг 6.6.</strong> ROT13 алгоритмаар тэмдэгтийн мөрийг шифрлэх нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>abc <span class="op">=</span> <span class="st">"abcdefghijklmnopqrstuvwxyz"</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> <span class="st">"xthexrussiansxarexcoming"</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>rt13 <span class="op">=</span> <span class="kw">lambda</span> x: <span class="st">""</span>.join([abc[(abc.find(c) <span class="op">+</span> <span class="dv">13</span>) <span class="op">%</span> <span class="dv">26</span>] <span class="cf">for</span> c <span class="kw">in</span> x])</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(rt13(s))</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(rt13(rt13(s)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ шифрийг тайлахын тулд Зураг 6.4-ийг ашиглаад үзээрэй: өгөгдсөн кодын хэсгийг гүйцэтгэхэд ямар үр дүн гарах бол?</p>
+</section>
+<section id="ажиллах-зарчим" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим">Ажиллах зарчим</h3>
+<p>Бидний нэг мөрт шийдэл нь үсэг бүрийг тус тусад нь <code>abc</code> хувьсагчид хадгалагдсан цагаан толгойн дагуу баруун тийш 13 байрлалаар шилжүүлэн шифрлэж, дараа нь эдгээр шифрлэгдсэн үсгүүдийн жагсаалтыг үүсгээд, уг жагсаалтын элементүүдийг бүхэл шифрлэгдсэн өгүүлбэр <code>x</code> болгон нэгтгэдэг.</p>
+<p>Үсэг бүрийг хэрхэн шифрлэдгийг илүү нарийвчлан авч үзье. Шифрлэгдсэн үсгүүдийн жагсаалтыг үүсгэхийн тулд <em>жагсаалтын ойлголт (list comprehension)</em> ашиглах ба (2-р бүлгийг үзнэ үү) <code>c</code> үсэг бүрийг цагаан толгойд 13 байрлалаар цаана байрлах үсгээр орлуулна. Ингэхдээ <code>индекс &gt;= 13</code> байх үсгүүдийн хувьд цагаан толгойн хязгаараас гарах явдлаас сэргийлэх нь чухал юм. Жишээлбэл, <code>25</code> индекстэй <code>z</code> үсгийг 13 байрлалаар шилжүүлэхэд цагаан толгойн хувьд зөвшөөрөгдөхгүй <code>25 + 13 = 38</code> индекс гарна. Энэ асуудлыг шийдэхийн тулд бид <em>модулиар нэмэх буюу үлдэгдэл олох оператор (modulo operator)</em> ашигладаг бөгөөд ингэснээр <code>z</code> үсгийн хамгийн их <code>25</code> индексээс хэтэрсэн ч шифрлэлт нь <code>индекс = 0</code> (<code>a</code> үсэг) байгаа мэтээр үргэлжилнэ. Дараа нь цагаан толгойн эхэн рүү шилжихээс өмнө тооцогдоогүй үлдсэн 13 байрлалаар баруун тийш үргэлжлүүлэн шилжүүлнэ (Зураг 6.5). Жишээ нь, <code>z</code> үсэг нь 13 байрлалаар шилжиж 26-аар модультай <code>38</code> индекс хүртэл буюу (Python код хэлбэрээр: <code>38%26</code>) <code>12</code> индекс (<code>m</code> үсэг) хүртэл шилжинэ.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u06b_p231_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 6.5. Индексийн тооллыг <code>0</code>-ээс шинээр эхлүүлснээр цагаан толгойн хязгаараас гарахаас сэргийлж, үр дүнд нь <code>25 &gt; 0 &gt; 1 &gt; … &gt; 12</code> гэсэн шилжилтийн дараалал гаргаж авна</figcaption>
+</figure>
+</div>
+<p><code>c</code> тэмдэгт бүрийг 13 байрлалаар шилжүүлэхийг тодорхойлсон кодын гол хэсэг энд байна:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>abc[(abc.find(c) <span class="op">+</span> <span class="dv">13</span>) <span class="op">%</span> <span class="dv">26</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Нэгдүгээрт, бид <code>abc</code> цагаан толгойн дахь <code>c</code> тэмдэгтийн индексийг олно. Хоёрдугаарт, бид (өмнөх догол мөрүүдэд тайлбарласны дагуу) 26-аар модуль авах аргаа харгалзан <code>abc</code> цагаан толгой дахь <code>c</code> тэмдэгтийн индекс дээр <code>13</code> бүхэл тоог нэмэх замаар энэ индексийг шилжүүлнэ.</p>
+<p>Нэг мөрт кодын гүйцэтгэлийн үр дүн дараах байдалтай харагдана:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(rt13(s))</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># kgurkehffvnafknerkpbzvat</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(rt13(rt13(s)))</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co"># xthexrussiansxarexcoming</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Дүгнэн хэлбэл: та Цезарийн шифрийн тусгай тохиолдол болох ROT13 алгоритмыг судалсан бөгөөд үүнд тэмдэгт мөрийн үсэг бүр цагаан толгойд 13 байрлалаар шилждэг. Индексийг дахин 13 байрлалаар (<code>13+13=26</code>) давтан шилжүүлэхэд анхны үсэг буцаж гардаг тул шифрлэх болон тайлахад ижил нэг алгоритм хэрэглэгддэг.</p>
+</section>
+</section>
+<section id="эратосфений-шигшүүр-ашиглан-анхны-тоо-хайх-нь" class="level2">
+<h2 class="anchored" data-anchor-id="эратосфений-шигшүүр-ашиглан-анхны-тоо-хайх-нь">6.7. Эратосфений шигшүүр ашиглан анхны тоо хайх нь</h2>
+<p><em>Анхны тоо (prime number)</em> хайх нь практикт, ялангуяа <em>криптограф (cryptography)</em>-т хамгийн чухал үүрэг гүйцэтгэдэг. <em>Нээлттэй түлхүүртэй (public-key)</em> олон арга зөвхөн том тоонуудын анхны үржигдэхүүнийг тооцоолох нь их хөдөлмөр шаардсан, удаан үйл явц байдгийн ачаар (криптографийн үүднээс) аюулгүй байдаг. Бид нэгэн эртний алгоритмын тусламжтай өгөгдсөн муж дахь бүх анхны тоог олдог нэг мөрт код бүтээнэ.</p>
+<section id="ерөнхий-тайлбар-1" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-1">Ерөнхий тайлбар</h3>
+<p>Анхны тоо <span class="math inline">\(n\)</span> гэдэг нь өөрөөсөө болон 1-ээс өөр ямар ч бүхэл тоонд үлдэгдэлгүй хуваагддаггүй бүхэл тоо юм. Өөрөөр хэлбэл, <span class="math inline">\(n\)</span> анхны тооны хувьд үржвэр нь түүнтэй тэнцүү байх (<span class="math inline">\(ab = n\)</span>) <span class="math inline">\(a &gt; 1\)</span> болон <span class="math inline">\(b &gt; 1\)</span> хоёр бүхэл тоо оршин байхгүй.</p>
+<p>Өгөгдсөн <span class="math inline">\(n\)</span> тоо анхны тоо мөн эсэхийг шалгах хэрэгтэй гэж үзье. Анхны тоо хайх «гэнэн» (naive) алгоритмаас эхэлцгээе (Листинг 6.7).</p>
+<p><strong>Листинг 6.7.</strong> Өгөгдсөн <span class="math inline">\(n\)</span> тоо анхны мөн эсэхийг шалгах «гэнэн» хэрэгжүүлэлт</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> prime(n):</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span>,n):  <span class="co"># (1)</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> n <span class="op">%</span> i <span class="op">==</span> <span class="dv">0</span>:  <span class="co"># (2)</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="va">False</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">True</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(prime(<span class="dv">10</span>))</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="co"># False</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(prime(<span class="dv">11</span>))</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co"># True</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(prime(<span class="dv">7919</span>))</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="co"># True</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэхүү алгоритм нь <span class="math inline">\(n\)</span> тоо нь 2-оос <span class="math inline">\(n-1\)</span> хүртэлх тоо бүрд <strong>(1)</strong> үлдэгдэлгүй хуваагдаж байгаа эсэхийг <strong>(2)</strong> шалгадаг. Жишээлбэл, <span class="math inline">\(n = 10\)</span> тоог анхны мөн эсэхийг шалгах үед алгоритм нь <code>i = 2</code> үед <code>n % i == 0</code> илэрхийлэл <code>True</code> болохыг хурдан илрүүлнэ. Алгоритм <span class="math inline">\(n\)</span>-ийн хуваагч болох <span class="math inline">\(i\)</span> тоог олсон тул <span class="math inline">\(n\)</span> нь анхны тоо байж чадахгүй. Энэ тохиолдолд алгоритм цаашдын бүх тооцооллыг зогсоож <code>False</code> буцаана.</p>
+<p>Тухайн нэг тоог шалгах <em>хугацааны хүндрэл (time complexity)</em> нь <span class="math inline">\(n\)</span>-тэй давхцана (илүү нарийвчилбал, шугаман хамааралтай): хамгийн муу хувилбарт <span class="math inline">\(n\)</span> нь анхны тоо мөн эсэхийг шалгахын тулд алгоритмд давталтын <span class="math inline">\(n\)</span> удаагийн алхам шаардлагатай болно.</p>
+<p>Бидэнд 2-оос тодорхой хамгийн их <span class="math inline">\(m\)</span> тоо хүртэлх бүх анхны тоог тооцоолох шаардлагатай байг. Үүний тулд Листинг 6.7 дахь шалгалтыг <span class="math inline">\(m - 1\)</span> удаа давтахад л хангалттай (Листинг 6.8). Гэвч энэ үед гарах тооцооллын зардал асар их байна.</p>
+<p><strong>Листинг 6.8.</strong> Хамгийн их <span class="math inline">\(m\)</span> тооноос хэтрэхгүй бүх анхны тоог хайх нь</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># m-ээс хэтрэхгүй бүх анхны тоог хайх</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> <span class="dv">20</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>primes <span class="op">=</span> [n <span class="cf">for</span> n <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span>,m<span class="op">+</span><span class="dv">1</span>) <span class="cf">if</span> prime(n)]</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(primes)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co"># [2, 3, 5, 7, 11, 13, 17, 19]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><span class="math inline">\(m\)</span>-ээс хэтрэхгүй бүх анхны тооны жагсаалтыг үүсгэхийн тулд бид жагсаалтын ойлголтыг ашиглалаа (2-р бүлгийг үзнэ үү). Алгоритмд <code>for</code> давталтыг оруулсан нь <code>is_prime(n)</code> функцийг <span class="math inline">\(m\)</span> удаа дуудах шаардлагатай болгож байгаа тул хугацааны хүндрэл <span class="math inline">\(m^2\)</span> (<code>m**2</code>)-аар хязгаарлагдана. Үйлдлийн тоо <span class="math inline">\(m\)</span>-тэй харьцуулахад <em>квадратаар (quadratically)</em> өсдөг. <span class="math inline">\(m = 100\)</span>-аас бага бүх анхны тоог хайхад <code>m**2 = 10000</code> хүртэлх үйлдэл шаардагдаж болно!</p>
+<p>Харин одоо бид ийм төрлийн хугацааны зардлыг эрс багасгадаг нэг мөрт код бүтээцгээе.</p>
+</section>
+<section id="код-1" class="level3">
+<h3 class="anchored" data-anchor-id="код-1">Код</h3>
+<p>Энэхүү нэг мөрт кодын тусламжтай бид хамгийн их бүхэл <span class="math inline">\(m\)</span> тооноос хэтрэхгүй бүх анхны тоог хайхдаа манай гэнэн хэрэгжүүлэлтээс илүү үр ашигтай алгоритм бичнэ. Листинг 6.9 дэх нэг мөрт код нь <em>Эратосфений шигшүүр (Sieve of Eratosthenes)</em> хэмээх эртний алгоритм дээр суурилдаг бөгөөд би энэ дэд хэсэгт түүний талаар өгүүлэх болно.</p>
+<p><strong>Листинг 6.9.</strong> Эратосфений шигшүүрийг хэрэгжүүлэх нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Хамаарал</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> functools <span class="im">import</span> <span class="bu">reduce</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>n<span class="op">=</span><span class="dv">100</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>primes <span class="op">=</span> <span class="bu">reduce</span>(<span class="kw">lambda</span> r, x: r <span class="op">-</span> <span class="bu">set</span>(<span class="bu">range</span>(x<span class="op">**</span><span class="dv">2</span>, n, x)) <span class="cf">if</span> x <span class="kw">in</span> r <span class="cf">else</span> r,</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>                <span class="bu">range</span>(<span class="dv">2</span>, <span class="bu">int</span>(n<span class="op">**</span><span class="fl">0.5</span>) <span class="op">+</span> <span class="dv">1</span>), <span class="bu">set</span>(<span class="bu">range</span>(<span class="dv">2</span>, n)))</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(primes)</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="co"># {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43,</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="co">#  47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Юу болоод байгааг ойлгохын тулд танд зарим урьдчилсан мэдлэг хэрэг болох биз ээ.</p>
+</section>
+<section id="ажиллах-зарчим-1" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-1">Ажиллах зарчим</h3>
+<p>Үнэнийг хэлэхэд, би энэ нэг мөрт кодыг ээдрээтэй, төвөгтэй бөгөөд уншихад эвтэйхэн бус байдгаас нь болоод номдоо оруулах эсэхдээ эргэлзэж байсан. Гэсэн хэдий ч та практик дээр яг иймэрхүү кодтой таарах тул багагүй хугацаа зарцуулах байсан ч гэсэн таныг түүний мөр бүрийг ойлгож чаддаг болгохыг би энэ номоор баталгаажуулахыг хүсэж байна. Энэ нэг мөрт кодын нэг хувилбарыг би StackOverflow дээрээс олж харсан юм. Энэ нь анхны тоог тооцоолоход зориулагдсан <em>Эратосфений шигшүүр</em> хэмээх эртний алгоритмын чөлөөт тайлал юм.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Тэмдэглэл
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Би ойлгомжтой байдлын үүднээс StackOverflow дээрх анхны нэг мөрт кодод зарим өөрчлөлт оруулсан. Энэ номыг бичиж байх үед анхны нэг мөрт кодыг дараах хаягаас олж болох байв: <a href="https://stackoverflow.com/questions/10639861/python-prime-generator-in-one-line/" class="uri">https://stackoverflow.com/questions/10639861/python-prime-generator-in-one-line/</a>.</p>
+</div>
+</div>
+</section>
+<section id="эратосфений-шигшүүрийн-алгоритм" class="level3">
+<h3 class="anchored" data-anchor-id="эратосфений-шигшүүрийн-алгоритм">Эратосфений шигшүүрийн алгоритм</h3>
+<p>Үндсэндээ энэ алгоритм нь 2-оос өгөгдсөн хамгийн их бүхэл <span class="math inline">\(m\)</span> тоо хүртэлх асар том тоон массивыг үүсгэдэг. Массив дахь бүх тоо нь анхны тооны нэр дэвшигчид бөгөөд өөрөөр хэлбэл алгоритм тэдгээрийг боломжит (гэхдээ заавал мөн байх албагүй) анхны тоо гэж үзнэ. Алгоритмын явцад анхны тоо байх боломжгүй нэр дэвшигчдийг шигшин хасдаг. Энэхүү <em>шүүх (filtering)</em> үйл явцын дараа үлдсэн тоонуудыг л эцсийн дүнд анхны тоо гэж тооцдог.</p>
+<p>Үүний тулд алгоритм нь массив дотроос анхны тоо биш тоонуудыг тооцоолон олж тэмдэглэдэг. Түүний гүйцэтгэлийн төгсгөлд тэмдэглэгдээгүй бүх тоо нь гарцаагүй анхны тоо байна.</p>
+<p>Энэ алгоритм дараах алхмуудыг давтана.</p>
+<ol type="1">
+<li>Эхний тоо болох 2-оос эхэлж, <span class="math inline">\(x\)</span> анхны тоо олдох хүртэл алхам бүрдээ нэгийг нэмэгдүүлнэ. Хэрэв <span class="math inline">\(x\)</span> тэмдэглэгдээгүй үлдсэн бол бид түүнийг анхны тоо гэдгийг мэднэ, учир нь энэ тохиолдолд <span class="math inline">\(x\)</span>-ээс бага ямар ч тоо түүний хуваагч биш бөгөөд энэ нь яг анхны тооны тодорхойлолт юм.</li>
+<li><span class="math inline">\(x\)</span>-д хуваагддаг бүх <em>хуваагдагч (multiple)</em> тоонуудыг тэмдэглэнэ, учир нь тэдгээр нь мөн адил анхны тоо биш: тэдгээрийн хуваагч нь <span class="math inline">\(x\)</span> тоо юм.</li>
+<li>Энгийн оновчлол: бид хуваагдагч тоонуудыг <span class="math inline">\(2x\)</span>-ээс бус, харин <span class="math inline">\(x \times x\)</span> тооноос эхлэн тэмдэглэнэ, учир нь <span class="math inline">\(2x\)</span> ба <span class="math inline">\(x \times x\)</span>-ийн хоорондох бүх тоо аль хэдийн тэмдэглэгдсэн байдаг. Энэ баримтад энгийн математик баталгаа бий бөгөөд би үүнийг цааш нь тайлбарлах болно. Харин одоохондоо <span class="math inline">\(x \times x\)</span>-ээс эхлэн тэмдэглэж болно гэдэгт зүгээр л итгээрэй.</li>
+</ol>
+<p>Энэ алгоритмыг Зураг 6.6-аас 6.11-д алхам алхмаар харуулав.</p>
+<p>Анхандаа 2-оос <span class="math inline">\(m = 100\)</span> хүртэлх бүх тоо тэмдэглэгдээгүй (будагдаагүй нүднүүд) байна. Эхний тэмдэглэгдээгүй тоо болох 2 нь анхны тоо юм.</p>
+<p>Дараагийн тэмдэглэгдээгүй тоо болох 3 руу шилжинэ. Энэ нь хараахан тэмдэглэгдээгүй байгаа тул анхны тоо гэсэн үг: бид одоогийн 3 тооноос бага тоонуудад хуваагдах бүх тоог тэмдэглэсэн учир түүнээс бага ямар ч тоо түүний хуваагч биш. Тиймээс тодорхойлолт ёсоор 3 бол анхны тоо юм. Бид 3-т хуваагддаг бүх тоог анхны тоо биш тул <span class="math inline">\(3 \times 3\)</span> тооноос эхлэн тэмдэглэнэ, учир нь 3 болон <span class="math inline">\(3 \times 3 = 9\)</span>-ийн хоорондох 3-т хуваагддаг бүх тоо аль хэдийн тэмдэглэгдсэн байна.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u06b_p236_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 6.6. Эратосфений шигшүүрийн эхний төлөв</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u06b_p236_fig2.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 6.7. 2-т хуваагддаг бүх тоог анхны бус хэмээн тэмдэглэнэ. Алгоритмын үлдсэн хэсэгт тэмдэглэгдсэн бүх тоог алгасна</figcaption>
+</figure>
+</div>
+<p>Дараагийн тэмдэглэгдээгүй тоо болох 5 руу шилжинэ (энэ нь мөн л анхны тоо). 5-д хуваагддаг бүх тоог тэмдэглэнэ. 5 болон <span class="math inline">\(5 \times 5 = 25\)</span>-ийн хоорондох 5-д хуваагддаг бүх тоо аль хэдийн тэмдэглэгдсэн тул <span class="math inline">\(5 \times 5\)</span> тооноос эхэлнэ.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u06b_p237_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 6.8. 3-т хуваагддаг бүх тоог анхны бус хэмээн тэмдэглэнэ</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u06b_p237_fig2.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 6.9. 5-д хуваагддаг бүх тоог анхны бус хэмээн тэмдэглэнэ</figcaption>
+</figure>
+</div>
+<p>Дараагийн тэмдэглэгдээгүй тоо болох 7 руу шилжинэ (мөн л анхны тоо). 7-д хуваагддаг бүх тоог тэмдэглэнэ. 7 болон <span class="math inline">\(7 \times 7 = 49\)</span>-ийн хоорондох 7-д хуваагддаг бүх тоо аль хэдийн тэмдэглэгдсэн тул <span class="math inline">\(7 \times 7\)</span> тооноос эхэлнэ.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u06b_p238_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 6.10. 7-д хуваагддаг бүх тоог анхны бус хэмээн тэмдэглэнэ</figcaption>
+</figure>
+</div>
+<p>Дараагийн тэмдэглэгдээгүй тоо болох 11 рүү шилжинэ (мөн л анхны тоо). 11-д хуваагддаг бүх тоог тэмдэглэнэ. Бид <span class="math inline">\(11 \times 11 = 121\)</span> тооноос эхлэх ёстой боловч энэ нь манай хамгийн их утга <span class="math inline">\(m = 100\)</span>-аас хэтэрч байгааг ойлгоно. Тиймээс алгоритм дуусна. Тэмдэглэгдээгүй үлдсэн бүх тоо ямар ч тоонд хуваагддаггүй тул анхны тоонууд мөн байна.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u06b_p238_fig2.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 6.11. 11-д хуваагддаг бүх тоог анхны бус хэмээн тэмдэглэнэ</figcaption>
+</figure>
+</div>
+<p>Эратосфений шигшүүр нь «гэнэн» алгоритмаас хамаагүй илүү үр ашигтай, учир нь сүүлийнх нь өмнөх бүх тооцооллыг тооцолгүйгээр бүх тоог бие даасан байдлаар тус тусад нь шалгадаг. Харин Эратосфений шигшүүр нь өмнөх тооцооллын алхмуудын үр дүнг дахин ашигладаг бөгөөд энэ нь алгоритмын оновчлолын олон салбарт түгээмэл хэрэглэгддэг арга юм. Анхны тоонд хуваагддаг тоог дарж тэмдэглэх бүрд бид уг тоо анхны тоо мөн эсэхийг шалгах залхмаар ажлаас үндсэндээ өөрсдийгөө чөлөөлж байна: бид үүнийг анхны тоо биш гэдгийг урьдчилан мэдэж байгаа юм.</p>
+<p>Бид яагаад тоонуудыг анхны тооноос өөрөөс нь бус, харин анхны тооны квадратаас эхлэн тэмдэглэдгийг та гайхаж магадгүй. Жишээлбэл, Зураг 6.10 дээрх алгоритмд бид дөнгөж сая 7 анхны тоог илрүүлээд, <span class="math inline">\(7 \times 7 = 49\)</span> тооноос эхлэн тэмдэглэсэн. Учир нь бид бусад бүх хуваагдагч тоонуудыг (<span class="math inline">\(7 \times 2\)</span>, <span class="math inline">\(7 \times 3\)</span>, <span class="math inline">\(7 \times 4\)</span>, <span class="math inline">\(7 \times 5\)</span>, <span class="math inline">\(7 \times 6\)</span>) өмнөх давталтууд дээр, одоогийн 7 анхны тооноос бага бүх тоонуудад (2, 3, 4, 5, 6) хуваагдах тоонуудыг тэмдэглэх үедээ аль хэдийн тэмдэглэчихсэн байсан юм.</p>
+</section>
+<section id="нэг-мөрт-кодын-тайлбар" class="level3">
+<h3 class="anchored" data-anchor-id="нэг-мөрт-кодын-тайлбар">Нэг мөрт кодын тайлбар</h3>
+<p>Алгоритмыг нарийн сайн ойлгосон тул бид эцэст нь нэг мөрт шийдлээ судлахад орж болно:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>primes <span class="op">=</span> <span class="bu">reduce</span>(<span class="kw">lambda</span> r, x: r <span class="op">-</span> <span class="bu">set</span>(<span class="bu">range</span>(x<span class="op">**</span><span class="dv">2</span>, n, x)) <span class="cf">if</span> x <span class="kw">in</span> r <span class="cf">else</span> r,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>                <span class="bu">range</span>(<span class="dv">2</span>, <span class="bu">int</span>(n<span class="op">**</span><span class="fl">0.5</span>) <span class="op">+</span> <span class="dv">1</span>), <span class="bu">set</span>(<span class="bu">range</span>(<span class="dv">2</span>, n)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ нэг мөрт кодод 2-оос <code>n</code> хүртэлх тоонуудын анхны олонлогоос (нэг мөрт кодод: <code>set(range(2, n))</code>) тэмдэглэгдсэн бүх тоог нэг нэгээр нь хасаж устгахын тулд <code>reduce()</code> функцийг ашиглаж байна.</p>
+<p>Анхандаа бүх утга тэмдэглэгдээгүй байдаг тул энэ олонлог нь тэмдэглэгдээгүй утгуудын <code>r</code> олонлогийн анхны утга болж үйлчилдэг. Дараа нь нэг мөрт код нь 2-оос <code>n</code>-ийн квадрат язгуур хүртэлх бүх <code>x</code> тоогоор гүйж (нэг мөрт кодод: <code>range(2, int(n**0.5) + 1)</code>), хэрэв <code>x</code> тоо нь анхны тоо буюу одоогийн байдлаар <code>r</code> олонлогоос хасагдаагүй байвал (<code>x**2</code>-аас эхлэн) <code>x</code>-д хуваагддаг бүх тоог <code>r</code> олонлогоос устгана.</p>
+<p>Энэ тайлбарыг дахин уншиж, уг нэг мөрт кодын бүх хэсгийг анхааралтай судлахад 5–15 минут зарцуулаарай. Та энэ хугацааг дэмий үрээгүй гэдгээ мэдэрч, үүний үр дүнд Python хэл дээрх кодыг ойлгох чадвараа мэдэгдэхүйц сайжруулна гэдгийг би амлаж байна.</p>
+</section>
+</section>
+<section id="reduce-функц-ашиглан-фибоначчийн-дарааллыг-тооцоолох-нь" class="level2">
+<h2 class="anchored" data-anchor-id="reduce-функц-ашиглан-фибоначчийн-дарааллыг-тооцоолох-нь">6.8. <code>reduce()</code> функц ашиглан Фибоначчийн дарааллыг тооцоолох нь</h2>
+<p>Италийн алдарт математикч Фибоначчи (Пизагийн Леонардо) 1202 онд Фибоначчийн тоонуудыг нээж, тэдгээр нь математик, урлаг, биологи зэрэг төрөл бүрийн салбарт чухал үүрэг гүйцэтгэдгийг санамсаргүйгээр олж мэджээ. Энэ хэсэгт би тэдгээрийг хэрхэн ганц мөр кодын тусламжтай тооцоолохыг танд харуулъя.</p>
+<section id="ерөнхий-тайлбар-2" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-2">Ерөнхий тайлбар</h3>
+<p><em>Фибоначчийн дараалал (Fibonacci sequence)</em> нь 0 ба 1 тоонуудаас эхлэх бөгөөд дараагийн тоо бүр нь дарааллын өмнөх хоёр элементийн нийлбэртэй тэнцүү байдаг. Фибоначчийн дараалал нь өөрөө бэлэн алгоритм юм!</p>
+</section>
+<section id="код-2" class="level3">
+<h3 class="anchored" data-anchor-id="код-2">Код</h3>
+<p>Листинг 6.10-д 0 ба 1-ээс эхэлсэн Фибоначчийн эхний <span class="math inline">\(n\)</span> тооны жагсаалтыг тооцоолж байна.</p>
+<p><strong>Листинг 6.10.</strong> Python дээр Фибоначчийн дарааллыг ганц мөр кодоор тооцоолох нь</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Хамаарал</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> functools <span class="im">import</span> <span class="bu">reduce</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="dv">10</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>fibs <span class="op">=</span> <span class="bu">reduce</span>(<span class="kw">lambda</span> x, _: x <span class="op">+</span> [x[<span class="op">-</span><span class="dv">2</span>] <span class="op">+</span> x[<span class="op">-</span><span class="dv">1</span>]], [<span class="dv">0</span>] <span class="op">*</span> (n<span class="op">-</span><span class="dv">2</span>), [<span class="dv">0</span>, <span class="dv">1</span>])</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(fibs)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Код руу хараад түүний гүйцэтгэлийн үр дүнг таах гээд оролдоод үзээрэй.</p>
+</section>
+<section id="ажиллах-зарчим-2" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-2">Ажиллах зарчим</h3>
+<p>Бид гайхамшигт <code>reduce()</code> функцийг дахин ашиглалаа. Ерөнхийдөө, явцын дунд тооцоологдож буй төлөвийн тухай мэдээллийг нэгтгэн цуглуулах (<em>агрегатлах (aggregate)</em>), жишээлбэл дөнгөж сая гарган авсан Фибоначчийн тоонууд дээр үндэслэн дараагийн Фибоначчийн тоог тооцоолох шаардлагатай үед энэ функц ихэд тохиромжтой байдаг. Жагсаалтын ойлголтын тусламжтай (2-р бүлгийг үзнэ үү) ийм зүйлийг хэрэгжүүлэхэд амаргүй байдаг, учир нь тэр нь дөнгөж сая өөрийнх нь үүсгэсэн утгуудад ихэвчлэн хандах боломжийг олгодоггүй. Функцээр өгөгдсөн хувилбарын дагуу <code>давталт_хийх_объект</code>-оос нэг удаад нэг утгыг оруулдаг <em>агрегатор объект (aggregator object)</em> руу Фибоначчийн шинэ тоонуудыг дараалан нэмж байхын тулд бид <code>reduce()</code> функцэд <code>reduce(функц, давталт_хийх_объект, анхны_утга)</code> бүтэцтэй харгалзах гурван аргумент дамжуулна.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Өөр нэг шийдэл
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Хоёр Фибоначчийн тоог дахин дахин нэмэх нь Листинг 6.10 дахь нэг мөрт кодын үндэс болсон энгийн санаа юм. Листинг 6.11-д өөр нэгэн гоёмсог шийдлийг үзүүлэв.</p>
+<p><strong>Листинг 6.11.</strong> Фибоначчийн тоонуудыг өөр замаар олох нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="dv">10</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> [<span class="dv">0</span>,<span class="dv">1</span>]</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>fibs <span class="op">=</span> x[<span class="dv">0</span>:<span class="dv">2</span>] <span class="op">+</span> [x.append(x[<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> x[<span class="op">-</span><span class="dv">2</span>]) <span class="kw">or</span> x[<span class="op">-</span><span class="dv">1</span>] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(n<span class="op">-</span><span class="dv">2</span>)]</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(fibs)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co"># [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэхүү кодын хэсгийг миний цахим шуудангийн захиалагчдын нэг ирүүлсэн (та ч бас <a href="https://blog.finxter.com/subscribe/" class="uri">https://blog.finxter.com/subscribe/</a> хаягаар нэгдэхээс бүү эргэлзээрэй), үүнд <em>гаж нөлөөтэй (side effect)</em> жагсаалтын ойлголт ашиглагдаж байна: <code>x</code> хувьсагч Фибоначчийн дарааллын шинэ элементээр <code>(n-2)</code> удаа шинэчлэгдэнэ. <code>append()</code> функц нь утга буцаадаггүй, харин зөвхөн <code>False</code>-той тэнцэх <code>None</code> буцаадаг гэдгийг анхаараарай. Тиймээс жагсаалтын ойлголтын оператор нь дараах санаан дээр үндэслэн бүхэл тоонуудын жагсаалтыг үүсгэдэг:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="dv">0</span> <span class="kw">or</span> <span class="dv">10</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 10</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Анхны харцаар хоёр бүхэл тоон дээр <code>or</code> үйлдэл хийх боломжгүй мэт санагдаж болох ч таны санаж байгаачлан <code>Boolean</code> төрлийн үндсэнд <code>integer</code> төрөл оршдог. Тэгээс ялгаатай дурын бүхэл тоон утга нь <code>True</code> гэж тайлбарлагдана. Иймд <code>or</code> үйлдэл нь хоёр дахь бүхэл тоон утгыг бүүлийн <code>True</code> утга болгон хувиргахын оронд шууд түүнийг нь буцаах боломжийг олгодог. Маш цэвэрхэн, уран хийцтэй Python кодын хэсэг байна!</p>
+</div>
+</div>
+<p>Энд агрегатор объектоор <code>[0, 1]</code> гэсэн хоёр анхны утгатай энгийн жагсаалт үйлчилж байна. Агрегатор объект функцэд эхний аргумент (манай жишээн дээр <code>x</code>) болж дамждагийг сануулъя.</p>
+<p>Хоёр дахь аргумент нь <code>давталт_хийх_объект</code>-ын дараагийн элемент юм. Бид <code>reduce()</code> функцээр функцийг <code>(n-2)</code> удаа гүйцэтгүүлэхийн тулд (Фибоначчийн эхний <span class="math inline">\(n\)</span> тоог олохын тулд — эхний хоёр болох 0 ба 1-ийг бид аль хэдийн мэдэж байгаа) <code>давталт_хийх_объект</code>-ын анхны утга болгон <code>(n-2)</code> ширхэг <em>хуурамч (dummy)</em> утга өгсөн. <code>давталт_хийх_объект</code>-ын хуурамч утгууд бидэнд сонирхолгүй байгааг харуулахын тулд бид «хогийн» (<code>_</code>) параметрийг ашигласан бөгөөд зүгээр л өмнөх хоёр Фибоначчийн тооны нийлбэрээр тооцоолсон шинэ Фибоначчийн тоонуудыг агрегатор жагсаалт <code>x</code>-ийн төгсгөлд нэмж байна.</p>
+<p>Дүгнэн хэлбэл: та Python-ий нэг мөрт кодын өөр нэгэн хэв маягтай ажиллаж сурлаа — тухайлбал, <code>reduce()</code> функцийн тусламжтай түүний шинэ элементүүдийг тооцоолохын тулд дөнгөж сая шинэчлэгдсэн эсвэл нэмэгдсэн элементүүдийг динамикаар ашигладаг жагсаалт үүсгэх аргачлал юм. Энэ эвтэйхэн <em>хэв маяг (pattern)</em> практикт маш олонтоо тохиолддог.</p>
+</section>
+</section>
+<section id="рекурсив-хоёртын-хайлтын-алгоритм" class="level2">
+<h2 class="anchored" data-anchor-id="рекурсив-хоёртын-хайлтын-алгоритм">6.9. Рекурсив хоёртын хайлтын алгоритм</h2>
+<p>Энэ хэсэгт та компьютерийн шинжлэх ухааны аливаа мэргэжилтэн зайлшгүй мэдэх ёстой энгийн алгоритм болох хоёртын хайлтын алгоритмыг сурах болно. <em>Хоёртын хайлт (binary search)</em> нь олонлог, мод, ассоциатив массив, хеш олонлог, хеш хүснэгт, хеш зураглал болон массив зэрэг олон энгийн <em>өгөгдлийн бүтэц (data structure)</em>-ийн хэрэгжүүлэлтэд олон чухал хэрэглээтэй. Эдгээр өгөгдлийн бүтэц нь аливаа энгийн бус (нетривиал) програм бүрд ашиглагддаг.</p>
+<section id="ерөнхий-тайлбар-3" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-3">Ерөнхий тайлбар</h3>
+<p>Товчхондоо, <em>хоёртын хайлтын алгоритм (binary search algorithm)</em> нь <em>эрэмбэлэгдсэн (sorted)</em> дараалал <code>l</code> дотроос тодорхой <code>x</code> утгыг зөвхөн ганц утга үлдэх хүртэл уг дарааллын хэмжээг олон дахин хоёр хуваан багасгах замаар хайдаг. Эцэст нь үлдсэн тэр утга нь хайж буй утга байх, эсвэл уг утга дараалалд огт байгаагүй байх болно. Цааш нь бид энэхүү ерөнхий санааг илүү нарийвчлан авч үзье.</p>
+<p>Жишээлбэл, эрэмбэлэгдсэн дараалал дотроос <code>56</code> утгыг олох шаардлагатай гэж төсөөлөөрэй. «Гэнэн» алгоритмын үед бид жагсаалтын эхний элементээс эхэлж, тэр нь <code>56</code>-тай тэнцүү эсэхийг шалгаад, дараагийнх руу шилжих зэргээр бүх элементийг шалгаж дуусах эсвэл хайж буй утгаа олох хүртэл үргэлжлүүлэх байсан. Хамгийн муу тохиолдолд алгоритм жагсаалтын бүх элементийг шалгана. <code>10 000</code> утгаас бүрдэх эрэмбэлэгдсэн жагсаалтын бүх элементийг хайж буй утгатай тэнцүү эсэхийг шалгахад ойролцоогоор <code>10 000</code> үйлдэл шаардагдана. Алгоритмын онолын хэлээр хэлбэл, тооцооллын хүндрэл нь жагсаалтын элементүүдийн тооноос <em>шугаман (linear)</em> хамааралтай байна. Алгоритм нь хамгийн өндөр үр ашигт хүрэхийн тулд боломжтой бүх мэдээллийг ашиглаж чадахгүй байна.</p>
+<p>Хэрэгтэй мэдээллийн эхний хэсэг нь уг жагсаалт эрэмбэлэгдсэн байгаа явдал юм! Энэ баримтын тусламжтайгаар бид хайж буй элемент жагсаалтад байгаа эсэхийг бүрэн баталгаатай тодорхойлохын тулд жагсаалтын ердөө цөөн хэдэн элементийг л шалгахад хангалттай алгоритм бүтээж чадна. Хоёртын хайлтын алгоритм нь ердөө <span class="math inline">\(\log_2(n)\)</span> элемент (2 суурьтай логарифм)-ээр гүйдэг. Яг тэр <code>10 000</code> элементтэй жагсаалтаас хайлт хийхэд ердөө л <span class="math inline">\(\log_2(10\,000) &lt; 14\)</span> үйлдэл хангалттай.</p>
+<p>Хоёртын хайлтын үед жагсаалт <em>өсөх дарааллаар (ascending order)</em> эрэмбэлэгдсэн байна гэж үздэг. Алгоритм эхлээд жагсаалтын голд орших элементийг шалгана. Хэрэв энэ голын утга нь хайж буй утгаас их бол голын элементээс эхлээд жагсаалтын хамгийн сүүлийн элемент хүртэлх бүх утга шаардлагатай утгаас их байна гэсэн үг. Хайж буй утга нь жагсаалтын энэ хагаст багтахгүй тул ганцхан үйлдлээр элементүүдийн хагасыг шууд хаяхад хангалттай.</p>
+<p>Үүнтэй адилаар, хэрэв хайж буй утга нь голын утгаас их байвал жагсаалтын эхний хагасын элементүүдийг хаяж болно. Дараа нь шалгагдаж буй элементүүдийн жагсаалтын бодит хэмжээг хоёр дахин багасгах энэхүү процедур нь алгоритмын алхам бүрд давтагдана. Зураг 6.12-т тодорхой жишээг харуулав.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u06b_p243_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 6.12. Хоёртын хайлтын алгоритмын ажиллагааны жишээ</figcaption>
+</figure>
+</div>
+<p>Хэрэв <em>дэд жагсаалт (sublist)</em> тэгш тооны элемент агуулж байвал тодорхой голын элемент оршин байхгүй. Энэ тохиолдолд бид голын элементийн индексийг <em>бүхэлд нь тоймлоно (round)</em>.</p>
+<p>Бид найман бүхэл тоон утгаас бүрдэх эрэмбэлэгдсэн жагсаалтаас аль болох цөөн элемент үзэж байж <code>56</code> утгыг олох хэрэгтэй байна. Хоёртын хайлтын алгоритм нь голд байрлах (тоймлолыг тооцсон) <code>x</code> элементийг шалгаж, <code>56</code> байх боломжгүй нь гарцаагүй жагсаалтын талыг хаяна. Энэ шалгалтад гурван үр дүн байж болно:</p>
+<ul>
+<li><code>x</code> элемент <code>56</code>-аас их. Алгоритм жагсаалтын баруун хэсгийг алгасна;</li>
+<li><code>x</code> элемент <code>56</code> утгаас бага. Алгоритм жагсаалтын зүүн хэсгийг алгасна;</li>
+<li><code>x</code> элемент <code>56</code>-тай тэнцүү (Зураг 6.12-ын хамгийн сүүлийн мөр шиг). Баяр хүргэе — бид хайж буй утгаа оллоо!</li>
+</ul>
+<p>Листинг 6.12-т хоёртын хайлтын алгоритмын хэрэгжүүлэлтийг харуулав.</p>
+<p><strong>Листинг 6.12.</strong> Хоёртын хайлтын алгоритм</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> binary_search(lst, value):</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    lo, hi <span class="op">=</span> <span class="dv">0</span>, <span class="bu">len</span>(lst)<span class="op">-</span><span class="dv">1</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> lo <span class="op">&lt;=</span> hi:</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>        mid <span class="op">=</span> (lo <span class="op">+</span> hi) <span class="op">//</span> <span class="dv">2</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> lst[mid] <span class="op">&lt;</span> value:</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>            lo <span class="op">=</span> mid <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">elif</span> value <span class="op">&lt;</span> lst[mid]:</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>            hi <span class="op">=</span> mid <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> mid</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>l <span class="op">=</span> [<span class="dv">3</span>, <span class="dv">6</span>, <span class="dv">14</span>, <span class="dv">16</span>, <span class="dv">33</span>, <span class="dv">55</span>, <span class="dv">56</span>, <span class="dv">89</span>]</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> <span class="dv">56</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(binary_search(l,x))</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a><span class="co"># 6 (олдсон элементийн индекс)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ алгоритм нь аргумент болгон жагсаалт болон хайх утгыг хүлээн аваад, дараа нь хайж буй утга байрлаж болох жагсаалтын элементүүдийн завсрыг заадаг <code>lo</code> болон <code>hi</code> хоёр хувьсагчийн тусламжтай хайлтын мужийг дараалан хоёр тэнцүү хуваана: <code>lo</code> нь энэ завсрын эхлэх индексийг, харин <code>hi</code> нь төгсгөлийн индексийг заана. Бид дээр дурдсан тохиолдлуудын аль нь голын элементийн хувьд биелж байгааг шалгаж, <code>lo</code> ба <code>hi</code> утгуудыг өөрчлөх замаар хайлтын завсрыг зохих ёсоор тааруулна.</p>
+<p>Хэдийгээр энэ нь хоёртын хайлтын алгоритмын бүрэн хэвийн, уншихад эвтэйхэн бөгөөд үр ашигтай хэрэгжүүлэлт боловч ердөө ганц мөрийг огтхон ч эзлэхгүй байна!</p>
+</section>
+<section id="код-3" class="level3">
+<h3 class="anchored" data-anchor-id="код-3">Код</h3>
+<p>Харин одоо бид хоёртын хайлтын алгоритмыг ганц мөр кодоор хэрэгжүүлнэ (Листинг 6.13)!</p>
+<p><strong>Листинг 6.13.</strong> Хоёртын хайлтын алгоритмын нэг мөрт хэрэгжүүлэлт</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>l <span class="op">=</span> [<span class="dv">3</span>, <span class="dv">6</span>, <span class="dv">14</span>, <span class="dv">16</span>, <span class="dv">33</span>, <span class="dv">55</span>, <span class="dv">56</span>, <span class="dv">89</span>]</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> <span class="dv">33</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>bs <span class="op">=</span> <span class="kw">lambda</span> l, x, lo, hi: <span class="op">-</span><span class="dv">1</span> <span class="cf">if</span> lo<span class="op">&gt;</span>hi <span class="cf">else</span> <span class="op">\</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>     (lo<span class="op">+</span>hi)<span class="op">//</span><span class="dv">2</span> <span class="cf">if</span> l[(lo<span class="op">+</span>hi)<span class="op">//</span><span class="dv">2</span>] <span class="op">==</span> x <span class="cf">else</span> <span class="op">\</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>     bs(l, x, lo, (lo<span class="op">+</span>hi)<span class="op">//</span><span class="dv">2</span><span class="op">-</span><span class="dv">1</span>) <span class="cf">if</span> l[(lo<span class="op">+</span>hi)<span class="op">//</span><span class="dv">2</span>] <span class="op">&gt;</span> x <span class="cf">else</span> <span class="op">\</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>     bs(l, x, (lo<span class="op">+</span>hi)<span class="op">//</span><span class="dv">2</span><span class="op">+</span><span class="dv">1</span>, hi)</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(bs(l, x, <span class="dv">0</span>, <span class="bu">len</span>(l)<span class="op">-</span><span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ кодын хэсэг ямар үр дүн буцаахыг таагаад үзээрэй!</p>
+</section>
+<section id="ажиллах-зарчим-3" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-3">Ажиллах зарчим</h3>
+<p>Хоёртын хайлт нь рекурсив хандлагыг хэрэгжүүлэхэд жам ёсоороо тохирдог тул энэхүү нэг мөрт кодыг судлах нь компьютерийн шинжлэх ухааны онолын энэхүү чухал ойлголтын талаарх таны мэдлэгийг бататгах болно. Хэдийгээр та үүнийг ганц мөр кодоор бичиж болох ч уншихад хялбар болгох үүднээс би энэхүү нэг мөрт шийдлийг дөрвөн мөр болгон хуваасныг тэмдэглэе. Энэ нэг мөрт кодод хоёртын хайлтын алгоритмыг хэрэгжүүлэх рекурсив арга ашиглагдаж байна.</p>
+<p>Бид <code>lambda</code> операторын тусламжтай <code>l</code>, <code>x</code>, <code>lo</code> болон <code>hi</code> гэсэн дөрвөн аргументтай шинэ <code>bs</code> функцийг үүсгэнэ (1-р мөр). Эхний хоёр аргумент болох <code>l</code> ба <code>x</code> нь эрэмбэлэгдсэн жагсаалт болон хайх утгыг агуулсан хувьсагчууд юм. <code>lo</code> ба <code>hi</code> аргументууд нь дотор нь <code>x</code> утгын хайлт хийгдэж буй одоогийн дэд жагсаалтын хамгийн бага ба хамгийн их индексийг заана. Рекурсийн түвшин бүрд код нь <code>lo</code> ба <code>hi</code> индексээр өгөгдсөн дэд жагсаалтыг шалгах ба <code>lo</code> индекс нэмэгдэж, <code>hi</code> индекс багасахын хэрээр уг дэд жагсаалт улам жижгэрнэ. Төгсгөлөг тооны алхмын дараа <code>lo&gt;hi</code> нөхцөл <code>True</code> болно. Шалгаж буй дэд жагсаалт хоосон болсон ба бид <code>x</code> утгыг олсонгүй. Энэ бол бидний рекурсийн <em>хязгаарын тохиолдол (boundary case)</em> юм. Бид <code>x</code> элементийг олоогүй тул хайж буй элемент оршин байхгүй гэдгийг илэрхийлж <code>-1</code> буцаана.</p>
+<p>Дэд жагсаалтын голын элементийг олохын тулд бид <code>(lo+hi)//2</code> томьёонд хандана. Хэрэв тэр нь хайж буй элемент болж таарвал түүний индексийг буцаана (2-р мөр). Жагсаалтын индекс болгон ашиглаж болох хамгийн ойрын бүхэл тоон утга руу доош нь тоймлохын тулд энд <em>бүхэл тоон хуваалт (integer division)</em> ашиглаж байгааг анхаарна уу.</p>
+<p>Хэрэв голын элемент нь хүссэн утгаас их байвал түүний баруун талд байгаа бүх элемент мөн адил түүнээс их гэсэн үг тул функцийн рекурсив дуудалт хийж болох ба гэхдээ цааш зөвхөн голын элементийн зүүн талд байгаа жагсаалтын элементүүдийг шинжлэхийн тулд <code>hi</code> индексийг өөрчилнө (3-р мөр).</p>
+<p>Үүнтэй адилаар, хэрэв голын элемент нь хүссэн утгаас бага байвал түүний зүүн талд байгаа элементүүдийг шалгах шаардлагагүй тул функцийн рекурсив дуудалт хийхдээ цааш зөвхөн голын элементийн баруун талд байгаа жагсаалтын элементүүдийг шинжлэхийн тулд <code>lo</code> индексийг өөрчилнө (4-р мөр).</p>
+<p><code>[3, 6, 14, 16, 33, 55, 56, 89]</code> жагсаалтаас <code>33</code> утгыг хайхад <code>4</code> индексийг буцаана.</p>
+<p>Энэ хэсгийн материал нь нөхцөлт гүйцэтгэл, үндсэн түлхүүр үгс болон арифметик үйлдлүүдийн тухайд, түүнчлэн програмчлалын аргаар дарааллуудад индексээр хандах чухал асуудлын хувьд таны кодын ерөнхий ойлголтыг бататгах ёстой. Гэхдээ үүнээс ч илүү чухал нь та рекурсийн тусламжтай нарийн төвөгтэй бодлогын шийдлийг хэрхэн хялбарчлахыг сурч авлаа.</p>
+</section>
+</section>
+<section id="рекурсив-хурдан-эрэмбэлэлтийн-алгоритм" class="level2">
+<h2 class="anchored" data-anchor-id="рекурсив-хурдан-эрэмбэлэлтийн-алгоритм">6.10. Рекурсив хурдан эрэмбэлэлтийн алгоритм</h2>
+<p>Харин одоо бид өгөгдлийг нэрнээсээ ч тодорхой байгаачлан <em>хурдан</em> эрэмбэлдэг алдартай эрэмбэлэлтийн алгоритм болох <em>хурдан эрэмбэлэлт (Quicksort)</em>-ийн нэг мөрт кодыг бүтээнэ.</p>
+<section id="ерөнхий-тайлбар-4" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-4">Ерөнхий тайлбар</h3>
+<p>Хурдан эрэмбэлэлт нь олон ажлын ярилцлагын (үүнийг Google, Facebook болон Amazon-д асуудаг) түгээмэл асуулт төдийгүй хурдан, товч бөгөөд уншихад эвтэйхэн эрэмбэлэлтийн алгоритм юм. Хурдан эрэмбэлэлтийн гоёмсог байдлын ачаар ихэнх анхан шатны хичээлд түүний тухай өгүүлдэг.</p>
+<p>Хурдан эрэмбэлэлт нь том бодлогыг илүү жижиг бодлогуудад рекурсивээр хувааж, тэдгээр жижиг бодлогын шийдлийг том бодлогын шийдлийг гарган авахаар нэгтгэх замаар жагсаалтыг эрэмбэлдэг.</p>
+<p>Жижиг бодлого бүрийг шийдэхэд яг тэр стратеги рекурсивээр ашиглагдана: жижиг бодлогууд нь тус тусад нь шийдэгдэж, нэгтгэгддэг бүр ч жижиг дэд бодлогуудад хуваагддаг тул хурдан эрэмбэлэлт нь <em>хуваагаад захир (divide and conquer)</em> зарчмаар ажилладаг алгоритмуудад хамаарна.</p>
+<p>Хурдан эрэмбэлэлтийн үед <em>тулгуур элемент (pivot element)</em>-ийг сонгож аваад, түүнээс их бүх элементийг түүний баруун талд, харин түүнээс бага буюу тэнцүү бүх элементийг зүүн талд нь байрлуулна. Ийм байдлаар жагсаалтыг эрэмбэлэх том бодлого нь хоёр жижиг жагсаалтыг эрэмбэлэх хоёр жижиг дэд бодлого болж хуваагдана. Дараа нь тэг элементтэй жагсаалт гарч, түүнийг эрэмбэлэх оролдлого нь рекурсийг дуусгах хүртэл энэ процедур рекурсивээр давтагдана.</p>
+<p>Зураг 6.13-т хурдан эрэмбэлэлтийн алгоритмыг ажиллагаа дээр нь харуулав.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u06b_p247_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 6.13. Хурдан эрэмбэлэлтийн алгоритмын ажиллагааны жишээ</figcaption>
+</figure>
+</div>
+<p>Зураг 6.13-т эрэмбэлэгдээгүй бүхэл тоонуудын <code>[4, 1, 8, 9, 3, 8, 1, 9, 4]</code> жагсаалтад хурдан эрэмбэлэлтийн алгоритмыг хэрхэн хэрэглэхийг харуулжээ. Эхлээд энэ нь <code>4</code>-ийг тулгуур элемент болгон сонгож, жагсаалтыг бүх элемент нь тулгуураас бага буюу тэнцүү <code>[1, 3, 1, 4]</code> эрэмбэлэгдээгүй дэд жагсаалт болон бүх элемент нь тулгуураас их <code>[8, 9, 8, 9]</code> эрэмбэлэгдээгүй дэд жагсаалт болгон хуваана.</p>
+<p>Цааш нь эдгээр хоёр эрэмбэлэгдээгүй дэд жагсаалтыг эрэмбэлэхийн тулд хурдан эрэмбэлэлтийн алгоритмыг рекурсивээр дуудна. Дэд жагсаалтуудын хэмжээ хамгийн ихдээ нэг элементтэй болмогц тэдгээрийг тодорхойлолт ёсоор эрэмбэлэгдсэн гэж үзээд рекурс дуусна.</p>
+<p>Рекурсийн алхам бүрд эцсийн жагсаалтыг рекурсийн илүү дээд түвшин рүү дамжуулахын өмнө гурван дэд жагсаалтыг (зүүн, тулгуур болон баруун) хооронд нь <em>залгах (concatenation)</em> үйлдэл хийнэ.</p>
+</section>
+<section id="код-4" class="level3">
+<h3 class="anchored" data-anchor-id="код-4">Код</h3>
+<p>Бид ганц мөр Python кодоор хурдан эрэмбэлэлтийн алгоритмыг хэрэгжүүлж, өөрт нь бүхэл тоонуудын жагсаалт хэлбэрээр дамжуулагдсан дурын аргументыг эрэмбэлдэг <code>q</code> функцийг үүсгэнэ (Листинг 6.14).</p>
+<p><strong>Листинг 6.14.</strong> Рекурсийн тусламжтай хурдан эрэмбэлэлтийн алгоритмын нэг мөрт хэрэгжүүлэлт</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>unsorted <span class="op">=</span> [<span class="dv">33</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">45</span>, <span class="dv">6</span>, <span class="dv">54</span>, <span class="dv">33</span>]</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>q <span class="op">=</span> <span class="kw">lambda</span> l: q([x <span class="cf">for</span> x <span class="kw">in</span> l[<span class="dv">1</span>:] <span class="cf">if</span> x <span class="op">&lt;=</span> l[<span class="dv">0</span>]]) <span class="op">+</span> [l[<span class="dv">0</span>]] <span class="op">+</span> q([x <span class="cf">for</span> x <span class="kw">in</span> l</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>              <span class="cf">if</span> x <span class="op">&gt;</span> l[<span class="dv">0</span>]]) <span class="cf">if</span> l <span class="cf">else</span> []</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(q(unsorted))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Кодын хэсгийг гүйцэтгэсний үр дүнг — хамгийн сүүлийн удаа — тааж чадах уу?</p>
+</section>
+<section id="ажиллах-зарчим-4" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-4">Ажиллах зарчим</h3>
+<p>Энэхүү нэг мөрт код нь бидний дөнгөж сая хэлэлцсэн алгоритмыг бүрэн давтдаг. Нэгдүгээрт, бид аргумент болгон эрэмбэлэх шаардлагатай <code>l</code> жагсаалтыг хүлээн авдаг шинэ <code>q</code> ламбда функц үүсгэнэ. Ерөнхий бүдүүвч байдлаар энэ ламбда функцийн бүтэц дараах байдалтай харагдана:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">lambda</span> l: q(зүүн) <span class="op">+</span> тулгуур_элемент <span class="op">+</span> q(баруун) <span class="cf">if</span> l <span class="cf">else</span> []</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Рекурсийн хязгаарын тохиолдолд буюу жагсаалт хоосон бөгөөд тиймээс энгийнээр эрэмбэлэгддэг үед ламбда функц хоосон жагсаалт <code>[]</code> буцаана.</p>
+<p>Бусад бүх тохиолдолд функц нь <code>l</code> жагсаалтын эхний элементийг <code>тулгуур_элемент</code> болгон авч, бүх элементийг <code>тулгуур_элемент</code>-ээс бага эсвэл их байгаагаас нь хамааруулан хоёр дэд жагсаалт (<code>зүүн</code> болон <code>баруун</code>) болгон хуваана. Үүний тулд бид ердийн жагсаалтын ойлголтыг ашиглана (2-р бүлгийг үзнэ үү). Харин эдгээр хоёр дэд жагсаалт нь магадгүй эрэмбэлэгдээгүй байгаа тул бид тэдгээрийн хувьд ч мөн хурдан эрэмбэлэлтийн алгоритмыг рекурсивээр дуудна. Эцэст нь бид гурван жагсаалтыг бүгдийг нь нэгтгээд, эцсийн эрэмбэлэгдсэн жагсаалтыг буцаана. Үр дүн дараах байдалтай харагдана:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(q(unsorted))</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="co"># [2, 3, 6, 33, 33, 45, 54]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="бүлгийн-дүгнэлт" class="level2">
+<h2 class="anchored" data-anchor-id="бүлгийн-дүгнэлт">Бүлгийн дүгнэлт</h2>
+<p>Энэ бүлэгт та компьютерийн шинжлэх ухаанд ихээхэн ач холбогдолтой алгоритмуудыг судалж мэдлээ. Тэдгээр нь анаграмм, палиндром, булеан, сэлгэмэл, факториал, анхны тоо, Фибоначчийн тоо, шифрлэлт, хайлт болон эрэмбэлэлттэй холбоотой өргөн хүрээний бодлогуудыг шийдвэрлэхэд зориулагдсан. Тэдгээрийн олонх нь илүү нарийн төвөгтэй алгоритмуудын үндэс суурь болдог бөгөөд алгоритмын онолын бүх бүрэн хэмжээний сургалтад багтдаг. Алгоритмын практик болон онолын мэдлэгээ төгөлдөржүүлэх нь мэргэжлийн программист болох хамгийн үр дүнтэй аргуудын нэг юм. Би бүр алгоритмын талаарх дутуу ойлголт нь дундаж түвшний ихэнх программистууд суралцах явцдаа цааш ахиж чадахгүй байгаагийн гол шалтгаан хэмээн батлан хэлж зүрхэлнэ.</p>
+<p>Энэ асуудлыг шийдвэрлэхэд туслахын тулд би <em>Coffee Break Python</em> («Аяга кофены завсарлагаанаар Python») цахим шуудангийн мэдээллээрээ төрөл бүрийн алгоритмуудын тухай тогтмол өгүүлдэг (<a href="https://blog.finxter.com/subscribe/" class="uri">https://blog.finxter.com/subscribe/</a> хаягаар бүртгүүлэх боломжтой). Таны бүх нэг мөрт кодын хэсгүүд болон тэдгээрийн тайлбарыг судлахад зарцуулсан цаг хугацаа, хичээл зүтгэлийг би өндрөөр үнэлж байгаа бөгөөд та аль хэдийн өөрийн ур чадварт мэдэгдэхүйц ахиц гарсныг анзаарсан гэдэгт найдаж байна. Олон мянган Python суралцагчид хичээл заасан миний туршлагаас харахад дунд түвшний программистуудын талаас илүү хувь нь Python хэл дээрх хамгийн энгийн нэг мөрт кодыг ч ойлгохдоо бэрхшээлтэй тулгардаг. Багахан хичээл зүтгэл болон тууштай байдал гаргаснаар та тэднийг гүйцэж түрүүлэн жинхэнэ Python мэдлэгтэн болно (эсвэл ядаж л шилдэг 10% программистуудын эгнээнд багтах болно).</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./ch06a-algorithms-part1.html" class="pagination-link" aria-label="6. Алгоритмууд (1-р хэсэг)">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">6. Алгоритмууд (1-р хэсэг)</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./afterword.html" class="pagination-link" aria-label="Төгсгөл">
+        <span class="nav-page-text">Төгсгөл</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

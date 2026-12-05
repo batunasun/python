@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>5. Регуляр илэрхийллүүд – Python-ийн нэг мөртүүд: Товч бөгөөд агуулга сайтай код</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./ch06a-algorithms-part1.html" rel="next">
+<link href="./ch04b-machine-learning-part2.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-8575377b15774f46c10fa1d7752ca172.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ch05-regex.html"><span class="chapter-title">5. Регуляр илэрхийллүүд</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Python-ийн нэг мөртүүд: Товч бөгөөд агуулга сайтай код</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Номын тухай</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Удиртгал ба зохиогчийн тухай</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch01-python-refresher.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1. Python хэлний товч лавлах</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch02-python-tricks.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2. Python-ий заль мэх ба илэрхийллүүд</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch03a-data-science-part1.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3. Өгөгдлийн шинжлэх ухаан (1-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch03b-data-science-part2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3. Өгөгдлийн шинжлэх ухаан (2-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch04a-machine-learning-part1.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4. Машин сургалт (1-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch04b-machine-learning-part2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4. Машин сургалт (2-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch05-regex.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">5. Регуляр илэрхийллүүд</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch06a-algorithms-part1.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">6. Алгоритмууд (1-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch06b-algorithms-part2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6. Алгоритмууд (2-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./afterword.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Төгсгөл</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#тэмдэгт-мөрөөс-энгийн-тэмдэгтийн-хослолууд-хайх-нь" id="toc-тэмдэгт-мөрөөс-энгийн-тэмдэгтийн-хослолууд-хайх-нь" class="nav-link active" data-scroll-target="#тэмдэгт-мөрөөс-энгийн-тэмдэгтийн-хослолууд-хайх-нь">5.1. Тэмдэгт мөрөөс энгийн тэмдэгтийн хослолууд хайх нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар" id="toc-ерөнхий-тайлбар" class="nav-link" data-scroll-target="#ерөнхий-тайлбар">Ерөнхий тайлбар</a></li>
+  <li><a href="#код" id="toc-код" class="nav-link" data-scroll-target="#код">Код</a></li>
+  <li><a href="#ажиллах-зарчим" id="toc-ажиллах-зарчим" class="nav-link" data-scroll-target="#ажиллах-зарчим">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#регуляр-илэрхийллийн-тусламжтай-анхны-вэб-скрэйперээ-бүтээх-нь" id="toc-регуляр-илэрхийллийн-тусламжтай-анхны-вэб-скрэйперээ-бүтээх-нь" class="nav-link" data-scroll-target="#регуляр-илэрхийллийн-тусламжтай-анхны-вэб-скрэйперээ-бүтээх-нь">5.2. Регуляр илэрхийллийн тусламжтай анхны вэб-скрэйперээ бүтээх нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-1" id="toc-ерөнхий-тайлбар-1" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-1">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-1" id="toc-код-1" class="nav-link" data-scroll-target="#код-1">Код</a></li>
+  <li><a href="#ажиллах-зарчим-1" id="toc-ажиллах-зарчим-1" class="nav-link" data-scroll-target="#ажиллах-зарчим-1">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#html-баримтын-гиперхолбоосуудад-дүн-шинжилгээ-хийх-нь" id="toc-html-баримтын-гиперхолбоосуудад-дүн-шинжилгээ-хийх-нь" class="nav-link" data-scroll-target="#html-баримтын-гиперхолбоосуудад-дүн-шинжилгээ-хийх-нь">5.3. HTML баримтын гиперхолбоосуудад дүн шинжилгээ хийх нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-2" id="toc-ерөнхий-тайлбар-2" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-2">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-2" id="toc-код-2" class="nav-link" data-scroll-target="#код-2">Код</a></li>
+  <li><a href="#ажиллах-зарчим-2" id="toc-ажиллах-зарчим-2" class="nav-link" data-scroll-target="#ажиллах-зарчим-2">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#тэмдэгт-мөрөөс-долларын-дүнгүүдийг-ялган-авах-нь" id="toc-тэмдэгт-мөрөөс-долларын-дүнгүүдийг-ялган-авах-нь" class="nav-link" data-scroll-target="#тэмдэгт-мөрөөс-долларын-дүнгүүдийг-ялган-авах-нь">5.4. Тэмдэгт мөрөөс долларын дүнгүүдийг ялган авах нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-3" id="toc-ерөнхий-тайлбар-3" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-3">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-3" id="toc-код-3" class="nav-link" data-scroll-target="#код-3">Код</a></li>
+  <li><a href="#ажиллах-зарчим-3" id="toc-ажиллах-зарчим-3" class="nav-link" data-scroll-target="#ажиллах-зарчим-3">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#аюулгүй-бус-http-url-хаягуудыг-хайх-нь" id="toc-аюулгүй-бус-http-url-хаягуудыг-хайх-нь" class="nav-link" data-scroll-target="#аюулгүй-бус-http-url-хаягуудыг-хайх-нь">5.5. Аюулгүй бус HTTP URL хаягуудыг хайх нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-4" id="toc-ерөнхий-тайлбар-4" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-4">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-4" id="toc-код-4" class="nav-link" data-scroll-target="#код-4">Код</a></li>
+  <li><a href="#ажиллах-зарчим-4" id="toc-ажиллах-зарчим-4" class="nav-link" data-scroll-target="#ажиллах-зарчим-4">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#хэрэглэгчийн-оруулсан-өгөгдлийн-цагийн-форматыг-шалгах-нь-1-р-хэсэг" id="toc-хэрэглэгчийн-оруулсан-өгөгдлийн-цагийн-форматыг-шалгах-нь-1-р-хэсэг" class="nav-link" data-scroll-target="#хэрэглэгчийн-оруулсан-өгөгдлийн-цагийн-форматыг-шалгах-нь-1-р-хэсэг">5.6. Хэрэглэгчийн оруулсан өгөгдлийн цагийн форматыг шалгах нь, 1-р хэсэг</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-5" id="toc-ерөнхий-тайлбар-5" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-5">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-5" id="toc-код-5" class="nav-link" data-scroll-target="#код-5">Код</a></li>
+  <li><a href="#ажиллах-зарчим-5" id="toc-ажиллах-зарчим-5" class="nav-link" data-scroll-target="#ажиллах-зарчим-5">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#хэрэглэгчийн-оруулсан-өгөгдлийн-цагийн-форматыг-шалгах-нь-2-р-хэсэг" id="toc-хэрэглэгчийн-оруулсан-өгөгдлийн-цагийн-форматыг-шалгах-нь-2-р-хэсэг" class="nav-link" data-scroll-target="#хэрэглэгчийн-оруулсан-өгөгдлийн-цагийн-форматыг-шалгах-нь-2-р-хэсэг">5.7. Хэрэглэгчийн оруулсан өгөгдлийн цагийн форматыг шалгах нь, 2-р хэсэг</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-6" id="toc-ерөнхий-тайлбар-6" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-6">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-6" id="toc-код-6" class="nav-link" data-scroll-target="#код-6">Код</a></li>
+  <li><a href="#ажиллах-зарчим-6" id="toc-ажиллах-зарчим-6" class="nav-link" data-scroll-target="#ажиллах-зарчим-6">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#тэмдэгт-мөрөөс-давхарласан-тэмдэгтүүдийг-хайх-нь" id="toc-тэмдэгт-мөрөөс-давхарласан-тэмдэгтүүдийг-хайх-нь" class="nav-link" data-scroll-target="#тэмдэгт-мөрөөс-давхарласан-тэмдэгтүүдийг-хайх-нь">5.8. Тэмдэгт мөрөөс давхарласан тэмдэгтүүдийг хайх нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-7" id="toc-ерөнхий-тайлбар-7" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-7">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-7" id="toc-код-7" class="nav-link" data-scroll-target="#код-7">Код</a></li>
+  <li><a href="#ажиллах-зарчим-7" id="toc-ажиллах-зарчим-7" class="nav-link" data-scroll-target="#ажиллах-зарчим-7">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#үгийн-давталтыг-хайх-нь" id="toc-үгийн-давталтыг-хайх-нь" class="nav-link" data-scroll-target="#үгийн-давталтыг-хайх-нь">5.9. Үгийн давталтыг хайх нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-8" id="toc-ерөнхий-тайлбар-8" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-8">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-8" id="toc-код-8" class="nav-link" data-scroll-target="#код-8">Код</a></li>
+  <li><a href="#ажиллах-зарчим-8" id="toc-ажиллах-зарчим-8" class="nav-link" data-scroll-target="#ажиллах-зарчим-8">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#олон-мөрт-тэмдэгт-мөр-дэх-регуляр-илэрхийллээр-өгөгдсөн-загваруудыг-өөрчлөх-нь" id="toc-олон-мөрт-тэмдэгт-мөр-дэх-регуляр-илэрхийллээр-өгөгдсөн-загваруудыг-өөрчлөх-нь" class="nav-link" data-scroll-target="#олон-мөрт-тэмдэгт-мөр-дэх-регуляр-илэрхийллээр-өгөгдсөн-загваруудыг-өөрчлөх-нь">5.10. Олон мөрт тэмдэгт мөр дэх регуляр илэрхийллээр өгөгдсөн загваруудыг өөрчлөх нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-9" id="toc-ерөнхий-тайлбар-9" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-9">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-9" id="toc-код-9" class="nav-link" data-scroll-target="#код-9">Код</a></li>
+  <li><a href="#ажиллах-зарчим-9" id="toc-ажиллах-зарчим-9" class="nav-link" data-scroll-target="#ажиллах-зарчим-9">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#бүлгийн-дүгнэлт" id="toc-бүлгийн-дүгнэлт" class="nav-link" data-scroll-target="#бүлгийн-дүгнэлт">Бүлгийн дүгнэлт</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-title">5. Регуляр илэрхийллүүд</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Та оффисын ажилтан, оюутан, програм хангамж хөгжүүлэгч, менежер, блог хөтлөгч, судлаач, зохиолч, сурталчилгааны текст бичигч, багш эсвэл бие даасан чөлөөт ажилтан (freelancer) уу? Магадгүй та өдөр бүр компьютерийнхаа ард багагүй цаг өнгөрүүлдэг байх. Өдөр тутмын бүтээмжээ ердөө ганцхан хувийн хэлтэрхий төдийхнөөр ч болов нэмэгдүүлж чадвал (олон жилийн нийлбэр дүнгээр) илүү олон мянга, бүр хэдэн арван мянган доллар олж, олон зуун цагийн зав чөлөөг гаргаж авах боломжтой.</p>
+<p>Энэ бүлэгт та текстэн өгөгдөлтэй ажиллахад програмчдын үр ашгийг дээшлүүлдэг хэдий ч хангалттай үнэлэгддэггүй нэгэн аргачлал болох <em>регуляр илэрхийлэл (regular expression)</em>-тэй танилцана. Энэ бүлэг танд өдөр тутмын бодлогуудыг хүч хөдөлмөр, цаг хугацаа, эрчим хүчээ хэмнэн регуляр илэрхийллээр шийдэх арван аргыг харуулах болно. Бүлгийг маш анхааралтай судалж үзээрэй — материал нь таны хүлээлтийг бүрэн хангах болно!</p>
+<section id="тэмдэгт-мөрөөс-энгийн-тэмдэгтийн-хослолууд-хайх-нь" class="level2">
+<h2 class="anchored" data-anchor-id="тэмдэгт-мөрөөс-энгийн-тэмдэгтийн-хослолууд-хайх-нь">5.1. Тэмдэгт мөрөөс энгийн тэмдэгтийн хослолууд хайх нь</h2>
+<p>Энэ хэсэгт та <code>re</code> модуль болон түүний чухал функцүүдийн нэг болох <code>re.findall()</code>-ийг ашиглан регуляр илэрхийлэлтэй танилцана. Эхлээд хамгийн энгийн хэдэн регуляр илэрхийллийн тухай ярихаас эхэлье.</p>
+<section id="ерөнхий-тайлбар" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар">Ерөнхий тайлбар</h3>
+<p><em>Регуляр илэрхийлэл (regular expression, буюу товчоор regex)</em> нь түүнд тулгуурлан текстийн харгалзах хэсгүүдийг олж болох <em>хайлтын загвар (search pattern)</em><a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>-ыг формаль байдлаар тодорхойлдог. Зураг 5.1-д үзүүлсэн энгийн жишээ нь Шекспирийн «Ромео ба Жульетта» жүжгийн текстээс <code>Juliet</code> гэдэг үгийг хэрхэн хайхыг харуулж байна.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u05_p180_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 5.1. Шекспирийн «Ромео ба Жульетта» жүжгийн текстээс <code>Juliet</code> гэдэг үгийг хайх нь</figcaption>
+</figure>
+</div>
+<p>Зураг 5.1-ээс харахад хамгийн энгийн регуляр илэрхийлэл бол жирийн тэмдэгтийн мөр юм. <code>'Juliet'</code> гэсэн тэмдэгтийн мөр нь бүрэн зөвшөөрөгдсөн регуляр илэрхийлэл мөн.</p>
+<p>Регуляр илэрхийллийн боломж маш өргөн бөгөөд зөвхөн энгийн текст хайхаар хязгаарлагдахгүй; түүний сууринд ердөө хэдхэн үндсэн команд л оршдог. Эдгээр үндсэн командыг сурчихвал та хамгийн төвөгтэй регуляр илэрхийллүүдийг ч ойлгож, өөрөө бие даан бичиж чаддаг болно. Өгөгдсөн текстээс тэмдэгтийн загвар хайх энгийн боломжийг эрс өргөтгөдөг регуляр илэрхийллийн хамгийн чухал гурван команд дээр анхаарлаа төвлөрүүлье.</p>
+<section id="регуляр-илэрхийлэл-цэг" class="level4">
+<h4 class="anchored" data-anchor-id="регуляр-илэрхийлэл-цэг">Регуляр илэрхийлэл «цэг»</h4>
+<p>Нэгдүгээрт, регуляр илэрхийлэл «цэг» буюу <code>.</code> тэмдэгтийн тусламжтай дурын тэмдэгтийг хэрхэн олохыг ойлгох хэрэгтэй. Регуляр илэрхийлэл «цэг» нь (хоосон зайны тэмдэгтүүдийг оролцуулан) дурын ганц тэмдэгттэй таардаг. Үүний тусламжтай яг ямар тэмдэгт олдох нь хамаагүй, гагцхүү яг <em>нэг</em> тэмдэгт олдсон байхад л хангалттай гэдгийг зааж өгч болно:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>text <span class="op">=</span> <span class="st">'''A blockchain, originally block chain,</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="st">is a growing list of records, called blocks,</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="st">which are linked using cryptography.</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="st">'''</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(re.findall(<span class="st">'b...k'</span>, text))</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># ['block', 'block', 'block']</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ жишээнд <code>re</code> модулийн <code>findall()</code> методыг ашигласан байна. Түүний эхний аргумент нь регуляр илэрхийлэл өөрөө юм: бид <code>'b'</code> тэмдэгтээр эхэлж, ард нь гурван дурын тэмдэгт <code>...</code> орж, түүний дараа <code>'k'</code> тэмдэгтээр төгсөх дурын тэмдэгтийн хослолыг хайж байна. <code>b...k</code> регуляр илэрхийлэлд зөвхөн <code>'block'</code> гэдэг тэмдэгтийн мөр төдийгүй <code>'boook'</code>, <code>'b erk'</code>, <code>'bloek'</code> зэрэг мөрүүд ч мөн таарна. <code>findall()</code> методын хоёр дахь параметр нь хайлт хийх текст юм. <code>print</code> оператораар хэвлэгдсэн үр дүнгээс харахад <code>text</code> тэмдэгт мөр хувьсагч дотор тохирох гурван загвар агуулагдаж байна.</p>
+</section>
+<section id="регуляр-илэрхийлэл-од" class="level4">
+<h4 class="anchored" data-anchor-id="регуляр-илэрхийлэл-од">Регуляр илэрхийлэл «од»</h4>
+<p>Хоёрдугаарт, <code>'y'</code> тэмдэгтээр эхэлж <code>'y'</code> тэмдэгтээр төгссөн, дундаа дурын тооны тэмдэгттэй текст олох шаардлагатай боллоо гэж бодъё. Үүнийг хэрхэн хийх вэ? Регуляр илэрхийлэл «од» буюу <code>*</code> тэмдэгтийн тусламжтай хийнэ. Регуляр илэрхийлэл «цэг»-ээс ялгаатай нь регуляр илэрхийлэл «од» бие даасан байдаггүй бөгөөд зөвхөн бусад регуляр илэрхийллийн утгыг өөрчилдөг. Дараах жишээг авч үзье:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(re.findall(<span class="st">'y.*y'</span>, text))</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># ['yptography']</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>«Од» оператор нь өөрийн яг өмнө нь байрлах регуляр илэрхийлэлд үйлчилдэг. Энэ жишээнд регуляр илэрхийллээр өгөгдсөн загвар нь <code>'y'</code>-ээр эхэлж, дараа нь дурын тооны тэмдэгт <code>.*</code>, түүний араас дахин <code>'y'</code> тэмдэгт орно. Таны харж байгаачлан <code>'cryptography'</code> үг дотор энэ загварын нэг тохиолдол болох <code>'yptography'</code> агуулагдаж байна.</p>
+<p>Яагаад энэ код <code>'originally'</code> болон <code>'cryptography'</code> хоёрын хоорондох урт дэд мөрийг олоогүй юм бол гэж та гайхаж магадгүй — тэр мөр ч бас <code>y.*y</code> регуляр илэрхийллийн загварт таарч байх шиг санагдана. Учир нь «цэг» оператор нь шинэ мөрийн тэмдэгт (<code>newline</code>)-ээс бусад дурын тэмдэгттэй таардагт оршино. <code>text</code> хувьсагчид гурван шинэ мөрийн тэмдэгт агуулсан олон мөрт тэмдэгт мөр хадгалагдаж байгаа. «Од» операторыг бусад аль ч регуляр илэрхийлэлтэй хослуулан ашиглаж болно. Жишээлбэл, <code>abc*</code> регуляр илэрхийлэлд <code>'ab'</code>, <code>'abc'</code>, <code>'abcc'</code>, <code>'abccdc'</code> зэрэг тэмдэгтийн мөрүүд таарна.</p>
+</section>
+<section id="регуляр-илэрхийлэл-нэг-эсвэл-огт-үгүй" class="level4">
+<h4 class="anchored" data-anchor-id="регуляр-илэрхийлэл-нэг-эсвэл-огт-үгүй">Регуляр илэрхийлэл «нэг эсвэл огт үгүй»</h4>
+<p>Гуравдугаарт, регуляр илэрхийлэл болох <code>?</code> тэмдэгтийн тусламжтай «нэг эсвэл огт үгүй» төрлийн таарцыг олж чаддаг байх хэрэгтэй. <code>*</code> операторын адилаар асуултын тэмдэг нь өөр нэг регуляр илэрхийллийн утгыг өөрчилдөг бөгөөд үүнийг дараах жишээнээс харж болно:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(re.findall(<span class="st">'blocks?'</span>, text))</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># ['block', 'block', 'blocks']</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Регуляр илэрхийлэл «нэг эсвэл огт үгүй» буюу <code>?</code> нь өөрийн яг өмнө нь байрлах регуляр илэрхийлэлд — энэ тохиолдолд <code>s</code> тэмдэгтэд — үйлчилдэг. Регуляр илэрхийлэл «нэг эсвэл огт үгүй» нь түүгээр өөрчлөгдөж буй загвар заавал байх албагүй (заавал биш) гэдгийг илэрхийлдэг.</p>
+<p>Python-ий <code>re</code> багцад асуултын тэмдгийг өөрөөр ч ашиглаж болох боловч энэ нь «нэг эсвэл огт үгүй» регуляр илэрхийлэлтэй хамааралгүй: «од» оператортой хослуулсан асуултын тэмдэг <code>*?</code> нь загварыг <em>«шуналгүй» (nongreedy)</em> байдлаар хайхад хэрэглэгддэг. Жишээлбэл, <code>.*?</code> регуляр илэрхийллийг заавал Python хамгийн цөөн тооны дурын тэмдэгтийг хайдаг. Харин эсрэгээр, асуултын тэмдэггүйгээр «од» <code>*</code> операторыг заавал тэрээр <em>«шуналтай» (greedy)</em> ажиллаж, аль болох олон тооны тэмдэгтийг тааруулахыг хичээдэг.</p>
+<p>Жишээ авч үзье. <code>'&lt;div&gt;hello world&lt;/div&gt;'</code> гэсэн HTML кодын мөрөөс <code>&lt;.*&gt;</code> регуляр илэрхийллээр хайлт хийхэд зөвхөн <code>'&lt;div&gt;'</code> угтвар бус, харин <code>'&lt;div&gt;hello world&lt;/div&gt;'</code> мөр бүхэлдээ буцаагдана. Хэрэв зөвхөн угтварыг нь авах хэрэгтэй бол «шуналгүй» <code>&lt;.*?&gt;</code> регуляр илэрхийллийг ашиглах шаардлагатай:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>txt <span class="op">=</span> <span class="st">'&lt;div&gt;hello world&lt;/div&gt;'</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(re.findall(<span class="st">'&lt;.*&gt;'</span>, txt))</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co"># ['&lt;div&gt;hello world&lt;/div&gt;']</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(re.findall(<span class="st">'&lt;.*?&gt;'</span>, txt))</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="co"># ['&lt;div&gt;', '&lt;/div&gt;']</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Эдгээр гурван хэрэгсэл буюу «цэг» <code>.</code>, «од» <code>*</code>, «нэг эсвэл огт үгүй» <code>?</code> регуляр илэрхийллүүдийг мэддэг болсон тул та дараагийн нэг мөрт шийдлийг ойлгож чадна.</p>
+</section>
+</section>
+<section id="код" class="level3">
+<h3 class="anchored" data-anchor-id="код">Код</h3>
+<p>Оролтын өгөгдлийн үүргийг тэмдэгт мөр гүйцэтгэх бөгөөд даалгавар нь «шуналгүй» хандлагаар <code>'p'</code> тэмдэгтээр эхэлж, <code>'r'</code> тэмдэгтээр төгссөн, дундаа <code>'e'</code> тэмдэгт дор хаяж нэг удаа орсон (мөн дурын тооны өөр тэмдэгтүүдийг агуулж болох) бүх тэмдэгтийн хослолыг олох явдал юм!</p>
+<p>Ийм төрлийн текст хайлтын хүсэлтүүд маш түгээмэл тохиолддог бөгөөд ялангуяа текст боловсруулалт, яриа танилт эсвэл машин орчуулгын чиглэлээр ажилладаг компаниудад (жишээ нь хайлтын систем, нийгмийн сүлжээ, видео платформ хөгжүүлдэг компаниуд) өргөн хэрэглэгддэг. Листинг 5.1-ийг харна уу.</p>
+<p><strong>Листинг 5.1.</strong> Тодорхой тэмдэгтийн загваруудыг («шуналгүй» байдлаар) хайх нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Хамаарлууд</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>text <span class="op">=</span> <span class="st">'peter piper picked a peck of pickled peppers'</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> re.findall(<span class="st">'p.*?e.*?r'</span>, text)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(result)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ код текст дэх тохирох бүх хэллэгийн жагсаалтыг хэвлэнэ. Таны бодлоор ямар хэллэгүүд байх бол?</p>
+</section>
+<section id="ажиллах-зарчим" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим">Ажиллах зарчим</h3>
+<p>Регуляр илэрхийллийн хайлтын хүсэлт нь <code>p.*?e.*?r</code> байна. Үүнийг хэсэгчлэн авч үзье. Бид <code>'p'</code> тэмдэгтээр эхэлж, <code>'r'</code> тэмдэгтээр төгсөх хэллэгийг хайж байгаа. Түүнчлэн тэдгээрийн хооронд <code>'e'</code> тэмдэгт дор хаяж нэг удаа тааралдах ёстой. Үүнээс гадна (хоосон зай болон бусад) дурын тооны тэмдэгт орохыг зөвшөөрнө. Хайлтыг <code>.*?</code> ашиглан «шуналгүй» байдлаар хийж байгаа тул Python хамгийн цөөн тооны дурын тэмдэгтийг хайна. Үр дүн нь энэ байна:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(result)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ['peter', 'piper', 'picked a peck of pickled pepper']</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Үүнийг «шуналтай» <code>p.*e.*r</code> регуляр илэрхийлэл ашиглахад гарах үр дүнтэй харьцуулж үзье:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> re.findall(<span class="st">'p.*e.*r'</span>, text)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(result)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ['peter piper picked a peck of pickled pepper']</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Эхний «шуналтай» «од» оператор <code>*</code> нь мөрийг бараг төгсгөл хүртэл нь бүхэлд нь барьж авдаг.</p>
+</section>
+</section>
+<section id="регуляр-илэрхийллийн-тусламжтай-анхны-вэб-скрэйперээ-бүтээх-нь" class="level2">
+<h2 class="anchored" data-anchor-id="регуляр-илэрхийллийн-тусламжтай-анхны-вэб-скрэйперээ-бүтээх-нь">5.2. Регуляр илэрхийллийн тусламжтай анхны вэб-скрэйперээ бүтээх нь</h2>
+<p>Өмнөх хэсгээс та тэмдэгт мөр дотроос дурын текстэн загварыг хайх хамгийн үр дүнтэй арга болох регуляр илэрхийллийн тухай мэдэж авсан. Энэ хэсэг нь практик жишээний тусламжтай регуляр илэрхийлэл ашиглах хүсэл тэмүүллийг тань улам бадрааж, мэдлэгийг тань бататгах болно.</p>
+<section id="ерөнхий-тайлбар-1" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-1">Ерөнхий тайлбар</h3>
+<p>Та чөлөөт хөгжүүлэгч (freelancer) гэж төсөөлье. Таны захиалагч болох санхүү-технологийн гарааны компанид криптовалютын салбарын сүүлийн үеийн мэдээнүүд байнга хэрэгтэй байдаг. Тэд мэдээний сайтуудаас HTML эх кодыг тогтмол татаж аваад, дотроос нь <code>'crypto'</code>-оор эхэлсэн үгсийг (жишээлбэл, <code>'cryptocurrency'</code>, <code>'crypto-bot'</code>, <code>'crypto-crash'</code> гэх мэт) хайдаг <em>вэб-скрэйпер (web scraper)</em> бичүүлэхээр таныг хөлсөлжээ.</p>
+<p>Бидний анхны оролдлого дараах кодын хэсэг байх болно:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> urllib.request</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>search_phrase <span class="op">=</span> <span class="st">'crypto'</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> urllib.request.urlopen(<span class="st">'https://www.wired.com/'</span>) <span class="im">as</span> response:</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    html <span class="op">=</span> response.read().decode(<span class="st">"utf8"</span>) <span class="co"># тэмдэгт мөр болгон хөрвүүлэх</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    first_pos <span class="op">=</span> html.find(search_phrase)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(html[first_pos<span class="op">-</span><span class="dv">10</span>:first_pos<span class="op">+</span><span class="dv">10</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>urlopen()</code> метод (<code>urllib.request</code> модулиас) нь заасан URL хаягаарх HTML эх кодыг татаж авдаг. Үр дүн нь байтын массив байх тул эхлээд түүнийг <code>decode()</code> методын тусламжтай тэмдэгт мөр болгон хөрвүүлэх шаардлагатай. Дараа нь хайж буй мөрийн анхны тохиолдлын байрлалыг олохын тулд тэмдэгт мөрийн <code>find()</code> методыг ашиглана. <em>Хэрчлээс (slice)</em>-ийн тусламжтай (2-р бүлгийг үзнэ үү) бид хайж буй газрын яг эргэн тойрныг агуулсан дэд мөрийг ялган авна. Үр дүнд нь дараах тэмдэгт мөрийг гарган авна:</p>
+<pre class="text"><code># ,r=window.crypto||wi</code></pre>
+<p>Өө, тийм ч сайхан харагдахгүй байна шүү. Харвал хайлтын хэллэг хоёрдмол утгатай ажээ — <code>'crypto'</code> агуулсан ихэнх үгс криптовалюттай ямар ч холбоогүй байна. Манай вэб-скрэйпер <em>хуурамч эерэг үр дүн (false positives)</em> үүсгэж байна (бидний огт олохыг хүсээгүй тэмдэгтийн мөрүүдийг олж байна). Энэ нөхцөл байдлыг хэрхэн засах вэ?</p>
+<p>Аз болоход та яг одоо Python-ий энэ номыг уншиж байгаа тул хариулт нь тодорхой: регуляр илэрхийлэл! Нэгэн санаа төрлөө: зөвхөн <code>'crypto'</code> үгийн ард 30 хүртэлх дурын тэмдэгт орж, түүний дараа <code>'coin'</code> үг орсон тохиолдлуудыг л хайх замаар хуурамч эерэг үр дүнг хасах. Бүдүүвчлэн хэлбэл, хайлтын хүсэлт ийм харагдана: <code>crypto + &lt;30 хүртэлх дурын тэмдэгт&gt; + coin</code>. Дараах хоёр жишээг авч үзье:</p>
+<ul>
+<li><code>'crypto-bot that is trading Bitcoin'</code> — тийм;</li>
+<li><code>'cryptographic encryption methods that can be cracked easily with quantum computers'</code> — үгүй.</li>
+</ul>
+<p>Ийнхүү гол асуудал нь регуляр илэрхийлэл хоёр тэмдэгтийн мөрийн хооронд 30 хүртэлх дурын тэмдэгт орохыг зөвшөөрөх ёстойд оршиж байна. Энгийн мөр хайлтын хүрээнээс хальсан энэ бодлогыг хэрхэн шийдэх вэ? Боломжит бүх тэмдэгтийн хослолыг нэгбүрчлэн шалгах боломжгүй — тэдгээрийн тоо бараг хязгааргүй. Жишээлбэл, манай хайлтын загварт <code>'cryptoxxxcoin'</code>, <code>'crypto coin'</code>, <code>'crypto bitcoin'</code>, <code>'crypto is a currency. Bitcoin'</code> болон хоёр мөрийн хооронд 30 хүртэлх тэмдэгт агуулсан бусад бүх хослол таарах ёстой. Цагаан толгойд ердөө 26 тэмдэгт байлаа ч онолын хувьд манай шаардлагыг хангах тэмдэгтийн мөрүүдийн тоо<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a> <span class="math inline">\(26^{30} = 2\,813\,198\,901\,284\,745\,919\,258\,621\,029\,615\,971\,520\,741\,376\)</span>-аас давна. Цааш бид текст дотроос олон тооны боломжит тэмдэгтийн хослолд таарах регуляр илэрхийллийн загварыг хэрхэн хайхыг танд тайлбарлах болно.</p>
+</section>
+<section id="код-1" class="level3">
+<h3 class="anchored" data-anchor-id="код-1">Код</h3>
+<p>Энэ кодод бид өгөгдсөн тэмдэгт мөрөөс <code>'crypto'</code> мөрийн ард 30 хүртэлх дурын тэмдэгт орж, түүний дараа <code>'coin'</code> үг орсон тохиолдлуудыг хайна. Эхлээд Листинг 5.2-ыг хараад, дараа нь энэ код тавигдсан бодлогыг хэрхэн шийдэж байгааг ярилцъя.</p>
+<p><strong>Листинг 5.2.</strong> <code>crypto(ямар нэгэн текст)coin</code> хэлбэрийн текстийн хэсгийг хайх нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Хамаарлууд</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>text_1 <span class="op">=</span> <span class="st">"crypto-bot that is trading Bitcoin and other currencies"</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>text_2 <span class="op">=</span> <span class="st">"cryptographic encryption methods that can be cracked easily with quantum computers"</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>pattern <span class="op">=</span> re.<span class="bu">compile</span>(<span class="st">"crypto(.{1,30})coin"</span>)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pattern.match(text_1))</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pattern.match(text_2))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ код <code>text_1</code> болон <code>text_2</code> гэсэн хоёр тэмдэгт мөр хувьсагч дотор хайлт хийнэ. Эдгээр нь хайлтын хүсэлтэд (загварт) таарах болов уу?</p>
+</section>
+<section id="ажиллах-зарчим-1" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-1">Ажиллах зарчим</h3>
+<p>Эхлээд бид Python-д регуляр илэрхийлэлтэй ажиллах стандарт модуль болох <code>re</code>-г импортолж байна. Хамгийн сонирхолтой нь <code>crypto(.{1,30})coin</code> хайлтын хүсэлтийг эмхэтгэдэг (компиляци хийдэг) нэг мөртөд өрнөнө. Энэхүү хүсэлтийн тусламжтай бид янз бүрийн тэмдэгт мөрүүдэд хайлт хийнэ. Үүнд регуляр илэрхийллийн тусгай тэмдэгтүүд ашиглагдсан. Тэдгээрийн жагсаалтыг эхнээс нь дуустал анхааралтай уншвал та Листинг 5.2-ын загварын утгыг ойлгоно:</p>
+<ul>
+<li><code>()</code> загвар нь дотроо заагдсан регуляр илэрхийлэлтэй таарах хэсгийг хайх зориулалттай;</li>
+<li><code>.</code> загварт дурын тэмдэгт таарна;</li>
+<li><code>{1,30}</code> загварт <em>өмнөх</em> регуляр илэрхийллийн 1-ээс 30 хүртэлх тооны тохиолдол таарна;</li>
+<li><code>(.{1,30})</code> загварт 1-ээс 30 хүртэлх дурын тэмдэгт агуулсан тэмдэгтийн мөр таарна;</li>
+<li><code>crypto(.{1,30})coin</code> загварт гурван хэсгээс бүрдэх тэмдэгтийн мөр таарна: <code>'crypto'</code> үг, 1-ээс 30 хүртэлх тэмдэгт агуулсан дараалал, мөн тэдгээрийн дараах <code>'coin'</code> үг.</li>
+</ul>
+<p>Python нь загварын объектийг үүсгэж, түүнийг олон өөр газар дахин ашиглах боломжтой болгодог — яг л эмхэтгэсэн програмыг олон дахин ашиглаж болдог шиг — учраас бид загварыг <em>эмхэтгэсэн (compiled)</em> хэмээн дурдсан юм. Одоо эмхэтгэсэн загварынхаа <code>match()</code> функцэд хандвал текстээр хайлт хийгдэнэ. Үр дүнд нь дараах зүйл гарна:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pattern.match(text_1))</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co"># &lt;re.Match object; span=(0, 34), match='crypto-bot that is trading Bitcoin'&gt;</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pattern.match(text_2))</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co"># None</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>text_1</code> тэмдэгт мөр хувьсагч загварт таарч байгаа (гарсан <code>Match</code> объектоос харагдана), харин <code>text_2</code> таараагүй (<code>None</code> үр дүнгээс харагдана). Эхний объектын текстэн илэрхийлэл тийм ч гоёмсог харагдахгүй байгаа хэдий ч <code>'crypto-bot that is trading Bitcoin'</code> өгөгдсөн мөр регуляр илэрхийлэлтэй таарсныг тодорхой харуулж байна.</p>
+</section>
+</section>
+<section id="html-баримтын-гиперхолбоосуудад-дүн-шинжилгээ-хийх-нь" class="level2">
+<h2 class="anchored" data-anchor-id="html-баримтын-гиперхолбоосуудад-дүн-шинжилгээ-хийх-нь">5.3. HTML баримтын гиперхолбоосуудад дүн шинжилгээ хийх нь</h2>
+<p>Өмнөх хэсгээс та <code>.{x,y}</code> регуляр илэрхийллийн загварын тусламжтай тэмдэгт мөрөөс олон тооны тэмдэгтийн хослолыг хэрхэн хайхыг мэдэж авсан. Энэ хэсэгт бид дахиад нэг алхам урагшилж, өөр олон регуляр илэрхийлэлтэй танилцана.</p>
+<section id="ерөнхий-тайлбар-2" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-2">Ерөнхий тайлбар</h3>
+<p>Та хэдий чинээ олон регуляр илэрхийлэл мэддэг байна, бодит бодлогуудыг төдий чинээ хурдан бөгөөд товчхон шийдэж чадна. Тэгвэл хамгийн чухал регуляр илэрхийллүүд нь аль вэ? Эдгээр бүх илэрхийлэл энэ бүлэгт хэрэглэгдэх тул дараах жагсаалтыг анхааралтай судлаарай. Дээр өмнө нь харсан заримыг нь давтах жижиг дасгал гэж үзэж болно.</p>
+<ul>
+<li><code>.</code> регуляр илэрхийлэлд дурын тэмдэгт таарна.</li>
+<li>«Од» регуляр илэрхийлэл <code>&lt;загвар&gt;*</code>-д <code>&lt;загвар&gt;</code>-т таарах дурын тооны, тэр дундаа тэг тохиолдол таарна.</li>
+<li>«Дор хаяж нэг» регуляр илэрхийлэл <code>&lt;загвар&gt;+</code>-д <code>&lt;загвар&gt;</code>-ын дурын тооны, гэхдээ нэгээс цөөнгүй тохиолдол таарч болно.</li>
+<li>«Нэг эсвэл огт үгүй» регуляр илэрхийлэл <code>&lt;загвар&gt;?</code>-д <code>&lt;загвар&gt;</code>-ын нэг хувь эсвэл огт байхгүй нь таарна.</li>
+<li>«Шуналгүй» «од» регуляр илэрхийлэл <code>&lt;загвар&gt;*?</code>-д регуляр илэрхийллийг бүхэлд нь хангахад шаардлагатай хамгийн цөөн тооны тэмдэгт таарна.</li>
+<li><code>&lt;загвар&gt;{m}</code> регуляр илэрхийлэлд <code>&lt;загвар&gt;</code>-ын яг <code>m</code> ширхэг хувь таарна.</li>
+<li><code>&lt;загвар&gt;{m,n}</code> регуляр илэрхийлэлд <code>&lt;загвар&gt;</code>-ын <code>m</code>-ээс <code>n</code> хүртэлх хувь таарна.</li>
+<li><code>&lt;загвар_1&gt;|&lt;загвар_2&gt;</code> регуляр илэрхийлэлд <code>&lt;загвар_1&gt;</code> ч, <code>&lt;загвар_2&gt;</code> ч таарна.</li>
+<li><code>&lt;загвар_1&gt;&lt;загвар_2&gt;</code> регуляр илэрхийлэлд <code>&lt;загвар_1&gt;</code>, түүний араас <code>&lt;загвар_2&gt;</code> орсон нь таарна.</li>
+<li><code>(&lt;загвар&gt;)</code> регуляр илэрхийлэлд <code>&lt;загвар&gt;</code> таарна. Хаалтууд нь гүйцэтгэлийн дарааллыг хянах зорилгоор регуляр илэрхийллүүдийг бүлэглэхэд үйлчилдэг (жишээлбэл, <code>(&lt;загвар_1&gt;&lt;загвар_2&gt;)|&lt;загвар_3&gt;</code> регуляр илэрхийлэл нь <code>&lt;загвар_1&gt;(&lt;загвар_2&gt;|&lt;загвар_3&gt;)</code>-аас ялгаатай). Регуляр илэрхийллийн хаалтан бүлгүүд мөн <em>таарцын бүлгүүд (match groups)</em> үүсгэхэд ашиглагддаг бөгөөд үүнийг та энэ хэсгийн цаашдын агуулгаас харна.</li>
+</ul>
+<p>Товч жишээ авч үзье. Бид <code>b?(.a)*</code> регуляр илэрхийллийг үүсгэлээ гэе. Энэ нь ямар тэмдэгтийн хослолуудтай таарах вэ? <code>b</code> тэмдэгтээр эхэлсэн (тэр нь байхгүй ч байж болно) бөгөөд <code>'a'</code>-аар төгссөн хос тэмдэгтүүдийн дарааллыг дурын тоогоор агуулсан бүх хослолд таарна. Иймээс түүнд <code>'bcacaca'</code>, <code>'cadaea'</code>, <code>''</code> (хоосон мөр) болон <code>'aaaaaa'</code> гэсэн бүх тэмдэгтийн мөрүүд таарна.</p>
+<p>Дараагийн нэг мөрт рүү гүнзгийрэн орохоос өмнө ямар үед регуляр илэрхийллийн аль <em>функцийг</em> ашиглах талаар товч ярилцъя. Регуляр илэрхийллийн хамгийн чухал гурван функц бол <code>re.match()</code>, <code>re.search()</code>, <code>re.findall()</code> юм. Та тэдгээрийн хоёрыг нь аль хэдийн харсан боловч дараах жишээн дээр нарийвчлан харцгаая:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>text <span class="op">=</span> <span class="st">'''</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="st">"One can never have enough socks", said Dumbledore.</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="st">"Another Christmas has come and gone and I didn't</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="st">get a single pair. People will insist on giving me books."</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="st">Christmas Quote</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="st">'''</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>regex <span class="op">=</span> <span class="st">'Christ.*'</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(re.match(regex, text))</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="co"># None</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(re.search(regex, text))</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a><span class="co"># &lt;re.Match object; span=(62, 102), match="Christmas has come and gone</span></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a><span class="co"># and I didn't"&gt;</span></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(re.findall(regex, text))</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a><span class="co"># ["Christmas has come and gone and I didn't", 'Christmas Quote']</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Эдгээр гурван функц гурвуулаа оролтодоо регуляр илэрхийлэл болон хайлт хийх тэмдэгт мөрийг авдаг. <code>match()</code> ба <code>search()</code> функцүүд <code>Match</code> объект буцаадаг (эсвэл регуляр илэрхийлэлтэй таарах зүйл олдоогүй бол <code>None</code>). <code>Match</code> объектод олдсон таарцын байрлал болон нэмэлт мета мэдээлэл хадгалагддаг. <code>match()</code> функц манай мөрөөс регуляр илэрхийлэлд таарах зүйл олоогүй (<code>None</code> буцаасан). Яагаад? Учир нь энэ функц загварыг зөвхөн мөрийн <em>эхнээс</em> эхлэн хайдаг. Харин <code>search()</code> функц загварын анхны тохиолдлыг мөрийн <em>аль ч хэсгээс</em> хайдаг. Тиймээс <code>"Christmas has come and gone and I didn't"</code> гэсэн таарцыг олж байна.</p>
+<p><code>findall()</code> функцийн ажилласан үр дүн ойлгоход хамгийн зөн совингийн (ойлгомжтой) боловч цааш боловсруулахад хамгийн тохиромжгүй нь байдаг. <code>findall()</code> функцийн үр дүн нь <code>Match</code> объект бус харин тэмдэгт мөрүүдийн дараалал байх тул орсон байрлалын талаарх нарийн мэдээллийг өгдөггүй. Гэсэн хэдий ч <code>findall()</code> функц мөн тустай байдаг: <code>match()</code> ба <code>search()</code> методуудаас ялгаатай нь <code>findall()</code> функц тохирох бүх тэмдэгтийн загварыг гарган авдаг. Текст доторх үгийн давтамжийн тоог (жишээ нь «Ромео ба Жульетта»-гийн текст дэх <code>'Juliet'</code> тэмдэгтийн мөр эсвэл криптовалютын тухай нийтлэл дэх <code>'crypto'</code> тэмдэгтийн мөр) олох шаардлагатай үед энэ нь маш тохиромжтой.</p>
+</section>
+<section id="код-2" class="level3">
+<h3 class="anchored" data-anchor-id="код-2">Код</h3>
+<p>Дарга тань танаас вэб хуудсуудыг сканнердаж, дээр нь <code>finxter.com</code> домэйн руу чиглэсэн холбоос байгаа эсэхийг шалгах жижиг вэб-бот бүтээхийг хүслээ гэж төсөөлье. Түүнчлэн тэр таныг гиперхолбоосын тайлбар дотор <code>'test'</code> эсвэл <code>'puzzle'</code> гэсэн тэмдэгтийн мөр агуулагдаж байгаа эсэхийг баталгаажуулахыг хүссэн байна. HTML дээр гиперхолбоосууд <code>&lt;a&gt;&lt;/a&gt;</code> таг дотор бичигддэг. Гиперхолбоос өөрөө <code>href</code> атрибутын утга хэлбэрээр өгөгдөнө. Тиймээс (Листинг 5.3-т тусгагдсан) бодлогын нарийн томьёолол нь ийм байна: өгөгдсөн тэмдэгт мөрөөс <code>finxter.com</code> домэйн руу заасан бөгөөд холбоосын тайлбартаа <code>'test'</code> эсвэл <code>'puzzle'</code> гэсэн тэмдэгтийн мөрийг агуулсан бүх гиперхолбоосыг олох.</p>
+<p><strong>Листинг 5.3.</strong> Вэб хуудсан дахь холбоосуудад дүн шинжилгээ хийх нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Хамаарлууд</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>page <span class="op">=</span> <span class="st">'''</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;!DOCTYPE html&gt;</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;html&gt;</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;body&gt;</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;h1&gt;My Programming Links&lt;/h1&gt;</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;a href="https://app.finxter.com/"&gt;test your Python skills&lt;/a&gt;</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;a href="https://blog.finxter.com/recursion/"&gt;Learn recursion&lt;/a&gt;</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;a href="https://nostarch.com/"&gt;Great books from NoStarchPress&lt;/a&gt;</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;a href="http://finxter.com/"&gt;Solve more Python puzzles&lt;/a&gt;</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;/body&gt;</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;/html&gt;</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a><span class="st">'''</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>practice_tests <span class="op">=</span> re.findall(<span class="st">"(&lt;a.*?finxter.*?(test|puzzle).*?&gt;)"</span>, page)</span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(practice_tests)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ код регуляр илэрхийлэлтэй таарах хоёр тохиолдлыг олдог. Аль нь вэ?</p>
+</section>
+<section id="ажиллах-зарчим-2" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-2">Ажиллах зарчим</h3>
+<p>Манай өгөгдөл нь олон гиперхолбоос (<code>&lt;a href=""&gt;холбоосын текст&lt;/a&gt;</code> тагууд) агуулсан HTML дээрх энгийн вэб хуудаснаас (олон мөрт тэмдэгт мөр хэлбэрээр) бүрдэнэ. Манай нэг мөрт шийдэлд <code>(&lt;a.*?finxter.*?(test|puzzle).*?&gt;)</code> регуляр илэрхийллийн таарцыг хайхын тулд <code>re.findall()</code> функц ашиглагдаж байна. Үүний ачаар регуляр илэрхийлэл нь дараах хязгаарлалтуудтай <code>&lt;a. . .&gt;</code> тагууд дахь бүх тохиолдлыг буцаадаг.</p>
+<p>Нээх тагийн дараа бид (регуляр илэрхийлэл хэд хэдэн HTML тагийг хамт барьж авахгүйн тулд «шуналгүй» байдлаар) дурын тооны тэмдэгтийг хайж, түүний ард <code>'finxter'</code> мөр орно. Дараа нь («шуналгүй» байдлаар) дурын тооны тэмдэгт хайж, түүний ард <code>'test'</code> эсвэл <code>'puzzle'</code> тэмдэгтийн мөрийн нэг тохиолдол орно. Дахиад л («шуналгүй» байдлаар) дурын тооны тэмдэгт хайж, түүний ард хаах таг орно. Ийм замаар бид сонирхож буй тэмдэгтийн мөрүүдийг агуулсан бүх гиперхолбоосын тагийг олж авна. Энэ регуляр илэрхийлэлд <code>'test'</code> эсвэл <code>'puzzle'</code> мөр холбоосын <em>яг өөрийнх нь</em> дотор тааралдсан тагууд ч мөн таардаг болохыг анхаарна уу. Мөн бид олон давхарласан таг дотор орсон маш урт мөрийн оронд зөвхөн хамгийн бага тохирох тэмдэгтийн мөрүүдийг үргэлж хайхын тулд зөвхөн «шуналгүй» «од» оператор <code>'.*?'</code>-г ашиглаж байгааг санаарай.</p>
+<p>Манай нэг мөртийн үр дүн:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(practice_tests)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="co"># [('&lt;a href="https://app.finxter.com/"&gt;test your Python skills&lt;/a&gt;', 'test'),</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co">#  ('&lt;a href="http://finxter.com/"&gt;Solve more Python puzzles&lt;/a&gt;', 'puzzle')]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Манай регуляр илэрхийлэлд хоёр гиперхолбоос таарсан бөгөөд нэг мөртийн үр дүн нь хоёр элементээс бүрдсэн жагсаалт байна. Гэвч эдгээр элемент бүр нь зүгээр нэг тэмдэгт мөр бус, харин тэмдэгт мөрүүдийн <em>кортеж (tuple)</em> байгаа нь өмнөх кодын хэсгүүдэд авч үзсэн <code>findall()</code>-ийн үр дүнгээс ялгаатай байна. Энд ямар учир байна вэ? Буцаагдаж буй төрөл нь хаалтанд бичигдсэн бүлэг бүрд харгалзах нэг утгатай кортежуудын жагсаалт юм. Жишээлбэл, хаалтан тэмдэглэгээ нь <code>(test|puzzle)</code> регуляр илэрхийлэлд бүлэг үүсгэхэд үйлчилдэг. Регуляр илэрхийлэлд хаалтан бүлэг ашиглах үед <code>re.findall()</code> функц олдсон бүлэг бүрд нэг кортежийн утга нэмдэг. Кортежийн утга нь тухайн тодорхой бүлэгт таарсан дэд мөр байдаг. Жишээ нь, манай тохиолдолд <code>(test|puzzle)</code> бүлэгт <code>'puzzle'</code> дэд мөр таарч байна. Энэ ойлголтыг илүү сайн мэдэж авахын тулд хаалтан бүлгүүдийг нарийвчлан харцгаая.</p>
+</section>
+</section>
+<section id="тэмдэгт-мөрөөс-долларын-дүнгүүдийг-ялган-авах-нь" class="level2">
+<h2 class="anchored" data-anchor-id="тэмдэгт-мөрөөс-долларын-дүнгүүдийг-ялган-авах-нь">5.4. Тэмдэгт мөрөөс долларын дүнгүүдийг ялган авах нь</h2>
+<p>Энэ нэг мөрт нь практик дээр регуляр илэрхийллийг ашиглах өөр нэгэн хэрэглээг харуулна. Энэ тохиолдолд та өөрийгөө санхүүгийн шинжээчээр төсөөлөөрэй. Танай компани өөр нэг компанийг худалдан авахаар төлөвлөж байгаа бөгөөд танд түүний санхүүгийн тайлангуудыг унших даалгавар өгчээ. Ялангуяа доллараар илэрхийлэгдсэн бүх мөнгөн дүн таны сонирхлыг татаж байна. Мэдээж та баримтыг бүхэлд нь гар аргаар гүйлгэж харж болох ч энэ нь залхуутай ажил бөгөөд та өдрийн хамгийн бүтээлч цагаа үүнд үрэхийг хүсэхгүй байна. Тиймээс та Python дээр жижиг скрипт бичихээр шийджээ. Гэхдээ үүнийг хэрхэн хамгийн сайн хийх вэ?</p>
+<section id="ерөнхий-тайлбар-3" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-3">Ерөнхий тайлбар</h3>
+<p>Аз болоход та миний регуляр илэрхийллийн гарын авлагыг аль хэдийн уншсан тул Python дээр маш том, алдаа гарах магадлалтай өөрийн гэсэн <em>синтаксийн шинжлэгч (parser)</em> бичихэд асар их цаг үрэхийн оронд регуляр илэрхийлэл дээр суурилсан илүү цэгцтэй хэрэгжүүлэлтийг ашиглахаар шийджээ — ухаалаг шийдвэр. Гэхдээ тавигдсан бодлогын шийдэл рүү гүнзгийрэн орохоос өмнө регуляр илэрхийлэлтэй холбоотой өөр гурван ойлголтыг хэлэлцэе.</p>
+<p>Нэгдүгээрт, хэзээ нэгэн цагт та регуляр илэрхийллийн хэлэнд ч мөн адил тусгай утгаар ашиглагддаг аль нэг тусгай тэмдэгтийг хайхыг хүснэ. Ийм тохиолдолд тухайн тусгай тэмдэгтийн үүргийг хүчингүй болгох буюу <em>эскейп хийх (escaping)</em>-ийн тулд <code>\</code> угтварыг ашиглах шаардлагатай. Жишээлбэл, регуляр илэрхийллийг бүлэглэхэд ашигладаг <code>'('</code> зүүн хаалтны тэмдэгтийг хайхын тулд түүнийг дараах байдлаар эскейп хийнэ: <code>\(</code>. Ингэснээр <code>'('</code> тэмдэгт регуляр илэрхийлэл дэх онцгой утгаа алдана.</p>
+<p>Хоёрдугаарт, дөрвөлжин хаалт <code>[ ]</code>-ны тусламжтай тодорхой тэмдэгтүүдийн мужийг тодорхойлж болно. Жишээлбэл, <code>[0-9]</code> регуляр илэрхийлэлд <code>'0'</code>, <code>'1'</code>, <code>'2'</code>, …, <code>'9'</code> гэсэн тэмдэгтүүдийн аль нь ч таарна. Өөр нэг жишээ бол <code>[a-e]</code> регуляр илэрхийлэл бөгөөд үүнд <code>'a'</code>, <code>'b'</code>, <code>'c'</code>, <code>'d'</code>, <code>'e'</code> тэмдэгтүүдийн аль нь ч таарна.</p>
+<p>Гуравдугаарт, бид өмнөх нэг мөртөд зориулсан хэсэгт ярилцсанчлан, «хаалт» регуляр илэрхийлэл <code>(&lt;pattern&gt;)</code> нь бүлэг тодорхойлдог. Аль ч регуляр илэрхийлэлд нэг буюу хэд хэдэн бүлэг байж болно. Бүлгүүд агуулсан регуляр илэрхийллийн хувьд <code>re.findall()</code> функцийг ашиглахад бүх таарсан мөрийг бус, харин тэмдэгт мөрүүдийн кортеж хэлбэрээр зөвхөн таарсан <em>бүлгүүдийг</em> буцаадаг. Жишээлбэл, <code>'helloworld'</code> мөрөнд дуудсан <code>hello(world)</code> регуляр илэрхийлэлд бүх мөр таарах боловч зөвхөн түүнд тохирох <code>world</code> бүлэг л буцаагдана. Нөгөө талаас, <code>(hello(world))</code> регуляр илэрхийлэлд хоёр давхарласан бүлэг ашиглавал <code>re.findall()</code> функцийн үр дүн нь тохирох бүх бүлгийн кортеж <code>('helloworld', 'world')</code> болно. Давхарласан бүлгийн ойлголтыг илүү сайн мэдэж авахын тулд дараах кодыг анхааралтай судлаарай:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>string <span class="op">=</span> <span class="st">'helloworld'</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>regex_1 <span class="op">=</span> <span class="st">'hello(world)'</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>regex_2 <span class="op">=</span> <span class="st">'(hello(world))'</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>res_1 <span class="op">=</span> re.findall(regex_1, string)</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>res_2 <span class="op">=</span> re.findall(regex_2, string)</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(res_1)</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="co"># ['world']</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(res_2)</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a><span class="co"># [('helloworld', 'world')]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Одоо та дараагийн кодын хэсгийг ойлгоход шаардлагатай бүх зүйлийг мэддэг боллоо.</p>
+</section>
+<section id="код-3" class="level3">
+<h3 class="anchored" data-anchor-id="код-3">Код</h3>
+<p>Бид компанийн өгөгдсөн тайлангаас бүх мөнгөн дүнг харахыг хүсэж байгааг сануулъя. Тодруулбал, бид дараах бодлогыг шийдэх хэрэгтэй: өгөгдсөн тэмдэгт мөрөөс, магадгүй аравтын бутархай утгатай бүх долларын дүнгийн тохиолдлуудын жагсаалтыг гарган авах. Жишээлбэл, <code>$10</code>, <code>$10.</code> болон <code>$10.00021</code> гэсэн тэмдэгтийн мөрүүд. Ганц мөр кодын тусламжтай энэ бодлогыг хэрхэн үр дүнтэй шийдэх вэ? Листинг 5.4-ийг харна уу.</p>
+<p><strong>Листинг 5.4.</strong> Текстээс бүх долларын дүнг хайх нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Хамаарлууд</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>report <span class="op">=</span> <span class="st">'''</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="st">If you invested $1 in the year 1801, you would have $18087791.41 today.</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="st">This is a 7.967</span><span class="sc">% r</span><span class="st">eturn on investment.</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="st">But if you invested only $0.25 in 1801, you would end up with $4521947.8525.</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="st">'''</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>dollars <span class="op">=</span> [x[<span class="dv">0</span>] <span class="cf">for</span> x <span class="kw">in</span> re.findall(<span class="st">'(</span><span class="er">\</span><span class="st">$[0-9]+(</span><span class="er">\</span><span class="st">.[0-9]*)?)'</span>, report)]</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(dollars)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ кодын хэсгийг ажиллуулахад ямар үр дүн гарахыг таамаглаж үзээрэй.</p>
+</section>
+<section id="ажиллах-зарчим-3" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-3">Ажиллах зарчим</h3>
+<p>Тайлан дотор янз бүрийн форматын дөрвөн долларын дүн байна. Тэдгээрийн бүгдэд нь таарах регуляр илэрхийлэл боловсруулах шаардлагатай. Бид <code>(\$[0-9]+(\.[0-9]*)?)</code> регуляр илэрхийллийг боловсруулсан бөгөөд үүнд дараах тэмдэгтийн хослолууд таарна. Нэгдүгээрт, долларын тэмдэг <code>$</code> (регуляр илэрхийлэлд тусгай тэмдэгт байдаг тул бид түүнийг эскейп хийсэн). Хоёрдугаарт, 0-ээс 9 хүртэлх дурын тооны цифрээс бүтсэн (гэхдээ нэгээс цөөнгүй) тоо. Гуравдугаарт, (эскейп хийсэн) <code>'.'</code> цэг тэмдэгтийн ард орших дурын тооны аравтын бутархай утга («нэг эсвэл огт үгүй» <code>?</code> регуляр илэрхийллийн зааснаар заавал байх албагүй).</p>
+<p>Түүнчлэн бид олдсон бүх таарцаас зөвхөн кортежийн эхний утгыг ялган авахын тулд <em>жагсаалтын ойлголт (list comprehension)</em>-ыг ашигласан. Дахин хэлэхэд, анхдагчаар <code>re.findall()</code> функц олдсон таарц бүрд нэг кортеж, тухайн олдсон таарц доторх бүлэг бүрд нэг кортежийн утга байхаар кортежуудын жагсаалтыг буцаадаг:</p>
+<pre class="text"><code>[('$1', ''), ('$18087791.41', '.41'), ('$0.25', '.25'), ('$4521947.8525', '.8525')]</code></pre>
+<p>Биднийг зөвхөн ерөнхий бүлэг буюу кортеж дахь эхний утга л сонирхож байгаа. Бусад утгыг нь жагсаалтын ойлголтын тусламжтай шүүж хаяснаар дараах үр дүнг гарган авна:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(dollars)</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ['$1', '$18087791.41', '$0.25', '$4521947.8525']</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Регуляр илэрхийллийн гайхамшигт боломжууд байгаагүй бол хамгийн энгийн синтаксийн шинжлэгчийг ч хэрэгжүүлэх нь хичнээн төвөгтэй бөгөөд алдаа гарах магадлалтай байх байсныг дахин тэмдэглэх нь зүйтэй!</p>
+</section>
+</section>
+<section id="аюулгүй-бус-http-url-хаягуудыг-хайх-нь" class="level2">
+<h2 class="anchored" data-anchor-id="аюулгүй-бус-http-url-хаягуудыг-хайх-нь">5.5. Аюулгүй бус HTTP URL хаягуудыг хайх нь</h2>
+<p>Энэ нэг мөрт нь вэб хөгжүүлэгчдэд маш их тохиолддог, жижиг мөртлөө ихээхэн цаг шаарддаг бодлогуудын нэгийг хэрхэн шийдэхийг харуулна. Та програмчлалын блог хөтөлдөг бөгөөд сайтаа аюулгүй бус <code>http</code> протоколоос (илүү) аюулгүй <code>https</code> протокол руу дөнгөж сая шилжүүлсэн гэж бодъё. Гэвч таны хуучин нийтлэлүүд дэх холбоосууд хуучин URL хаягууд руу заасан хэвээр байна. Тэгвэл эдгээр хуучин URL руу заасан бүх холбоосыг хэрхэн олох вэ?</p>
+<section id="ерөнхий-тайлбар-4" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-4">Ерөнхий тайлбар</h3>
+<p>Өмнөх хэсгээс та дөрвөлжин хаалттай тэмдэглэгээний тусламжтай дурын тэмдэгтийн мужийг хэрхэн зааж өгөхийг сурсан. Жишээлбэл, <code>[0-9]</code> регуляр илэрхийлэлд <code>0</code>-ээс <code>9</code> хүртэлх ганц оронтой аль ч тоо таарна. Гэвч дөрвөлжин хаалттай тэмдэглэгээний боломж үүнээс хамаагүй өргөн. Дөрвөлжин хаалт дотор дурын тэмдэгтийн хослолыг зааснаар таарч байгаа (эсвэл таарахгүй байгаа) эсэхийг нь шалгах шаардлагатай тэмдэгтүүдийг яг таг тодорхойлж болно. Жишээлбэл, <code>[0-3a-c]+</code> регуляр илэрхийлэлд <code>'01110'</code> болон <code>'01c22a'</code> тэмдэгтийн мөрүүд таарах боловч <code>'443'</code> эсвэл <code>'00cd'</code> мөрүүд таарахгүй. Мөн <code>^</code> тэмдэгтийн тусламжтай олдсон загвар дотор агуулагдах <em>ёсгүй</em> тэмдэгтүүдийн тогтсон олонлогийг зааж өгч болно: <code>[^0-3a-c]+</code> регуляр илэрхийлэлд <code>'4444d'</code> болон <code>'Python'</code> тэмдэгт мөрүүд таарах ба <code>'001'</code> болон <code>'01c22a'</code> мөрүүд таарахгүй.</p>
+</section>
+<section id="код-4" class="level3">
+<h3 class="anchored" data-anchor-id="код-4">Код</h3>
+<p>Энд оролтын өгөгдөл нь олон мөрт тэмдэгт мөр байх бөгөөд үүнээс бид <code>http://</code> угтвараар эхэлсэн зөвшөөрөгдөх URL хаягуудын бүх тохиолдлыг олох шаардлагатай. Гэхдээ дээд түвшний домэйнгүй хүчингүй URL хаягуудыг авч үзэх ёсгүй (олдсон URL дотор дор хаяж нэг <code>.</code> агуулагдсан байх ёстой). Листинг 5.5-ыг харна уу.</p>
+<p><strong>Листинг 5.5.</strong> <code>http://</code> хэлбэрийн зөв URL хаягуудыг хайх нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Хамаарлууд</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>article <span class="op">=</span> <span class="st">'''</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="st">The algorithm has important practical applications</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="st">http://blog.finxter.com/applications/</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="st">in many basic data structures such as sets, trees,</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="st">dictionaries, bags, bag trees, bag dictionaries,</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="st">hash sets, https://blog.finxter.com/sets-in-python/</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a><span class="st">hash tables, maps, and arrays. http://blog.finxter.com/</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a><span class="st">http://not-a-valid-url</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a><span class="st">http:/bla.ba.com</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a><span class="st">http://bo.bo.bo.bo.bo.bo/</span></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a><span class="st">http://bo.bo.bo.bo.bo.bo/333483--33343-/</span></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a><span class="st">'''</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a>stale_links <span class="op">=</span> re.findall(<span class="st">'http://[a-z0-9_</span><span class="er">\</span><span class="st">-.]+</span><span class="er">\</span><span class="st">.[a-z0-9_</span><span class="er">\</span><span class="st">-/]+'</span>, article)</span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(stale_links)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Дахиад л, доор өгөгдсөн үр дүнг харахаас өмнө энэ код ямар үр дүн буцаахыг таамаглаж үзээрэй.</p>
+</section>
+<section id="ажиллах-зарчим-4" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-4">Ажиллах зарчим</h3>
+<p>Энэ регуляр илэрхийлэлд бид <code>http://</code> мөр угтвараар эхэлсэн бүх URL-ийг хайн олон мөрт тэмдэгт мөрийг (магадгүй блогийн хуучин нийтлэл байх) шинжилж байна. Оролтдоо энэ регуляр илэрхийлэл жижиг үсэг, тоо, доогуур зураас, зураас эсвэл цэгийн эерэг (нэгээс цөөнгүй) тоог (<code>[a-z0-9_\-.]+</code>) хүлээнэ. Дөрвөлжин хаалт дотор зураасны тусламжтай муж заадаг тул бид зураасыг эскейп хийж (<code>\-</code>) байгааг анхаарна уу. Үүнтэй адилаар бид дурын тэмдэгт бус яг цэг олохыг хүсэж байгаа тул цэгийг эскейп хийх (<code>\.</code>) шаардлагатай. Үр дүнд нь дараах зүйлийг гарган авна:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(stale_links)</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ['http://blog.finxter.com/applications/',</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co">#  'http://blog.finxter.com/',</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="co">#  'http://bo.bo.bo.bo.bo.bo/',</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="co">#  'http://bo.bo.bo.bo.bo.bo/333483--33343-/']</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Харвал дөрвөн зөв URL-ийг илүү хамгаалалттай HTTPS протокол руу шилжүүлэх шаардлагатай ажээ.</p>
+<p>Та регуляр илэрхийллийн үндсэн боломжуудыг аль хэдийн эзэмшлээ. Гэхдээ жинхэнэ гүнзгий ойлголтод зөвхөн практик дээр ашиглаж, олон тооны жишээ судалснаар л хүрч чадна, регуляр илэрхийлэл ч үүнээс ангид биш. Регуляр илэрхийлэл програмчийн амьдралыг хэрхэн хөнгөвчилж чадах өөр хэдэн жишээг авч үзье.</p>
+</section>
+</section>
+<section id="хэрэглэгчийн-оруулсан-өгөгдлийн-цагийн-форматыг-шалгах-нь-1-р-хэсэг" class="level2">
+<h2 class="anchored" data-anchor-id="хэрэглэгчийн-оруулсан-өгөгдлийн-цагийн-форматыг-шалгах-нь-1-р-хэсэг">5.6. Хэрэглэгчийн оруулсан өгөгдлийн цагийн форматыг шалгах нь, 1-р хэсэг</h2>
+<p>Хэрэглэгчийн оруулсан өгөгдлийн форматын зөв эсэхийг шалгаж сурцгаая. Та хэрэглэгчдийн унтсан хугацаан дээр үндэслэн эрүүл мэндийн үзүүлэлтүүдийг тооцоолдог вэб програм бичиж байна гэж бодъё. Тэд унтахаар хэвтэх цаг болон сэрэх цагаа оруулдаг. Зөв форматтай цагийн жишээ нь <code>12:45</code> боловч вэб-ботуудын спамаас болж их хэмжээний эвдэрхий өгөгдөл орж ирэх нь серверт илүү тооцооллын ачаалал үүсгэж байна. Энэ асуудлыг шийдэхийн тулд та оролтын өгөгдлийг програмын хэрэглээний хэсэгт цааш боловсруулах утга учиртай эсэхийг тодорхойлдог цагийн форматын шалгагч бичихийг хүсэж байна. Регуляр илэрхийллийн тусламжтай ийм код бичихэд ердөө хэдхэн минут л шаардагдана.</p>
+<section id="ерөнхий-тайлбар-5" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-5">Ерөнхий тайлбар</h3>
+<p>Өмнөх хэдэн хэсгээс та <code>re.match()</code>, <code>re.search()</code>, <code>re.findall()</code> функцүүдийн тухай мэдэж авсан. Регуляр илэрхийлэлтэй ажиллах функцүүд эдгээрээр хязгаарлагдахгүй. Энэ хэсэгт бид нэрнээс нь таамаглаж болохчлан бүтэн <code>тэмдэгт_мөр</code> регуляр илэрхийлэлтэй таарч байгаа эсэхийг шалгадаг <code>re.fullmatch(регуляр_илэрхийлэл, тэмдэгт_мөр)</code> функцийг ашиглах болно.</p>
+<p>Түүнчлэн бид <code>&lt;загвар&gt;</code>-ын <code>m</code>-ээс цөөнгүй, <code>n</code>-ээс олонгүй буюу <code>m</code>-ээс <code>n</code> хүртэлх хувийг агуулсан тэмдэгтийн мөрийг хайхад хэрэглэгддэг <code>&lt;загвар&gt;{m,n}</code> регуляр илэрхийллийн синтаксийг ашиглана. Энэ үед <code>&lt;загвар&gt;</code>-ын <em>хамгийн их</em> тооны тохиолдолтой тэмдэгтийн мөрийг олохыг оролддог болохыг анхаарна уу. Доор жишээ харуулав:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(re.findall(<span class="st">'x{3,5}y'</span>, <span class="st">'xy'</span>))</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="co"># []</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(re.findall(<span class="st">'x{3,5}y'</span>, <span class="st">'xxxy'</span>))</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="co"># ['xxxy']</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(re.findall(<span class="st">'x{3,5}y'</span>, <span class="st">'xxxxxy'</span>))</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a><span class="co"># ['xxxxxy']</span></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(re.findall(<span class="st">'x{3,5}y'</span>, <span class="st">'xxxxxxy'</span>))</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a><span class="co"># ['xxxxxy']</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Угалзан хаалттай тэмдэглэгээг ашиглах үед код нь гурваас цөөн эсвэл таваас олон <code>'x'</code> тэмдэгт агуулсан дэд мөрүүдийг тааруулан хайхгүй.</p>
+</section>
+<section id="код-5" class="level3">
+<h3 class="anchored" data-anchor-id="код-5">Код</h3>
+<p>Бидний зорилго бол тэмдэгт мөр аргумент хүлээн авч, түүнийг <code>XX:XX</code> (энд <code>X</code> нь <code>0</code>-ээс <code>9</code> хүртэлх тоо) (цагийн) форматтай таарч байгаа эсэхийг шалгадаг <code>input_ok</code> функц бичих юм (Листинг 5.6). Одоохондоо бид <code>12:86</code> гэх мэт утга санааны хувьд (семантикаараа) буруу цагийн форматуудыг хасахгүй байгааг анхаарна уу. Илүү төвөгтэй энэ даалгаврыг бид дараагийн хэсэгт авч үзэх болно.</p>
+<p><strong>Листинг 5.6.</strong> Хэрэглэгчийн оруулсан өгөгдөл нь <code>XX:XX</code> ерөнхий цагийн форматтай таарч байгаа эсэхийг шалгах нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Хамаарлууд</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>inputs <span class="op">=</span> [<span class="st">'18:29'</span>, <span class="st">'23:55'</span>, <span class="st">'123'</span>, <span class="st">'ab:de'</span>, <span class="st">'18:299'</span>, <span class="st">'99:99'</span>]</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>input_ok <span class="op">=</span> <span class="kw">lambda</span> x: re.fullmatch(<span class="st">'[0-9]</span><span class="sc">{2}</span><span class="st">:[0-9]</span><span class="sc">{2}</span><span class="st">'</span>, x) <span class="op">!=</span> <span class="va">None</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> x <span class="kw">in</span> inputs:</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(input_ok(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Уншихаа үргэлжлүүлэхээсээ өмнө энэ код дахь функцийн зургаан дуудалтын үр дүнг тодорхойлоод үзээрэй.</p>
+</section>
+<section id="ажиллах-зарчим-5" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-5">Ажиллах зарчим</h3>
+<p>Манай өгөгдөл нь вэб програмын клиент хэсгээс хүлээн авсан зургаан оролтын тэмдэгт мөрөөс бүрдэнэ. Эдгээр нь зөв форматтай байна уу? Үүнийг шалгахын тулд бид <code>x</code> ганц оролтын аргументтай бөгөөд <em>бүүлийн (Boolean)</em> гаралтын утга буцаадаг <code>input_ok</code> функцийг <em>ламбда илэрхийлэл (lambda expression)</em>-ийн тусламжтай үүсгэнэ. Дараа нь <code>fullmatch(регуляр_илэрхийлэл, x)</code> функцийн тусламжтай <code>x</code> оролтын аргументад цагийн форматад зориулсан манай регуляр илэрхийлэлтэй таарах таарц тогтоохыг оролдоно. Хэрэв энэ нь бүтэхгүй бол үр дүн нь <code>None</code> утга авч, функцийн бүүлийн гаралтын утга <code>False</code> болно. Эсрэг тохиолдолд функцийн бүүлийн үр дүн <code>True</code> байна.</p>
+<p>Регуляр илэрхийлэл өөрөө маш энгийн: <code>[0-9]{2}:[0-9]{2}</code>. Үүнд <code>0</code>-ээс <code>9</code> хүртэлх хоёр тоо, түүний араас хоёр цэг <code>:</code>, түүний араас дахин <code>0</code>-ээс <code>9</code> хүртэлх хоёр тоо таарна. Ийнхүү Листинг 5.6-ийн үр дүн дараах байдалтай харагдана:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> x <span class="kw">in</span> inputs:</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(input_ok(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text"><code>True
+True
+False
+False
+False
+True</code></pre>
+<p><code>input_ok</code> функц нь <code>inputs</code> доторх зөв форматлагдсан цагийн утгуудыг алдаагүй олж байна. Энэ нэг мөрт нь зөв багаж хэрэгслийг ашигласнаар эсрэг тохиолдолд ихээхэн хүч хөдөлмөр, олон мөр код шаардах байсан практикт байнга тааралддаг бодлогуудыг хэдхэн секундын дотор гүйцэтгэж болдгийг харуулж байна.</p>
+</section>
+</section>
+<section id="хэрэглэгчийн-оруулсан-өгөгдлийн-цагийн-форматыг-шалгах-нь-2-р-хэсэг" class="level2">
+<h2 class="anchored" data-anchor-id="хэрэглэгчийн-оруулсан-өгөгдлийн-цагийн-форматыг-шалгах-нь-2-р-хэсэг">5.7. Хэрэглэгчийн оруулсан өгөгдлийн цагийн форматыг шалгах нь, 2-р хэсэг</h2>
+<p>Энэ хэсэгт бид өмнөх хэсэгт дурдсан асуудлыг шийдэхийн тулд хэрэглэгчийн оруулсан өгөгдлийн цагийн форматыг шалгах асуудал руу бүр ч гүнзгий орно: хэрэглэгчийн оруулсан <code>99:99</code> гэх мэт буруу өгөгдөл таарц хайх үед зөвшөөрөгдөх ёсгүй.</p>
+<section id="ерөнхий-тайлбар-6" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-6">Ерөнхий тайлбар</h3>
+<p>Бодлого шийдэх тохиромжтой стратегиудын нэг бол <em>шаталсан (hierarchical)</em> арга юм. Эхлээд бодлогыг хамгийн энгийн хэлбэрт шилжүүлж, тэрхүү илүү энгийн хувилбарыг нь шийд. Дараа нь өмнөө тавигдсан тодорхой (бөгөөд илүү төвөгтэй) бодлогод нийцүүлэн шийдлээ нарийвчил. Энэ хэсэгт бид өмнөх хэсгийн шийдлийг мэдэгдэхүйц боловсронгуй болгоно: <code>99:99</code> эсвэл <code>28:66</code> гэх мэт буруу оруулсан цагийн хувилбаруудыг хасна. Иймээс манай бодлого илүү тодорхой (мөн төвөгтэй) болж байгаа хэдий ч бид хуучин шийдлийнхээ зарим хэсгийг дахин ашиглаж чадна.</p>
+</section>
+<section id="код-6" class="level3">
+<h3 class="anchored" data-anchor-id="код-6">Код</h3>
+<p>Бидний зорилго бол тэмдэгт мөр аргумент авч, түүнийг <code>XX:XX</code> (энд <code>X</code> нь <code>0</code>-ээс <code>9</code> хүртэлх тоо) (цагийн) форматтай таарч байгаа эсэхийг шалгадаг <code>input_ok</code> функц бичих юм (Листинг 5.7). Түүнчлэн оролтын өгөгдөл дэх цагийн зөв формат болох <code>00:00</code>-ээс <code>23:59</code> хүртэлх 24 цагийн хүрээ мөрдөгдөх ёстой.</p>
+<p><strong>Листинг 5.7.</strong> Хэрэглэгчийн оруулсан өгөгдөл нь <code>XX:XX</code> ерөнхий цагийн формат болон 24 цагийн хүрээг мөрдөж байгаа эсэхийг шалгах нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Хамаарлууд</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>inputs <span class="op">=</span> [<span class="st">'18:29'</span>, <span class="st">'23:55'</span>, <span class="st">'123'</span>, <span class="st">'ab:de'</span>, <span class="st">'18:299'</span>, <span class="st">'99:99'</span>]</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>input_ok <span class="op">=</span> <span class="kw">lambda</span> x: re.fullmatch(<span class="st">'([01][0-9]|2[0-3]):[0-5][0-9]'</span>, x) <span class="op">!=</span> <span class="va">None</span></span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> x <span class="kw">in</span> inputs:</span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(input_ok(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ код зургаан мөр хэвлэнэ. Ямар мөрүүд вэ?</p>
+</section>
+<section id="ажиллах-зарчим-6" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-6">Ажиллах зарчим</h3>
+<p>Энэ хэсгийн оршилд дурдсанчлан бид бодлогынхоо шийдлийг хялбарчлахын тулд өмнөх нэг мөртийн хэсгүүдийг дахин ашиглаж чадна. Код яг хэвээрээ үлдэх ба зөвхөн регуляр илэрхийлэл л өөрчлөгдөнө: <code>([01][0-9]|2[0-3]):[0-5][0-9]</code>. Эхний хэсэг болох <code>([01][0-9]|2[0-3])</code> нь хоногийн боломжит бүх цагтай таарах бүлэг юм. Энд логик <code>OR</code> оператор <code>|</code> нь нэг талаас <code>00</code>-ээс <code>19</code> хүртэлх цагийг, нөгөө талаас <code>20</code>-оос <code>23</code> хүртэлх цагийг тооцох боломжийг олгодог. Хоёр дахь хэсэг болох <code>[0-5][0-9]</code>-д <code>00</code>-ээс <code>59</code> хүртэлх минутууд таарна. Үр дүнд нь дараах зүйл хэвлэгдэнэ:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> x <span class="kw">in</span> inputs:</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(input_ok(x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text"><code>True
+True
+False
+False
+False
+False</code></pre>
+<p>Үр дүнгийн зургаа дахь мөр нь <code>99:99</code> цаг одоо зөвшөөрөгдөх оролтын өгөгдөлд тооцогдохоо больсныг харуулж байгааг анхаарна уу. Энэ нэг мөрт нь регуляр илэрхийллийн тусламжтай хэрэглэгчийн оруулсан өгөгдөл програмын утга санааны (семантик) шаардлагад нийцэж байгаа эсэхийг хэрхэн шалгахыг харуулж байна.</p>
+</section>
+</section>
+<section id="тэмдэгт-мөрөөс-давхарласан-тэмдэгтүүдийг-хайх-нь" class="level2">
+<h2 class="anchored" data-anchor-id="тэмдэгт-мөрөөс-давхарласан-тэмдэгтүүдийг-хайх-нь">5.8. Тэмдэгт мөрөөс давхарласан тэмдэгтүүдийг хайх нь</h2>
+<p>Энэ нэг мөрт танд регуляр илэрхийллийн гайхамшигтай нэгэн боломжийг нээж өгнө: тэрхүү регуляр илэрхийлэл дотроо таарцыг нь аль хэдийн олсон хэсгүүдийг дахин ашиглах. Боломжийг ийнхүү өргөтгөх нь давхарласан тэмдэгтүүдтэй тэмдэгт мөрүүдийг хайх зэрэг шинэ хүрээний бодлогуудыг шийдэх боломжийг олгодог.</p>
+<section id="ерөнхий-тайлбар-7" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-7">Ерөнхий тайлбар</h3>
+<p>Энэ удаад та өөрийгөө <em>тооцооллын хэл шинжлэл (computational linguistics)</em>-ийн салбарын судлаач бөгөөд цаг хугацааны явцад тодорхой үгсийн хэрэглээний давтамж хэрхэн өөрчлөгдөж байгааг шинжилж байна гэж төсөөлөөрэй. Та үгсийг ангилж, хэвлэгдсэн янз бүрийн номнууд дахь тэдгээрийн хэрэглээний давтамжийг судалж байгаа. Эрдэм шинжилгээний удирдагч тань танд үгсэд давхарласан тэмдэгт ашиглах давтамж нэмэгдэх хандлага байгаа эсэхийг тодруулах даалгавар өгчээ. Жишээлбэл, <code>'hello'</code> гэдэг үгэнд <code>'l'</code> үсэг давхарласан байдаг бол <code>'spoon'</code> үгэнд <code>'o'</code> үсэг давхарласан байдаг. Харин <code>'mama'</code> үг нь <code>'a'</code> үсэг давхарласан үгэнд хамаарахгүй.</p>
+<p>Энэ бодлогын гэнэн (наив) шийдэл нь <code>'aa'</code>, <code>'bb'</code>, <code>'cc'</code>, <code>'dd'</code>, …, <code>'zz'</code> гэсэн үсэг давхарлах боломжит бүх хувилбарыг тоочиж, тэдгээрийг нэг регуляр илэрхийлэлд нэгтгэх явдал юм. Энэ шийдэл нь хэрэгжүүлэхэд залхуутай бөгөөд ерөнхийлөгдөх чадвар муутай. Хэрэв эрдэм шинжилгээний удирдагч тань бодлоо өөрчилж, одоо нэг тэмдэгтээр тусгаарлагдсан давхар үсгүүдийг (жишээ нь <code>'mama'</code> үг доторх шиг) хайхыг хүсвэл яах вэ?</p>
+<p>Ямар ч асуудалгүй: регуляр илэрхийлэл дэх нэрлэсэн бүлгүүдтэй ажиллаж чаддаг хүмүүст зориулсан энгийн, цэгцтэй бөгөөд үр дүнтэй шийдэл бий. Та <code>(...)</code> хэлбэрийн хаалтан бүлгүүдтэй аль хэдийн тааралдсан. Нэрнээс нь тодорхой байгаачлан <em>нэрлэсэн бүлэг (named group)</em> гэдэг нь зүгээр л нэртэй бүлэг юм. Жишээлбэл, <code>...</code> загварын хувьд <code>name</code> нэртэй нэрлэсэн бүлгийг <code>(?P&lt;name&gt;...)</code> синтаксийн тусламжтай тодорхойлж болно. Тодорхойлсон нэрлэсэн бүлгээ <code>(?P=name)</code> синтаксийг ашиглан регуляр илэрхийллийн хаана ч ашиглаж болно. Дараах жишээг авч үзье:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>pattern <span class="op">=</span> <span class="st">'(?P&lt;quote&gt;[</span><span class="ch">\'</span><span class="st">"]).*(?P=quote)'</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>text <span class="op">=</span> <span class="st">'She said "hi"'</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(re.search(pattern, text))</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a><span class="co"># &lt;re.Match object; span=(9, 13), match='"hi"'&gt;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ кодод бид дан эсвэл давхар хашилтанд орсон дэд мөрүүдийг хайж байна. Үүний тулд эхлээд <code>[\'"]</code> регуляр илэрхийллийн тусламжтай нээх хашилтын таарцыг хайна (Python дан хашилтыг тэмдэгтийн мөрийн төгсгөлийн тэмдэгт гэж андуурахгүйн тулд бид түүнийг эскейп хийж байна). Дараа нь мөн тэр бүлгийн тусламжтай адилхан хаах хашилтыг (дан эсвэл давхар) хайж байна.</p>
+<p>Код руу орохоос өмнө <code>\s</code> регуляр илэрхийллийн тусламжтай дурын <em>хоосон зайны тэмдэгт (whitespace character)</em>-ийн таарцыг хайж болдгийг тэмдэглэе. Мөн <code>[^Y]</code> синтаксийн тусламжтай <code>Y</code> олонлогт ороогүй тэмдэгтүүдийг хайж болно. Тавигдсан бодлогыг шийдэхэд бидэнд хэрэгтэй зүйл ердөө л энэ.</p>
+</section>
+<section id="код-7" class="level3">
+<h3 class="anchored" data-anchor-id="код-7">Код</h3>
+<p>Листинг 5.8-д өгөгдсөн бодлогыг авч үзье: өгөгдсөн текстээс давхарласан тэмдэгт агуулсан бүх үгийг олох. Энд <em>үг</em> гэдэгт дурын тооны хоосон зайны тэмдэгтээр тусгаарлагдсан, хоосон зай биш тэмдэгтүүдийн дурын дарааллыг ойлгоно.</p>
+<p><strong>Листинг 5.8.</strong> Давхарласан тэмдэгттэй бүх үгийг хайх нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Хамаарлууд</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл</span></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>text <span class="op">=</span> <span class="st">'''</span></span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a><span class="st">It was a bright cold day in April, and the clocks were</span></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a><span class="st">striking thirteen. Winston Smith, his chin nuzzled into</span></span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a><span class="st">his breast in an effort to escape the vile wind, slipped</span></span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a><span class="st">quickly through the glass doors of Victory Mansions,</span></span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a><span class="st">though not quickly enough to prevent a swirl of gritty</span></span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a><span class="st">dust from entering along with him.</span></span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a><span class="st">-- George Orwell, 1984</span></span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a><span class="st">'''</span></span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>duplicates <span class="op">=</span> re.findall(<span class="st">'([^</span><span class="er">\</span><span class="st">s]*(?P&lt;x&gt;[^</span><span class="er">\</span><span class="st">s])(?P=x)[^</span><span class="er">\</span><span class="st">s]*)'</span>, text)</span>
+<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-18"><a href="#cb29-18" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb29-19"><a href="#cb29-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(duplicates)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ код давхарласан тэмдэгттэй чухам ямар үгсийг олох бол?</p>
+</section>
+<section id="ажиллах-зарчим-7" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-7">Ажиллах зарчим</h3>
+<p><code>(?P&lt;x&gt;[^\s])</code> регуляр илэрхийлэл нь нэг дурын хоосон зай биш тэмдэгтээс бүрдэх <code>x</code> нэртэй шинэ бүлгийг тодорхойлдог. <code>x</code> нэрлэсэн бүлгийн яг ард <code>x</code> бүлэгтэй ижил тэмдэгтэд таарах <code>(?P=x)</code> регуляр илэрхийлэл ордог. Бид давхарласан тэмдэгтүүдээ оллоо! Гэвч бодлого нь зүгээр нэг давхарласан тэмдэгт бус, давхарласан тэмдэгттэй <em>үгсийг</em> олох байсан. Тиймээс бид давхарласан тэмдэгтийн өмнө ба хойно орших дурын тооны хоосон зай биш тэмдэгтүүд <code>[^\s]*</code>-ийг мөн барьж авна.</p>
+<p>Энэ шийдэл нь хэд хэдэн тэмдэгт давхарласан үгсийг бүрэн зөв боловсруулж чаддаггүйг тэмдэглэх нь зүйтэй. Кодыг боловсронгуй болгохыг уншигч танд дасгал болгон үлдээе.</p>
+<p>Листинг 5.8-ын ажилласан үр дүн дараах байдалтай харагдана:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(duplicates)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text"><code>[('thirteen.', 'e'), ('nuzzled', 'z'), ('effort', 'f'),
+('slipped', 'p'), ('glass', 's'), ('doors', 'o'),
+('gritty', 't'), ('--', '-'), ('Orwell,', 'l')]</code></pre>
+<p>Энэ регуляр илэрхийлэл текстээс давхарласан тэмдэгттэй бүх үгийг олж байна. Листинг 5.8-ын регуляр илэрхийлэл хоёр бүлэг агуулдаг тул <code>re.findall()</code> функцийн буцаах элемент бүр нь эдгээр бүлэгт харгалзах хэсгүүдээс бүрдсэн кортеж болохыг тэмдэглэе. Та өмнөх хэсгүүдээс ийм зан төлөвийг аль хэдийн харсан билээ.</p>
+<p>Энэ хэсэгт та өөрийн регуляр илэрхийллийн багаж хэрэгслийн цуглуулгад дахин нэг гайхамшигтай хэрэгсэл болох нэрлэсэн бүлгүүдийг нэмлээ. <code>\s</code>-ийн тусламжтай дурын хоосон зайны тэмдэгтийн таарц хайх болон <code>[^...]</code> операторын тусламжтай загварын тухайн байрлалд таарах ёсгүй тэмдэгтүүдийн багцыг тодорхойлох хоёр жижиг боломжтой хослуулснаар та Python-ий регуляр илэрхийллийг төгс эзэмшихэд мэдэгдэхүйц ойртлоо.</p>
+</section>
+</section>
+<section id="үгийн-давталтыг-хайх-нь" class="level2">
+<h2 class="anchored" data-anchor-id="үгийн-давталтыг-хайх-нь">5.9. Үгийн давталтыг хайх нь</h2>
+<p>Өмнөх хэсэгт бид танд нэрлэсэн бүлгүүдийн тухай ярьсан. Энэ хэсгийн зорилго нь уг боломжийг ашиглах ахисан түвшний аргуудыг харуулах явдал юм.</p>
+<section id="ерөнхий-тайлбар-8" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-8">Ерөнхий тайлбар</h3>
+<p>Сүүлийн хэдэн жил судлаачаар ажиллахдаа би цагийнхаа ихэнх хэсгийг эрдэм шинжилгээний өгүүлэл бичих, унших, хянан засварлахад зарцуулдаг байлаа. Миний өгүүллүүдийг хянан засварлах үед нэг хамтрагч маань намайг (текст дотор маш ойрхон зайтайгаар) яг ижил үгсийг байнга ашиглаад байна гэж олонтаа гомдоллодог байв. Бичсэн зүйлийг програм хангамжийн аргаар шалгах хэрэгсэл надад тун ч илүүдэхгүй байсан юм.</p>
+</section>
+<section id="код-8" class="level3">
+<h3 class="anchored" data-anchor-id="код-8">Код</h3>
+<p>Тусгай тэмдэгтгүй, хоосон зайгаар тусгаарлагдсан жижиг үсгээр бичигдсэн үгсээс бүрдэх тэмдэгт мөр өгөгдсөн байг. Эхний болон сүүлийн үг нь ижил (давтагдсан) бөгөөд хооронд нь арваас ихгүй үг тусгаарласан дэд мөрийг олох шаардлагатай (Листинг 5.9).</p>
+<p><strong>Листинг 5.9.</strong> Үгийн давталтыг хайх нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Хамаарлууд</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл</span></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>text <span class="op">=</span> <span class="st">'if you use words too often words become used'</span></span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>style_problems <span class="op">=</span> re.search(<span class="st">'</span><span class="er">\</span><span class="st">s(?P&lt;x&gt;[a-z]+)</span><span class="er">\</span><span class="st">s+([a-z]+</span><span class="er">\</span><span class="st">s+){0,10}(?P=x)</span><span class="er">\</span><span class="st">s'</span>,</span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>                           <span class="st">' '</span> <span class="op">+</span> text <span class="op">+</span> <span class="st">' '</span>)</span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb32-12"><a href="#cb32-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(style_problems)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ код үнэхээр үгийн давталтыг олж чадах болов уу?</p>
+</section>
+<section id="ажиллах-зарчим-8" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-8">Ажиллах зарчим</h3>
+<p>Дахин хэлэхэд бид <code>text</code> нь зөвхөн хоосон зайгаар тусгаарлагдсан жижиг үсгийн үгсээс бүрдэнэ гэж үзэж байгаа. Тэгээд регуляр илэрхийллийн тусламжтай <code>text</code>-ээс шаардлагатай зүйлийг хайж байна. Энэ нь анх харахад төөрөгдүүлэм санагдаж болох ч бид үүнийг хэсэгчлэн авч үзье:</p>
+<pre class="text"><code>'❶\s(?P&lt;x&gt;[a-z]+)\s+❷([a-z]+\s+){0,10}❸(?P=x)\s'</code></pre>
+<p>Бид тусдаа хоосон зайны тэмдэгтээр эхэлж байна. Энэ нь эхний олдсон хэсэг нь (төгсгөл буюу дагавар бус) бүтэн үг байх баталгааг өгдөг. Дараа нь бид <code>'a'</code>-аас <code>'z'</code> хүртэлх тэг бус тооны жижиг үсгээс бүтэх, ардаа тэг бус тооны хоосон зайны тэмдэгттэй <code>x</code> нэрлэсэн бүлгийн таарцыг хайна ❶.</p>
+<p>Дараа нь бид тус бүр нь <code>'a'</code>-аас <code>'z'</code> хүртэлх тэг бус тооны жижиг үсгээс бүтэж, ардаа тэг бус тооны хоосон зайны тэмдэгттэй 0-ээс 10 хүртэлх үгийг хайна ❷.</p>
+<p>Эцэст нь сүүлийн олдсон хэсэг нь (угтвар бус) бүтэн үг байхыг баталгаажуулан ардаа хоосон зайны тэмдэгттэй <code>x</code> нэрлэсэн бүлгээр дуусгана ❸.</p>
+<p>Энэ кодын хэсгийн ажилласан үр дүн ийм харагдана:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(style_problems)</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="co"># &lt;re.Match object; span=(12, 35), match=' words too often words '&gt;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Бид найруулгыг нь муу гэж үзэж болохуйц (эсвэл үзэхгүй ч байж болох) регуляр илэрхийлэлд таарсан дэд мөрийг оллоо.</p>
+<p>Энэ нэг мөртөд бид үгийн давталт хайх бодлогыг хамгийн энгийн хэлбэрт шилжүүлж, тэрхүү илүү энгийн хувилбарыг нь шийдлээ. Практик дээр тусгай тэмдэгт байх, жижиг ба том үсэг холилдох, тоо орох гэх мэт илүү төвөгтэй тохиолдлуудыг ч мөн тооцох шаардлагатай болохыг санаарай. Эсвэл урьдчилсан боловсруулалт хийж текстийг хүссэн хэлбэрт авчирч болно: жижиг үсэгт шилжүүлэх, ямар ч тусгай тэмдэгтгүй болгох, үгсийг хоосон зайгаар тусгаарлах.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Дасгал 5.1
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Өгүүлбэрийн бүтцийг зохион байгуулахад ашиглагддаг тэмдэгтүүд (цэг, хоёр цэг, таслал) зэрэг тусгай тэмдэгт орсон байх магадлалыг тооцсон Python скрипт бичээрэй.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="олон-мөрт-тэмдэгт-мөр-дэх-регуляр-илэрхийллээр-өгөгдсөн-загваруудыг-өөрчлөх-нь" class="level2">
+<h2 class="anchored" data-anchor-id="олон-мөрт-тэмдэгт-мөр-дэх-регуляр-илэрхийллээр-өгөгдсөн-загваруудыг-өөрчлөх-нь">5.10. Олон мөрт тэмдэгт мөр дэх регуляр илэрхийллээр өгөгдсөн загваруудыг өөрчлөх нь</h2>
+<p>Сүүлийн нэг мөртөд та зөвхөн регуляр илэрхийлэлтэй таарсан хэсгүүдийг олох бус, харин текстийг өөрчилж сурна.</p>
+<section id="ерөнхий-тайлбар-9" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-9">Ерөнхий тайлбар</h3>
+<p>Өгөгдсөн <code>текст</code> доторх тодорхой <code>регуляр_илэрхийлэл</code> загварын бүх тохиолдлыг шинэ <code>солих_мөр</code> тэмдэгтийн мөрөөр солихын тулд <code>re.sub(регуляр_илэрхийлэл, солих_мөр, текст)</code> функц үйлчилдэг. Үүний тусламжтай гар ажиллагаа хийлгүйгээр том хэмжээний текстийг хурдан засварлаж болно.</p>
+<p>Өмнөх хэсгүүдэд та текст дотроос регуляр илэрхийллийн загварт таарах хэсгүүдийг хэрхэн олохыг сурсан. Тэгвэл тодорхой нэг загварыг зөвхөн өөр ямар нэгэн загвар тааралдаагүй тохиолдолд л олдсонд тооцох шаардлагатай бол яах вэ? <code>A(?!X)</code> регуляр илэрхийллээр өгөгддөг <em>сөрөг урьдчилан харалт (negative lookahead)</em> загвар нь зөвхөн цааш <code>X</code> регуляр илэрхийлэл олдоогүй тохиолдолд л <code>A</code> регуляр илэрхийлэлд таарсанд тооцогдоно. Жишээлбэл, <code>(?!good)</code> регуляр илэрхийлэлд <code>'this is not great'</code> мөр таарах боловч <code>'this is not good'</code> мөр таарахгүй.</p>
+</section>
+<section id="код-9" class="level3">
+<h3 class="anchored" data-anchor-id="код-9">Код</h3>
+<p>Манай өгөгдөл нь тэмдэгт мөр бөгөөд даалгавар нь (дан хашилтанд орсон) <code>'Alice Wonderland'</code> тохиолдлуудыг солихгүйгээр <code>Alice Wonderland</code> тохиолдлуудыг <code>Alice Doe</code> болгон солих явдал юм (Листинг 5.10).</p>
+<p><strong>Листинг 5.10.</strong> Текст дэх тэмдэгтийн хослолуудыг солих нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Хамаарлууд</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл</span></span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>text <span class="op">=</span> <span class="st">'''</span></span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a><span class="st">Alice Wonderland married John Doe.</span></span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a><span class="st">The new name of former 'Alice Wonderland' is Alice Doe.</span></span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a><span class="st">Alice Wonderland replaces her old name 'Wonderland' with her new name 'Doe'.</span></span>
+<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a><span class="st">Alice's sister Jane Wonderland still keeps her old name.</span></span>
+<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a><span class="st">'''</span></span>
+<span id="cb35-11"><a href="#cb35-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-12"><a href="#cb35-12" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb35-13"><a href="#cb35-13" aria-hidden="true" tabindex="-1"></a>updated_text <span class="op">=</span> re.sub(<span class="st">"Alice Wonderland(?!')"</span>, <span class="st">'Alice Doe'</span>, text)</span>
+<span id="cb35-14"><a href="#cb35-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-15"><a href="#cb35-15" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb35-16"><a href="#cb35-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(updated_text)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ код өөрчлөгдсөн текстийг хэвлэнэ. Ямар текст байх вэ?</p>
+</section>
+<section id="ажиллах-зарчим-9" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-9">Ажиллах зарчим</h3>
+<p>Бид <code>'</code> дан хашилтаар төгссөнөөс бусад бүх <code>Alice Wonderland</code> тохиолдлыг <code>Alice Doe</code> болгон сольж байна. Үүний тулд бид сөрөг урьдчилан харалтыг ашигласан. Бид зөвхөн хаах хашилт байгаа эсэхийг шалгаж байгааг анхаарна уу. Жишээлбэл, нээх хашилттай боловч хаах хашилтгүй тэмдэгтийн мөр манай регуляр илэрхийлэлд таарах тул бид түүнийг зүгээр л сольчихно. Ерөнхий тохиолдолд энэ нь хүсүүштэй бус байж болох ч манай тодорхой тэмдэгт мөрийн жишээн дээр хүссэн зан төлөвт хүргэж байна:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(updated_text)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text"><code>Alice Doe married John Doe.
+The new name of former 'Alice Wonderland' is Alice Doe.
+Alice Doe replaces her old name 'Wonderland' with her new name 'Doe'.
+Alice's sister Jane Wonderland still keeps her old name.</code></pre>
+<p>Харвал анхны <code>'Alice Wonderland'</code> нэр дан хашилтанд орсон үедээ өөрчлөгдөхгүй үлдэж байна — бидэнд хэрэгтэй байсан нь яг энэ юм.</p>
+</section>
+</section>
+<section id="бүлгийн-дүгнэлт" class="level2">
+<h2 class="anchored" data-anchor-id="бүлгийн-дүгнэлт">Бүлгийн дүгнэлт</h2>
+<p>Энэ бүлэгт бид маш их зүйлийг хамарлаа. Та регуляр илэрхийллийн тусламжтай өгөгдсөн мөрөөс загварт таарах хэсгийг хэрхэн хайхыг мэдэж авсан. Тухайлбал, <code>re.compile()</code>, <code>re.match()</code>, <code>re.search()</code>, <code>re.findall()</code> болон <code>re.sub()</code> функцүүдийн тухай сурлаа. Тэдгээр нь бүгд нийлээд регуляр илэрхийллийг ашиглах тохиолдлуудын ихэнх хувийг хамардаг. Регуляр илэрхийллийг практикт хэрэглэх явцад та бусад функцүүдтэй ч мөн танилцах болно.</p>
+<p>Түүнчлэн та хослуулснаараа илүү төвөгтэй илэрхийлэл үүсгэх боломжтой төрөл бүрийн энгийн регуляр илэрхийллүүдийг судалсан. Дээр нь та хоосон зайны тэмдэгтүүд, тэмдэгтийг эскейп хийх, «шуналтай»/«шуналгүй» операторууд, тэмдэгтийн олонлог (болон сөрөг тэмдэгтийн олонлог), бүлэглэлт ба нэрлэсэн бүлгүүд, мөн түүнчлэн сөрөг урьдчилан харалтын тухай мэдэж авлаа. Эцэст нь эхнээсээ л ерөнхийлөгдсөн шийдэл гарган авах гэж оролдохын оронд анхны бодлогын хялбаршуулсан хувилбарыг шийдэх нь ихэвчлэн илүү дээр байдгийг мэдэж авсан.</p>
+<p>Танд одоо регуляр илэрхийллийн тухай шинээр олж авсан мэдлэгээ практикт хэрэглэж эхлэх л үлдлээ. Регуляр илэрхийлэлд дасахын тулд хамгийн түрүүнд тэдгээрийг өөрийн дуртай текст засварлах програм дээр ашиглаж турших нь зүйтэй. Ихэнх ахисан түвшний текст болон код засварлах програмууд (Notepad++-ийг оролцуулан) регуляр илэрхийлэлтэй ажиллах өргөн боломжийг агуулдаг. Түүнчлэн текстэн өгөгдөлтэй ажиллахдаа (жишээ нь цахим шуудан, блогийн нийтлэл, ном, код бичих үедээ) регуляр илэрхийлэл ашиглах талаар бодож үзээрэй. Регуляр илэрхийлэл нь амьдралыг ихэд хөнгөвчилж, олон цагийн залхуутай ажлыг хэмнэдэг.</p>
+<p>Дараагийн бүлэгт бид програмчлалын хамгийн чухал бүрэлдэхүүн хэсэг болох <em>алгоритм (algorithms)</em>-ууд руу гүнзгийрэн орох болно.</p>
+
+
+</section>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr>
+<ol>
+<li id="fn1"><p>Орос хэлний ном зохиолд мөн «паттерн» гэдэг нэр томьёо түгээмэл тааралддаг.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>Учир нь тэдгээрт цагаан толгойн үсгүүдээс гадна янз бүрийн хоосон зайны тэмдэгт, цэг таслалын тэмдэг орох боломжтой. Гэхдээ бодит байдал дээр тэмдэгтийн хослол бүр утгатай байдаггүй тул бодит хослолын тоо хамаагүй бага юм.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./ch04b-machine-learning-part2.html" class="pagination-link" aria-label="4. Машин сургалт (2-р хэсэг)">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">4. Машин сургалт (2-р хэсэг)</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./ch06a-algorithms-part1.html" class="pagination-link" aria-label="6. Алгоритмууд (1-р хэсэг)">
+        <span class="nav-page-text"><span class="chapter-title">6. Алгоритмууд (1-р хэсэг)</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

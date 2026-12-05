@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>4. Машин сургалт (2-р хэсэг) – Python-ийн нэг мөртүүд: Товч бөгөөд агуулга сайтай код</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./ch05-regex.html" rel="next">
+<link href="./ch04a-machine-learning-part1.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-8575377b15774f46c10fa1d7752ca172.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ch04b-machine-learning-part2.html">4. Машин сургалт (2-р хэсэг)</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Python-ийн нэг мөртүүд: Товч бөгөөд агуулга сайтай код</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Номын тухай</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Удиртгал ба зохиогчийн тухай</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch01-python-refresher.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1. Python хэлний товч лавлах</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch02-python-tricks.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2. Python-ий заль мэх ба илэрхийллүүд</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch03a-data-science-part1.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3. Өгөгдлийн шинжлэх ухаан (1-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch03b-data-science-part2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3. Өгөгдлийн шинжлэх ухаан (2-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch04a-machine-learning-part1.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4. Машин сургалт (1-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch04b-machine-learning-part2.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">4. Машин сургалт (2-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch05-regex.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5. Регуляр илэрхийллүүд</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch06a-algorithms-part1.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">6. Алгоритмууд (1-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch06b-algorithms-part2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6. Алгоритмууд (2-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./afterword.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Төгсгөл</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#нэг-мөр-кодоор-k-ойрын-хөршийн-арга-үргэлжлэл" id="toc-нэг-мөр-кодоор-k-ойрын-хөршийн-арга-үргэлжлэл" class="nav-link active" data-scroll-target="#нэг-мөр-кодоор-k-ойрын-хөршийн-арга-үргэлжлэл">4.5. Нэг мөр кодоор <span class="math inline">\(k\)</span>-ойрын хөршийн арга (үргэлжлэл)</a>
+  <ul class="collapse">
+  <li><a href="#ажиллах-зарчим-үргэлжлэл" id="toc-ажиллах-зарчим-үргэлжлэл" class="nav-link" data-scroll-target="#ажиллах-зарчим-үргэлжлэл">Ажиллах зарчим (үргэлжлэл)</a></li>
+  </ul></li>
+  <li><a href="#нэг-мөр-кодоор-мэдрэлийн-сүлжээний-шинжилгээ-хийх" id="toc-нэг-мөр-кодоор-мэдрэлийн-сүлжээний-шинжилгээ-хийх" class="nav-link" data-scroll-target="#нэг-мөр-кодоор-мэдрэлийн-сүлжээний-шинжилгээ-хийх">4.6. Нэг мөр кодоор мэдрэлийн сүлжээний шинжилгээ хийх</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар" id="toc-ерөнхий-тайлбар" class="nav-link" data-scroll-target="#ерөнхий-тайлбар">Ерөнхий тайлбар</a></li>
+  <li><a href="#код" id="toc-код" class="nav-link" data-scroll-target="#код">Код</a></li>
+  <li><a href="#ажиллах-зарчим" id="toc-ажиллах-зарчим" class="nav-link" data-scroll-target="#ажиллах-зарчим">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#нэг-мөр-кодоор-шийдвэрийн-мод-ашигласан-машин-сургалт" id="toc-нэг-мөр-кодоор-шийдвэрийн-мод-ашигласан-машин-сургалт" class="nav-link" data-scroll-target="#нэг-мөр-кодоор-шийдвэрийн-мод-ашигласан-машин-сургалт">4.7. Нэг мөр кодоор шийдвэрийн мод ашигласан машин сургалт</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-1" id="toc-ерөнхий-тайлбар-1" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-1">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-1" id="toc-код-1" class="nav-link" data-scroll-target="#код-1">Код</a></li>
+  <li><a href="#ажиллах-зарчим-1" id="toc-ажиллах-зарчим-1" class="nav-link" data-scroll-target="#ажиллах-зарчим-1">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#нэг-мөр-кодоор-хамгийн-бага-дисперстэй-мөрийг-олох" id="toc-нэг-мөр-кодоор-хамгийн-бага-дисперстэй-мөрийг-олох" class="nav-link" data-scroll-target="#нэг-мөр-кодоор-хамгийн-бага-дисперстэй-мөрийг-олох">4.8. Нэг мөр кодоор хамгийн бага дисперстэй мөрийг олох</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-2" id="toc-ерөнхий-тайлбар-2" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-2">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-2" id="toc-код-2" class="nav-link" data-scroll-target="#код-2">Код</a></li>
+  <li><a href="#ажиллах-зарчим-2" id="toc-ажиллах-зарчим-2" class="nav-link" data-scroll-target="#ажиллах-зарчим-2">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#нэг-мөр-кодоор-статистикийн-үндсэн-үзүүлэлтүүдийг-тооцоолох" id="toc-нэг-мөр-кодоор-статистикийн-үндсэн-үзүүлэлтүүдийг-тооцоолох" class="nav-link" data-scroll-target="#нэг-мөр-кодоор-статистикийн-үндсэн-үзүүлэлтүүдийг-тооцоолох">4.9. Нэг мөр кодоор статистикийн үндсэн үзүүлэлтүүдийг тооцоолох</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-3" id="toc-ерөнхий-тайлбар-3" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-3">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-3" id="toc-код-3" class="nav-link" data-scroll-target="#код-3">Код</a></li>
+  <li><a href="#ажиллах-зарчим-3" id="toc-ажиллах-зарчим-3" class="nav-link" data-scroll-target="#ажиллах-зарчим-3">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#нэг-мөр-кодоор-тулгуур-векторын-аргаар-ангилах" id="toc-нэг-мөр-кодоор-тулгуур-векторын-аргаар-ангилах" class="nav-link" data-scroll-target="#нэг-мөр-кодоор-тулгуур-векторын-аргаар-ангилах">4.10. Нэг мөр кодоор тулгуур векторын аргаар ангилах</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-4" id="toc-ерөнхий-тайлбар-4" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-4">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-4" id="toc-код-4" class="nav-link" data-scroll-target="#код-4">Код</a></li>
+  <li><a href="#ажиллах-зарчим-4" id="toc-ажиллах-зарчим-4" class="nav-link" data-scroll-target="#ажиллах-зарчим-4">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#нэг-мөр-кодоор-санамсаргүй-ой-ашиглан-ангилах" id="toc-нэг-мөр-кодоор-санамсаргүй-ой-ашиглан-ангилах" class="nav-link" data-scroll-target="#нэг-мөр-кодоор-санамсаргүй-ой-ашиглан-ангилах">4.11. Нэг мөр кодоор санамсаргүй ой ашиглан ангилах</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-5" id="toc-ерөнхий-тайлбар-5" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-5">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-5" id="toc-код-5" class="nav-link" data-scroll-target="#код-5">Код</a></li>
+  <li><a href="#ажиллах-зарчим-5" id="toc-ажиллах-зарчим-5" class="nav-link" data-scroll-target="#ажиллах-зарчим-5">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#бүлгийн-дүгнэлт" id="toc-бүлгийн-дүгнэлт" class="nav-link" data-scroll-target="#бүлгийн-дүгнэлт">Бүлгийн дүгнэлт</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">4. Машин сургалт (2-р хэсэг)</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="нэг-мөр-кодоор-k-ойрын-хөршийн-арга-үргэлжлэл" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="нэг-мөр-кодоор-k-ойрын-хөршийн-арга-үргэлжлэл">4.5. Нэг мөр кодоор <span class="math inline">\(k\)</span>-ойрын хөршийн арга (үргэлжлэл)</h2>
+<section id="ажиллах-зарчим-үргэлжлэл" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="ажиллах-зарчим-үргэлжлэл">Ажиллах зарчим (үргэлжлэл)</h3>
+<p>Юуны өмнө бид шинэ машин сургалтын загвар болох <code>KNeighborsRegressor</code>-ыг үүсгэнэ. Хэрэв KNN-ийг ангиллын бодлогод ашиглах шаардлагатай бол <code>KNeighborsClassifier</code>-ийг хэрэглэх ёстой.</p>
+<p>Дараа нь бид хоёр параметртэй <code>fit()</code> функцийн тусламжтай загварыг сургах бөгөөд эхний параметр нь оролтын дохио (байшингийн хэмжээ)-г, харин хоёр дахь нь гаралтын дохио (байшингийн үнэ)-г тодорхойлно. Хоёр параметр хоёулаа массивтай төстэй өгөгдлийн бүтэц байх ёстой. Жишээлбэл, хэрэв оролтын өгөгдөл болгон <code>30</code> гэсэн утгыг дамжуулах шаардлагатай бол түүнийг <code>[30]</code> хэлбэрээр дамжуулах хэрэгтэй. Учир нь оролтын өгөгдөл нь зөвхөн нэг хэмжээст биш, харин олон хэмжээст байж болдог. Иймд бид оролтын дохионы хэлбэрийг өөрчилнө:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(X[:,<span class="dv">0</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text"><code>[35 45 40 35 25 40]</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(X[:,<span class="dv">0</span>].reshape(<span class="op">-</span><span class="dv">1</span>,<span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text"><code>[[35]
+ [45]
+ [40]
+ [35]
+ [25]
+ [40]]</code></pre>
+<p>Энэхүү нэг хэмжээст NumPy массивыг <code>fit()</code> функцийн оролтын өгөгдөл болгон ашиглавал функц ажиллахгүй болохыг анхаарна уу; учир нь уг функц нь бүхэл тоонуудын массив бус, харин ажиглалтуудын массив (массивтай төстэй бүтэц) хүлээж байдаг.</p>
+<p>Дүгнэн хэлбэл: энэ нэг мөрт кодоос та ганцхан мөр кодоор анхны KNN-регрессороо хэрхэн бүтээхийг мэдэж авлаа. Хэрэв танд байнга өөрчлөгдөж байдаг их хэмжээний өгөгдөл болон загварын шинэчлэлт байгаа бол KNN яг танд тохирно! Харин одоо өнөө үед туйлын алдартай болоод буй машин сургалтын загвар болох мэдрэлийн сүлжээ рүү шилжицгээе.</p>
+</section>
+</section>
+<section id="нэг-мөр-кодоор-мэдрэлийн-сүлжээний-шинжилгээ-хийх" class="level2">
+<h2 class="anchored" data-anchor-id="нэг-мөр-кодоор-мэдрэлийн-сүлжээний-шинжилгээ-хийх">4.6. Нэг мөр кодоор мэдрэлийн сүлжээний шинжилгээ хийх</h2>
+<p>Сүүлийн жилүүдэд <em>мэдрэлийн сүлжээ (neural networks)</em>-ний алдар нэр огцом өссөн. Ялангуяа энэ салбар дахь алгоритм болон сургалтын арга зүйн боловсронгуй болсон байдал, мөн техник хангамжийн сайжруулалт ба ерөнхий зориулалтын график процессорын технологи болох GPGPU (<em>general-purpose computing on graphics processing units</em>) үүсэж хөгжсөний үр дүнд ийм өсөлт гарсан юм. Энэ хэсэгт бид танд мэдрэлийн сүлжээний хамгийн түгээмэл дүрслэлүүдийн нэг болох <em>олон давхаргат перцептрон (multilayer perceptron, MLP)</em>-ийн тухай өгүүлэх болно. Энэ хэсгийг уншсаны дараа та өөрийн мэдрэлийн сүлжээг ганц мөр Python кодоор бүтээж чадна!</p>
+<section id="ерөнхий-тайлбар" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар">Ерөнхий тайлбар</h3>
+<p>Энэ нэг мөрт кодод зориулж би Python-д зориулсан имэйл товхимлын хамтран ажиллагсадтайгаа нийлж тусгай өгөгдлийн багц бэлтгэсэн юм. Би бодит байдалд нийцтэй өгөгдлийн багц бий болгох зорилго өмнөө тавьсан тул энэхүү бүлэгт зориулсан өгөгдөл үүсгэх туршилтад оролцохыг захиалагчдаасаа хүссэн билээ.</p>
+<section id="өгөгдөл" class="level4">
+<h4 class="anchored" data-anchor-id="өгөгдөл">Өгөгдөл</h4>
+<p>Хэрэв та энэ номыг уншиж байгаа бол Python сурах сонирхолтой байгаа гэсэн үг. Сонирхолтой өгөгдлийн багц үүсгэхийн тулд би захиалагчдаасаа тэдний Python-тэй ажилласан туршлага болон орлогын талаар нэр нууцалсан зургаан асуулт асуусан. Эдгээр асуултын хариулт нь мэдрэлийн сүлжээний энгийн жишээнд (Python-ий нэг мөрт кодоор хэрэгжүүлсэн) сургалтын өгөгдлийн үүргийг гүйцэтгэнэ.</p>
+<p>Сургалтын өгөгдлийн үндэс нь дараах зургаан асуултын хариултаас бүрдэнэ.</p>
+<ol type="1">
+<li>Сүүлийн долоо хоногт та Python код бичиж хэдэн цаг ажилласан бэ?</li>
+<li>Та компьютерийн шинжлэх ухааныг хэдэн жилийн өмнөөс судалж эхэлсэн бэ?</li>
+<li>Таны номын тавиур дээр програмчлалын хэдэн ном байгаа вэ?</li>
+<li>Python-д зарцуулдаг цагийнхаа хэдэн хувийг та бодит төслүүд дээр ажиллахад зориулдаг вэ?</li>
+<li>Та өөрийн мэргэжлийн ур чадварын (хамгийн өргөн утгаар) ачаар сард хэдэн доллар (мянган доллароор тоймлон) олдог вэ?</li>
+<li>Finxter дээрх таны рейтинг зуутлалаар тоймлоход ойролцоогоор хэдэн оноо вэ?</li>
+</ol>
+<p>Эхний таван асуулт<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> нь мэдрэлийн сүлжээний оролтын дохио, харин зургаа дахь нь гаралтын дохио болно. Энэхүү нэг мөрт кодод бид мэдрэлийн сүлжээнд суурилсан регресс хийж байна. Өөрөөр хэлбэл, тоон оролтын шинжүүдээр тоон утгыг (Python эзэмшлийн түвшин) таамаглаж байна. Бид энэ номдоо мэдрэлийн сүлжээний бас нэгэн хүчирхэг тал болох мэдрэлийн сүлжээний тусламжтай ангилах бодлогыг судлахгүй.</p>
+<p>Зургаа дахь асуултын хариулт нь программистын Python эзэмшлийн түвшнийг ойролцоогоор илэрхийлдэг. Finxter (<a href="https://finxter.com/" class="uri">https://finxter.com/</a>) нь Python-ий жижиг даалгавруудын тусламжтай сургаж, тэдгээрийг хэр амжилттай шийдвэрлэснээс нь хамааруулан Python программистуудад рейтинг олгодог манай аппликейшн юм. Ийнхүү уг аппликейшн нь Python эзэмшлийн түвшнийг тоон хэлбэрээр илэрхийлэхэд тусалдаг.</p>
+<p>Эхлээд асуулт бүр нь гаралтын дохионд (хөгжүүлэгчийн Python эзэмшлийн рейтинг) хэрхэн нөлөөлж буйг Зураг 4.17-д үзүүлснээр дүрслэн харцгаая.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u04b_p150_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 4.17 (а). Санал асуулгын хариултууд (эхний гурван асуулт) ба Finxter дээрх Python эзэмшлийн рейтингийн хоорондох хамаарал</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u04b_p150_fig2.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 4.17 (б). Санал асуулгын хариултууд (сүүлийн хоёр асуулт) ба Finxter дээрх Python эзэмшлийн рейтингийн хоорондох хамаарал</figcaption>
+</figure>
+</div>
+<p>Эдгээр график нь зөвхөн тусдаа шинжүүдийн (асуултуудын хариултын) эцсийн Finxter рейтингэд үзүүлэх нөлөөг харуулдаг бөгөөд хоёр буюу түүнээс олон шинжийн хослолын нөлөөний талаар юу ч өгүүлэхгүй болохыг анхаарна уу. Мөн зарим Python хөгжүүлэгч зургаан асуултын бүгдэд нь хариулаагүй тул тийм тохиолдолд <code>-1</code> гэсэн хиймэл утгыг ашигласан гэдгийг тэмдэглэе.</p>
+</section>
+<section id="хиймэл-мэдрэлийн-сүлжээ" class="level4">
+<h4 class="anchored" data-anchor-id="хиймэл-мэдрэлийн-сүлжээ">Хиймэл мэдрэлийн сүлжээ</h4>
+<p>Хүний тархины (байгалийн мэдрэлийн сүлжээний) онолын загварыг бүтээх санааг сүүлийн хэдэн арван жилд бүх талаас нь гүнзгий судалж байна. Гэвч <em>хиймэл мэдрэлийн сүлжээ (artificial neural networks)</em>-ний үндэс суурь бүр 1940-өөд, 1950-иад онд тавигдсан! Тэр цагаас хойш хиймэл мэдрэлийн сүлжээний санаанууд тасралтгүй эргэн хянагдаж, боловсронгуй болсоор иржээ.</p>
+<p>Үндсэн санаа нь суралцах ба дүгнэлт гаргах өргөн хүрээний бодлогыг бие биенээсээ үл хамаарах бус, харин эсрэгээрээ хоорондоо нягт уялдаатай олон тооны бичил бодлогод хуваахад оршино. Тархи нь хэдэн их наяд <em>синапс (synapses)</em>-аар холбогдсон тэрбум тэрбум <em>нейрон (neurons)</em>-ыг агуулдаг. Хялбаршуулсан загварт сургалт гэдэг нь ердөө синапсын хүчийг (хиймэл мэдрэлийн сүлжээнд мөн <em>жин (weights)</em> буюу <em>параметрүүд (parameters)</em> гэж нэрлэдэг) тохируулах явдал юм. Ийм загварт шинэ синапсыг хэрхэн бий болгох вэ? Маш энгийн — зүгээр л түүний жинг тэгээс тэг биш утга хүртэл өсгөхөд л хангалттай.</p>
+<p>Зураг 4.18-д гурван давхаргаас (оролтын, далд болон гаралтын) бүтсэн хамгийн энгийн мэдрэлийн сүлжээг харуулсан бөгөөд давхарга бүр нь оролтын давхаргаас далд давхаргаар дамжин гаралтын давхарга хүртэл хоорондоо холбогдсон хэд хэдэн нейроноос тогтоно.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u04b_p151_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 4.18. Амьтдыг ангилах энгийн мэдрэлийн сүлжээ</figcaption>
+</figure>
+</div>
+<p>Энэ жишээнд мэдрэлийн сүлжээ нь зураг дээрээс амьтдыг илрүүлж сурч байна. Практик дээр оролтын давхарга болгон зургийн пиксел тус бүрд нэг оролтын нейрон ашигладаг. Үүний үр дүнд хэдэн сая далд нейронтой холбогдсон сая сая оролтын нейрон бий болно. Ерөнхийдөө гаралтын нейрон бүр ерөнхий гаралтын дохионы нэг битийг хариуцдаг. Жишээлбэл, хоёр өөр амьтныг (жишээ нь, муур ба нохой) илрүүлэхийн тулд хоёр ялгаатай төлөвийг (<code>0=муур</code>, <code>1=нохой</code>) загварчилдаг гаралтын давхаргын ганц нейроныг ашиглаж болно.</p>
+<p>Гол санаа нь нейрон руу тодорхой оролтын импульс орж ирэх үед нейроныг <em>идэвхжүүлэх (сэрээх)</em> явдал юм. Энэ үед нейрон бүр өөрийн оролтын дохионы хүчнээс хамааран бусдаас тусдаа идэвхжинэ (эсвэл үл идэвхжинэ). Ийнхүү нейронууд импульсээр дамжуулан бие биеэ идэвхжүүлдэг хүний тархийг загварчилдаг. Оролтын нейронуудын идэвхжил гаралтын нейронуудад хүртлээ сүлжээгээр тархана. Тэдгээрийн зарим нь идэвхжиж, зарим нь үгүй. Гаралтын нейронуудын сэрэлтийн тодорхой зураглал нь хиймэл мэдрэлийн сүлжээний эцсийн гаралтын дохиог (таамаглалыг) бүрдүүлдэг. Загварт идэвхжсэн гаралтын нейрон нь, жишээлбэл, <code>1</code>-ийг, харин идэвхжээгүй нь <code>0</code>-ийг кодлож болно. Ийнхүү <code>0</code> ба <code>1</code>-ийн дарааллаар кодлож болох бүх зүйлийг (өөрөөр хэлбэл, компьютерийн дүрсэлж чадах бүхнийг) таамаглахад мэдрэлийн сүлжээг сургаж болно.</p>
+<p>Нейронуудын ажиллагааны математик дүр зургийг харцгаая (Зураг 4.19).</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u04b_p152_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 4.19. Тусдаа нейроны математик загвар: гаралтын дохио нь гурван оролтын дохионы функц байна</figcaption>
+</figure>
+</div>
+<p>Нейрон бүр бусад нейронуудтай холбоотой байдаг ч бүх холбоос ижил үнэ цэнэтэй биш, тус бүр өөрийн жинтэй байна. Нарийн ярьвал, идэвхжсэн нейрон дараагийн нейронууд руу <code>1</code> импульсийг дамжуулдаг бол идэвхжээгүй нейрон <code>0</code> импульс дамжуулна. Жин нь зүйрлэн хэлбэл, идэвхжиж буй оролтын нейроны импульсийн холбоосоор дамжин дараагийн нейрон руу очих хувийг заана. Математикийн хувьд дараагийн нейроны оролтын дохиог импульсийг холбоосын жингээр үржүүлэх замаар тооцоолно.</p>
+<p>Бидний жишээн дээр нейрон нь зүгээр л бүх оролтын дохиог нийлбэрлэх замаар өөрийн гаралтын дохиог тооцоолж байна. Нейрон нь оролтын дохионууд дээр үндэслэн гаралтын дохио үүсгэх тодорхой схемийг түүний <em>идэвхжүүлэх функц (activation function)</em> гэж нэрлэнэ. Бидний жишээнд хэрэв харгалзах оролтын нейронууд мөн идэвхжсэн бол нейроны идэвхжих магадлал өндөр байна. Чухам ийм замаар л импульс мэдрэлийн сүлжээгээр тархдаг.</p>
+<p>Сургалтын алгоритм хэрхэн ажилладаг вэ? Мэдрэлийн сүлжээний <span class="math inline">\(w\)</span> жингүүдийг сонгоход сургалтын өгөгдлийг ашигладаг. Бэхлэгдсэн <span class="math inline">\(x\)</span> оролтын утгын хувьд өөр өөр <span class="math inline">\(w\)</span> жин нь өөр өөр гаралтын дохионд хүргэнэ. Тиймээс гаралтын давхарга сургалтын өгөгдөлтэй төстэй үр дүн гаргаж эхлэх хүртэл сургалтын алгоритм олон давталтын туршид <span class="math inline">\(w\)</span> жинг аажмаар өөрчилдөг. Өөрөөр хэлбэл, сургалтын алгоритм сургалтын өгөгдлийг таамаглах алдааг аажмаар багасгадаг.</p>
+<p>Сүлжээний схем, сургалтын алгоритм болон идэвхжүүлэх функц маш олон бий. Энэ бүлэгт бид ганцхан мөр кодын тусламжтай яг одоо мэдрэлийн сүлжээг ашиглах боломжийг олгох практик хандлагыг харуулж байна. Хэрэв хүсвэл та дараа нь нэмэлт нарийн ширийн зүйлсийг судалж болно (жишээлбэл, «Википедиа» дахь «Нейронная сеть» буюу <a href="https://ru.wikipedia.org/wiki/Нейронная_сеть" class="uri">https://ru.wikipedia.org/wiki/Нейронная_сеть</a> өгүүллийг уншиж эхэлж болно).</p>
+</section>
+</section>
+<section id="код" class="level3">
+<h3 class="anchored" data-anchor-id="код">Код</h3>
+<p>Бидний зорилго бол таван оролтын шинж (асуултуудын хариулт) дээр үндэслэн Python эзэмшлийн түвшнийг (Finxter-ийн рейтингийг) таамаглах мэдрэлийн сүлжээ бүтээх юм:</p>
+<ul>
+<li><code>WEEK</code> — сүүлийн долоо хоногт та Python код бичиж хэдэн цаг ажилласан бэ?</li>
+<li><code>YEARS</code> — та компьютерийн шинжлэх ухааныг хэдэн жилийн өмнөөс судалж эхэлсэн бэ?</li>
+<li><code>BOOKS</code> — таны номын тавиур дээр програмчлалын хэдэн ном байгаа вэ?</li>
+<li><code>PROJECTS</code> — Python-д зарцуулдаг цагийнхаа хэдэн хувийг та бодит төслүүдийг хөгжүүлэхэд зориулдаг вэ?</li>
+<li><code>EARN</code> — та өөрийн мэргэжлийн ур чадварын (хамгийн өргөн утгаар) ачаар сард хэдэн доллар (мянган доллароор тоймлон) олдог вэ?</li>
+</ul>
+<p>Дахин аваргуудын мөрөн дээр зогсож, Листинг 4.5-д харуулсны дагуу мэдрэлийн сүлжээний регресс хийхэд зориулж <code>scikit-learn</code> (<code>sklearn</code>) санг ашиглая.</p>
+<p><strong>Листинг 4.5.</strong> Нэг мөр кодоор мэдрэлийн сүлжээний шинжилгээ хийх нь</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Хамаарлууд</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.neural_network <span class="im">import</span> MLPRegressor</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co">## Санал асуулгын өгөгдөл (WEEK, YEARS, BOOKS, PROJECTS, EARN, RATING)</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.array(</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    [[<span class="dv">20</span>,  <span class="dv">11</span>,  <span class="dv">20</span>,  <span class="dv">30</span>,  <span class="dv">4000</span>,  <span class="dv">3000</span>],</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>     [<span class="dv">12</span>,   <span class="dv">4</span>,   <span class="dv">0</span>,   <span class="dv">0</span>, <span class="dv">1000</span>,  <span class="dv">1500</span>],</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>     [<span class="dv">2</span>,   <span class="dv">0</span>,   <span class="dv">1</span>,  <span class="dv">10</span>,   <span class="dv">0</span>,  <span class="dv">1400</span>],</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>     [<span class="dv">35</span>,   <span class="dv">5</span>,  <span class="dv">10</span>,  <span class="dv">70</span>,  <span class="dv">6000</span>,  <span class="dv">3800</span>],</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>     [<span class="dv">30</span>,   <span class="dv">1</span>,   <span class="dv">4</span>,  <span class="dv">65</span>,   <span class="dv">0</span>,  <span class="dv">3900</span>],</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>     [<span class="dv">35</span>,   <span class="dv">1</span>,   <span class="dv">0</span>,   <span class="dv">0</span>,   <span class="dv">0</span>, <span class="dv">100</span>],</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>     [<span class="dv">15</span>,   <span class="dv">1</span>,   <span class="dv">2</span>,  <span class="dv">25</span>,   <span class="dv">0</span>,  <span class="dv">3700</span>],</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>     [<span class="dv">40</span>,   <span class="dv">3</span>,  <span class="op">-</span><span class="dv">1</span>,  <span class="dv">60</span>,  <span class="dv">1000</span>,  <span class="dv">2000</span>],</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>     [<span class="dv">40</span>,   <span class="dv">1</span>,   <span class="dv">2</span>,  <span class="dv">95</span>,   <span class="dv">0</span>,  <span class="dv">1000</span>],</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>     [<span class="dv">10</span>,   <span class="dv">0</span>,   <span class="dv">0</span>,   <span class="dv">0</span>,   <span class="dv">0</span>,  <span class="dv">1400</span>],</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>     [<span class="dv">30</span>,   <span class="dv">1</span>,   <span class="dv">0</span>,  <span class="dv">50</span>,   <span class="dv">0</span>,  <span class="dv">1700</span>],</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>     [<span class="dv">1</span>,   <span class="dv">0</span>,   <span class="dv">0</span>,  <span class="dv">45</span>,   <span class="dv">0</span>,  <span class="dv">1762</span>],</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>     [<span class="dv">10</span>,  <span class="dv">32</span>,  <span class="dv">10</span>,   <span class="dv">5</span>,   <span class="dv">0</span>,  <span class="dv">2400</span>],</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>     [<span class="dv">5</span>,  <span class="dv">35</span>,   <span class="dv">4</span>,   <span class="dv">0</span>, <span class="dv">13000</span>,  <span class="dv">3900</span>],</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>     [<span class="dv">8</span>,   <span class="dv">9</span>,  <span class="dv">40</span>,  <span class="dv">30</span>,  <span class="dv">1000</span>,  <span class="dv">2625</span>],</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>     [<span class="dv">1</span>,   <span class="dv">0</span>,   <span class="dv">1</span>,   <span class="dv">0</span>,   <span class="dv">0</span>,  <span class="dv">1900</span>],</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>     [<span class="dv">1</span>,  <span class="dv">30</span>,  <span class="dv">10</span>,   <span class="dv">0</span>,  <span class="dv">1000</span>,  <span class="dv">1900</span>],</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>     [<span class="dv">7</span>,  <span class="dv">16</span>,   <span class="dv">5</span>,   <span class="dv">0</span>,   <span class="dv">0</span>,  <span class="dv">3000</span>]])</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>neural_net <span class="op">=</span> MLPRegressor(max_iter<span class="op">=</span><span class="dv">10000</span>).fit(X[:,:<span class="op">-</span><span class="dv">1</span>], X[:,<span class="op">-</span><span class="dv">1</span>])</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> neural_net.predict([[<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>]])</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(res)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ кодын үр дүнг хүн бодож олох нь үнэхээр боломжгүй ч гэсэн таагаад үзэх үү?</p>
+</section>
+<section id="ажиллах-зарчим" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим">Ажиллах зарчим</h3>
+<p>Кодын эхний хэдэн мөрөнд бид өгөгдлийн багцыг үүсгэж байна. <code>scikit-learn</code> сан дахь машин сургалтын алгоритмуудын оролтын формат ижил байдаг. Мөрүүд нь хэд хэдэн шинжээс бүрдэх тусдаа ажиглалтуудтай харгалзана. Мөр олон байх тусам сургалтын өгөгдөл их байна; багана олон байх тусам ажиглалт бүр дэх шинжийн тоо их байна. Энэ тохиолдолд сургалтын өгөгдлийн элемент бүрийн хувьд бидэнд таван оролтын болон нэг гаралтын шинж байна.</p>
+<p>Бидний нэг мөрт код <code>MLPRegressor</code> классын <em>байгуулагч (constructor)</em>-аар мэдрэлийн сүлжээ үүсгэж байгаа бөгөөд анхдагч давталтын тоог (<code>max_iter=200</code>) ашиглахад сургалт <em>нийцэлд (convergence)</em> хүрдэггүй тул би аргумент болгон <code>max_iter=10000</code>-ийг дамжуулж байна.</p>
+<p>Үүний дараа бид мэдрэлийн сүлжээний параметрүүдийг тодорхойлохын тулд <code>fit()</code> функцийг дуудна. <code>fit()</code> функцийг дуудсаны дараа мэдрэлийн сүлжээний анхны утгууд амжилттай оноогдоно. <code>fit()</code> функц нь параметр болгон олон хэмжээст оролтын массив (нэг мөрөнд нэг ажиглалт) болон нэг хэмжээст гаралтын массив (хэмжээ нь ажиглалтын тоотой тэнцүү)-ыг хүлээн авдаг.</p>
+<p>Одоо зөвхөн ямар нэгэн оролтын утгуудаар <code>predict</code> функцийг дуудах л үлдлээ:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> neural_net.predict([[<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>]])</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(res)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co"># [94.94925927]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Функцийн өөрийнх нь <em>детерминист бус (nondeterministic)</em> шинж чанар болон нийцлийн ялгаатай байдлаас шалтгаалан түүний бодит гүйцэтгэлийн үр дүн бага зэрэг зөрж болно гэдгийг анхаарна уу.</p>
+<p>Энгийн үгээр хэлбэл: хэрэв…</p>
+<ul>
+<li>… та сүүлийн долоо хоногт Python кодтой <code>0</code> цаг ажилласан;</li>
+<li>… компьютерийн шинжлэх ухааныг <code>0</code> жилийн өмнөөс судалж эхэлсэн;</li>
+<li>… таны номын тавиур дээр програмчлалын <code>0</code> ном байгаа;</li>
+<li>… Python-д зориулсан цагийнхаа <code>0</code>%-ийг та бодит төслүүд дээр ажиллахад зарцуулдаг;</li>
+<li>… та мэргэжлийн ур чадварынхаа ачаар сард <code>0</code> доллар олдог бол;</li>
+</ul>
+<p>мэдрэлийн сүлжээ таны Python эзэмшлийн түвшнийг <em>туйлын доогуур</em> гэж үнэлнэ (Finxter дээрх <code>94</code> оноо нь та Python дээрх <code>print("hello, world")</code> програмыг ч арай ядан ойлгож байгааг илтгэнэ)<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a>.</p>
+<p>Параметрүүдийг өөрчилж үзье: хэрэв та Python судлахад 20 цаг зарцуулж, долоо хоногийн дараа програм руу буцаж орвол юу болох вэ?</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> neural_net.predict([[<span class="dv">20</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>]])</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(res)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co"># [440.40167562]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Огт муугүй шүү — таны Python эзэмшлийн түвшин мэдэгдэхүйц өслөө! Гэхдээ ийм рейтинг таны сэтгэлд хараахан бүрэн нийцэхгүй л байна, тийм үү? (Хэр тааруу биш Python программистын Finxter дээрх рейтинг наад зах нь 1500–1700 байдаг.)</p>
+<p>Ямар ч асуудалгүй. Python-ий арван ном худалдаж ав (энэ номыг оролцуулбал ердөө ес). Таны рейтинг хэрхэн өөрчлөгдөхийг харъя:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> neural_net.predict([[<span class="dv">20</span>, <span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">0</span>, <span class="dv">0</span>]])</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(res)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co"># [953.6317602]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Дахин мэдэгдэхүйц ахиц гарч, таны рейтинг хоёр дахин нэмэгдлээ! Гэхдээ зөвхөн Python ном худалдаж авах нь тийм ч их тус болохгүй, тэдгээрийг бас судлах хэрэгтэй! Үүнд нэг жил зарцуулъя:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> neural_net.predict([[<span class="dv">20</span>, <span class="dv">1</span>, <span class="dv">10</span>, <span class="dv">0</span>, <span class="dv">0</span>]])</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(res)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co"># [999.94308353]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Рейтинг бараг өөрчлөгдсөнгүй. Харин одоо бол би манай мэдрэлийн сүлжээний үр дүнд тийм ч их итгэхгүй байна. Миний бодлоор рейтинг ядаж 1500 хүртэл өсөх ёстой байсан. Гэхдээ энэ нь мэдрэлийн сүлжээ зөвхөн сургалтын өгөгдөл нь хэр сайн байгаа хэмжээнд л сайн үр дүн үзүүлдгийг харуулж байгаа хэрэг. Харин бидний өгөгдөл маш цөөхөн байсан бөгөөд мэдрэлийн сүлжээ ийм хязгаарлалтыг давж чадахгүй нь илт: өгөгдсөн цөөхөн хэдэн өгөгдлийн цэгт зүгээр л мэдээлэл хэтэрхий бага байна.</p>
+<p>Гэвч бид бууж өгөхгүй, тийм биз дээ? Дараа нь та Python-д зарцуулдаг цагийнхаа 50%-ийг Python-<em>фрилансер (freelancer)</em>-ийн ажилд зориулж үзье<a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> neural_net.predict([[<span class="dv">20</span>, <span class="dv">1</span>, <span class="dv">10</span>, <span class="dv">50</span>, <span class="dv">1000</span>]])</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(res)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co"># [1960.7595547]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Хөөх! Мэдрэлийн сүлжээ гэнэтхэн таныг Python-ий шинжээч гэж үзэж эхэллээ. Гарцаагүй мэдрэлийн сүлжээний мэргэн таамаглал байна! Ядаж нэг жил Python судалж, бодит бодлогууд шийд — тэгвэл та гайхалтай программист болно!</p>
+<p>Дүгнэн хэлбэл: та мэдрэлийн сүлжээний үндсийг судалж, Python дээр ердөө ганцхан мөр кодоор түүнийг ашиглаж сурлаа. Сонирхолтой нь, манай санал асуулгаас харахад бодит төслүүд дээр ажиллах — магадгүй бүр эхнээсээ л фрилансераар ямар нэгэн төсөл гүйцэтгэх — нь таны сургалтын амжилтад багагүй хувь нэмэр оруулдгийг харуулж байна. Манай мэдрэлийн сүлжээ үүнийг тодорхой мэдэж байна. Хэрэв та хэрхэн фрилансер болох миний хувийн стратегийн талаар мэдэхийг хүсвэл Python дээрх фрилансын салбарын сүүлийн үеийн ололт амжилтын тухай үнэгүй вебинарт нэгдэж болно: <a href="https://blog.finxter.com/webinar-freelancer/" class="uri">https://blog.finxter.com/webinar-freelancer/</a>.</p>
+<p>Дараагийн хэсэгт бид бас нэгэн ирээдүйтэй дүрслэлийг авч үзэх болно: <em>шийдвэрийн модод</em>. Сургахад нь заримдаа багагүй тооцооллын нөөц (олон компьютер, олон цаг, заримдаа бүр долоо хоног) шаардагддаг мэдрэлийн сүлжээнээс ялгаатай нь шийдвэрийн модод энэ талаараа маш «хямд» байдаг. Мөн тэгээд сургалтын өгөгдлөөс зүй тогтлыг ялган авах хурдан бөгөөд үр ашигтай арга болдог.</p>
+</section>
+</section>
+<section id="нэг-мөр-кодоор-шийдвэрийн-мод-ашигласан-машин-сургалт" class="level2">
+<h2 class="anchored" data-anchor-id="нэг-мөр-кодоор-шийдвэрийн-мод-ашигласан-машин-сургалт">4.7. Нэг мөр кодоор шийдвэрийн мод ашигласан машин сургалт</h2>
+<p><em>Шийдвэрийн модод (decision trees)</em> нь таны машин сургалтын багаж хэрэгслийн цүнхэнд байх <em>зөн совингоор ойлгогдох (intuitive)</em> хэрэгсэл юм. Энэ нь асар их боломжтой. Олон бусад машин сургалтын аргачлалаас ялгаатай нь шийдвэрийн модод хүн шууд хүлээн авч ойлгоход эвтэйхэн байдаг нь чухал давуу тал болно. Та шийдвэрийн модыг хялбархан сургаж, загвар юу хийж байгааг ойлгохын тулд машин сургалтын талаар юу ч мэдэх шаардлагагүй дарга нартаа түүнийг үзүүлж чадна. Ялангуяа удирдлагын өмнө үр дүнгээ танилцуулж, хамгаалах шаардлага байнга гардаг өгөгдөл судлаачдад энэ нь маш тохиромжтой байдаг. Энэ хэсэгт би танд ганц мөр Python кодын тусламжтай шийдвэрийн модыг хэрхэн ашиглахыг харуулах болно.</p>
+<section id="ерөнхий-тайлбар-1" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-1">Ерөнхий тайлбар</h3>
+<p>Машин сургалтын олон алгоритмаас ялгаатай нь шийдвэрийн модны санаанууд танд амьдралын туршлагаас тань танил байгаа болов уу. Энэ бол зүгээр л шийдвэр гаргах бүтэцлэгдсэн арга юм. Шийдвэр бүр нь цаашдын салаалалтад хүргэнэ. Цуврал асуултуудад хариулснаар та эцсийн дүндээ хүссэн зөвлөмждөө хүрнэ. Зураг 4.20-д жишээг үзүүлэв.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u04b_p158_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 4.20. Судлах хичээлүүдийг санал болгоход зориулсан хялбаршуулсан шийдвэрийн мод</figcaption>
+</figure>
+</div>
+<p>Шийдвэрийн модыг «Миний сонирхлоос хамаараад ямар хичээл судалбал зохих вэ?» гэх мэт ангиллын бодлогуудад ашигладаг. Шийдвэр гаргалт дээрээс эхлэн явагдах ба үүний дараа асуултуудад дараалан хариулж, байгаа шинжүүдийг хамгийн сайн тодорхойлох хувилбаруудыг сонгодог. Эцэст нь хүүхэд оройгүй буюу цааш салаалаагүй орой болох <em>модны навч (leaf)</em> дээр хүрнэ. Тэр нь сонгосон шинжүүдийн дагуу санал болгох анги болно.</p>
+<p>Шийдвэрийн модод суурилсан сургалтад олон нарийн ширийн зүйл бий. Өмнөх жишээнд эхний асуултын жин нь сүүлийн асуултын жингээс мэдэгдэхүйц их байна. Хэрэв танд математик таалагддаг бол шийдвэрийн мод танд хэзээ ч урлаг эсвэл хэл шинжлэл судлахыг зөвлөхгүй. Энэ нь маш ашигтай, учир нь зарим шинж ангиллын хувьд бусдаасаа илүү чухал байж чаддаг. Жишээлбэл, эрүүл мэндийн одоогийн байдлыг таамагладаг ангиллын систем нь олон өвчнийг (ангиудыг) хасахын тулд хүйсийг (шинжийг) ашиглаж болно.</p>
+<p>Тиймээс системийн ажиллагааг оновчтой болгохын тулд модны оройнуудын дарааллыг ашиглаж болно: эцсийн ангилалд хамгийн хүчтэй нөлөөлдөг шинжүүдийг дээр нь байрлуулах хэрэгтэй. Шийдвэрийн модод суурилсан сургалтын үед энэ нь Зураг 4.21-д үзүүлсний дагуу эцсийн ангилалд сул нөлөөлдөг асуултуудыг дараа нь агрегатчлах боломжийг олгодог.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u04b_p159_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 4.21. Мөчир таналт нь шийдвэрийн модод суурилсан сургалтын үр ашгийг нэмэгдүүлдэг</figcaption>
+</figure>
+</div>
+<p>Бүрэн шийдвэрийн мод нь Зураг 4.21-ийн зүүн талд харуулсан шиг харагддаг байг. Шинжүүдийн дурын хослолын хувьд ангиллын тусдаа үр дүн (модны навч) байна. Гэвч зарим шинж нь ангиллын бодлогын хувьд ямар ч нэмэлт мэдээлэл өгөхгүй байж болно (жишээлбэл, манай жишээн дэх «Языки?» буюу «Хэл?» гэсэн эхний орой). Шийдвэрийн модод суурилсан сургалт нь үр ашгийг бодолцон эдгээр оройгоос ангижрах боломжийг олгодог — үүнийг <em>мөчир таналт (pruning)</em> гэх үйл явц гэнэ.</p>
+</section>
+<section id="код-1" class="level3">
+<h3 class="anchored" data-anchor-id="код-1">Код</h3>
+<p>Өөрийн шийдвэрийн модыг Python хэл дээр ганц мөр кодын тусламжтай үүсгэж болно. Яаж гэдгийг Листинг 4.6-д харуулав.</p>
+<p><strong>Листинг 4.6.</strong> Ганц мөр Python кодын тусламжтай шийдвэрийн мод үүсгэх нь</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Хамаарлууд</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn <span class="im">import</span> tree</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл: оюутнуудын (математик, хэл, бүтээлч чадвар) үнэлгээ --&gt; судлах хичээл</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.array([[<span class="dv">9</span>, <span class="dv">5</span>, <span class="dv">6</span>, <span class="st">"computer science"</span>],</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">1</span>, <span class="dv">8</span>, <span class="dv">1</span>, <span class="st">"linguistics"</span>],</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">5</span>, <span class="dv">7</span>, <span class="dv">9</span>, <span class="st">"art"</span>]])</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>Tree <span class="op">=</span> tree.DecisionTreeClassifier().fit(X[:,:<span class="op">-</span><span class="dv">1</span>], X[:,<span class="op">-</span><span class="dv">1</span>])</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>student_0 <span class="op">=</span> Tree.predict([[<span class="dv">8</span>, <span class="dv">6</span>, <span class="dv">5</span>]])</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(student_0)</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>student_1 <span class="op">=</span> Tree.predict([[<span class="dv">3</span>, <span class="dv">7</span>, <span class="dv">9</span>]])</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(student_1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ кодын хэсгийг гүйцэтгэхэд ямар үр дүн гарахыг таагаад үзээрэй!</p>
+</section>
+<section id="ажиллах-зарчим-1" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-1">Ажиллах зарчим</h3>
+<p>Код дахь өгөгдөл нь математик, хэл болон бүтээлч чадвар гэсэн гурван чиглэлээр авсан амжилтын үнэлгээнүүд (1-ээс 10 хүртэл)-тэй гурван оюутныг дүрсэлж байна. Түүнчлэн бид эдгээр оюутны судалж буй хичээлүүдийг мэднэ. Жишээлбэл, эхний оюутан математикт авьяасаа харуулж байгаа бөгөөд <em>computer science</em> судалдаг. Хоёр дахь оюутан бусад хоёр чиглэлээсээ илүү хэлний чадвар сайтай бөгөөд <em>linguistics</em> (хэл шинжлэл) судалдаг. Гурав дахь оюутан сайн бүтээлч чадвар харуулж байгаа тул <em>art</em> (урлаг) судалдаг.</p>
+<p>Манай нэг мөрт код нь шийдвэрийн модны шинэ объект үүсгэж, <code>fit()</code> функцийн тусламжтай шошготой сургалтын өгөгдөл (сүүлийн багана нь шошгууд) дээр загварыг сургаж байна. Энэ үед «хөшигний цаана» математик, хэл, бүтээлч чадвар гэсэн шинж бүрд нэг нэг орой буюу гурван орой үүсгэгдэнэ. <code>student_0</code> (математик=8, хэл=6, бүтээлч чадвар=5)-ийн ангийг таамаглах үед шийдвэрийн мод <code>computer science</code> гэж буцаана. Энэ нь иймэрхүү шинжийн зүй тогтол (өндөр, дунд, дунд) эхний ангийг заадаг гэдгийг тогтоож авсан байна. Нөгөө талаас <code>(3, 7, 9)</code> гэсэн шинжийн багцын хувьд (бага, дунд, өндөр) үнэлгээнүүд гурав дахь ангийг заадаг гэдгийг ойлгосон тул шийдвэрийн мод <code>art</code> гэж таамаглана.</p>
+<p>Уг алгоритм нь детерминист бус гэдгийг анхаарна уу. Өөрөөр хэлбэл, ижил кодыг хоёр удаа ажиллуулахад ялгаатай үр дүн буцааж болзошгүй. Санамсаргүй тооны генераторуудтай харьцдаг машин сургалтын алгоритмуудад ийм зан төлөв олонтаа тохиолддог. Энэ тохиолдолд шинжүүдийн дараалал санамсаргүй байдаг тул эцсийн шийдвэрийн мод дахь шинжүүдийн дараалал өөр байж болно.</p>
+<p>Дүгнэн хэлбэл: шийдвэрийн модод нь хүн хүлээн авч ойлгоход эвтэйхэн машин сургалтын загвар бүтээх зөн совингоор ойлгогдох арга юм. Мөчир бүр нь шинэ өгөгдлийн жишээний тусдаа шинж дээр үндэслэсэн сонголтыг тусгадаг. Модны навчнууд нь эцсийн таамаглалыг (ангилал эсвэл регресс) илэрхийлнэ. Цааш бид тодорхой машин сургалтын алгоритмуудыг түр орхиж, машин сургалтын хамгийн чухал ойлголт болох <em>дисперсийг</em> авч үзье.</p>
+</section>
+</section>
+<section id="нэг-мөр-кодоор-хамгийн-бага-дисперстэй-мөрийг-олох" class="level2">
+<h2 class="anchored" data-anchor-id="нэг-мөр-кодоор-хамгийн-бага-дисперстэй-мөрийг-олох">4.8. Нэг мөр кодоор хамгийн бага дисперстэй мөрийг олох</h2>
+<p>Та <em>их өгөгдөл (big data)</em>-ийн таван V-ийн тухай уншсан байж магадгүй: эзлэхүүн (<em>volume</em>), хурд (<em>velocity</em>), олон янз байдал (<em>variety</em>), үнэн зөв байдал (<em>veracity</em>) болон үнэ цэнэ (<em>value</em>)<a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a>. <em>Дисперс (variance)</em> бол бас нэгэн чухал V юм: энэ нь өгөгдлийн дундаж утгаасаа хазайх хүлээгдэж буй (квадрат) хазайлтын хэмжүүр билээ. Практик дээр дисперс нь санхүү, цаг агаарын урьдчилсан мэдээ болон дүрс боловсруулалтад хэрэглээгээ олсон чухал үзүүлэлт юм.</p>
+<section id="ерөнхий-тайлбар-2" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-2">Ерөнхий тайлбар</h3>
+<p>Дисперс гэдэг нь нэг хэмжээст эсвэл олон хэмжээст огторгуй дахь өгөгдөл дундаж утгынхаа орчимд хэр зэрэг тархсан байгаагийн хэмжүүр юм. Яг доор та үүний тод жишээг харах болно. Бодит байдал дээр дисперс нь машин сургалтын хамгийн чухал үзүүлэлтүүдийн нэг билээ. Энэ нь өгөгдөл дэх ерөнхийлөгдсөн зүй тогтлуудыг барьж авдаг бөгөөд машин сургалт юуны түрүүнд зүй тогтлыг танихад чиглэгддэг.</p>
+<p>Машин сургалтын олон алгоритмын үндсэнд дисперс ямар нэгэн хэлбэрээр оршиж байдаг. Жишээлбэл, <em>системчилсэн алдаа (bias)</em> ба дисперсийн зөв харьцааг тааруулах нь машин сургалтын сайн мэдэх бодлого юм: нарийн төвөгтэй машин сургалтын загварууд нь <em>хэт тааралт (overfitting)</em> (өндөр дисперс)-ийн эрсдэлд өртөмтгий боловч сургалтын өгөгдлийг маш нарийн тусгадаг (бага системчилсэн алдаа). Нөгөө талаас, энгийн загварууд нь ихэвчлэн сайн ерөнхийлдөг (бага дисперс) ч өгөгдлийг муу тусгадаг (их системчилсэн алдаа).</p>
+<p>Тэгвэл дисперс гэж яг юу вэ? Энэ бол өгөгдөл дундаж утгаасаа хэр тархсаныг тусгадаг энгийн статистик үзүүлэлт юм. Зураг 4.22-т нэг нь бага дисперстэй, нөгөө нь өндөр дисперстэй хоёр өгөгдлийн багцын графикийн жишээг харуулав.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u04b_p162_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 4.22. Хоёр компанийн хувьцааны ханшийн дисперсийн харьцуулалт</figcaption>
+</figure>
+</div>
+<p>Энэ жишээнд хоёр компанийн хувьцааны ханшийг харуулжээ. Технологийн стартапын хувьцааны ханш дундаж утгаасаа хүчтэй хазайж байна. Харин хүнсний компанийн хувьцааны ханш нэлээд тогтвортой бөгөөд дундаж утгаасаа маш бага хэмжээгээр хазайж байна. Өөрөөр хэлбэл, технологийн стартап өндөр дисперстэй бол хүнсний компани бага дисперстэй байна.</p>
+<p>Математикийн хэлээр тоон утгуудын <span class="math inline">\(X\)</span> олонлогийн дисперс <span class="math inline">\(\operatorname{var}(X)\)</span>-ийг дараах томьёогоор тооцоолж болно:</p>
+<p><span class="math display">\[\operatorname{var}(X) = \sum_{x \in X} (x - \bar{x})^2.\]</span></p>
+<p><span class="math inline">\(\bar{x}\)</span> хэмжигдэхүүн нь <span class="math inline">\(X\)</span> олонлог дахь өгөгдлийн дундаж утгыг илэрхийлнэ.</p>
+</section>
+<section id="код-2" class="level3">
+<h3 class="anchored" data-anchor-id="код-2">Код</h3>
+<p>Нас ахихын хэрээр олон хөрөнгө оруулагч өөрийн хөрөнгө оруулалтын багцын ерөнхий эрсдэлийг бууруулахыг эрмэлздэг. Хөрөнгө оруулалтын ноёрхож буй гүн ухааны дагуу эрсдэл багатай хөрөнгө оруулалтын актив болох бага дисперстэй хувьцаануудад тэмүүлэх нь зүйтэй. Энгийнээр хэлбэл, жижиг технологийн стартапт хөрөнгө оруулснаас тогтвортой, урьдчилан таамаглах боломжтой, томоохон компанид хөрөнгө оруулахад мөнгөө алдах эрсдэл бага байна.</p>
+<p>Листинг 4.7 дахь нэг мөрт кодын зорилго нь багцаас хамгийн бага дисперстэй хувьцааг олох явдал юм. Эдгээр хувьцаанд хөрөнгө оруулалт хийснээр багцын ерөнхий дисперс илүү бага байхыг хүлээж болно.</p>
+<p><strong>Листинг 4.7.</strong> Ганц мөр кодоор хамгийн бага дисперсийг тооцоолох нь</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Хамаарлууд</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл (мөрүүд: хувьцаа / баганууд: хувьцааны ханш)</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.array([[<span class="dv">25</span>,<span class="dv">27</span>,<span class="dv">29</span>,<span class="dv">30</span>],</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">1</span>,<span class="dv">5</span>,<span class="dv">3</span>,<span class="dv">2</span>],</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">12</span>,<span class="dv">11</span>,<span class="dv">8</span>,<span class="dv">3</span>],</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">2</span>],</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">2</span>,<span class="dv">6</span>,<span class="dv">2</span>,<span class="dv">2</span>]])</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="co">## Хамгийн бага дисперстэй хувьцааг хайх</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>min_row <span class="op">=</span> <span class="bu">min</span>([(i,np.var(X[i,:])) <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(X))], key<span class="op">=</span><span class="kw">lambda</span> x: x[<span class="dv">1</span>])</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Row with minimum variance: "</span> <span class="op">+</span> <span class="bu">str</span>(min_row[<span class="dv">0</span>]))</span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Variance: "</span> <span class="op">+</span> <span class="bu">str</span>(min_row[<span class="dv">1</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ кодын хэсгийг гүйцэтгэхэд ямар үр дүн гарах бол?</p>
+</section>
+<section id="ажиллах-зарчим-2" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-2">Ажиллах зарчим</h3>
+<p>Ердийнхөөрөө эхлээд бид манай нэг мөрт код ажиллах өгөгдлийг тодорхойлно (Листинг 4.7-ийн дээд хэсгийг үзнэ үү). NumPy массив <code>X</code> нь таван мөр (багц дахь хувьцааны төрөл бүрд нэг мөр) агуулах бөгөөд мөр бүр дөрвөн утга (хувьцааны ханш)-тай.</p>
+<p>Зорилго нь хамгийн бага дисперстэй хувьцааны танигч болон дисперсийг олох юм. Тиймээс манай нэг мөрт кодын гаднах функц нь <code>min()</code> байна. Бид үүнийг <code>(a,b)</code> <em>кортеж (tuple)</em>-уудын дараалал дээр гүйцэтгэх ба үүнд кортежийн эхний утга <code>a</code> нь мөрийн индекс (хувьцааны төрлийн индекс), харин кортежийн хоёр дахь утга <code>b</code> нь мөрийн дисперсийг илэрхийлнэ.</p>
+<p>Та магадгүй: кортежуудын дарааллын хамгийн бага утга гэж юу вэ гэж асууж магадгүй. Мэдээж ашиглахаасаа өмнө энэ үйлдлийг тодорхой зааж өгөх шаардлагатай. Үүний тулд бид <code>min()</code> функцийн <code>key</code> аргумент руу хандана. Түүнд дарааллыг хүлээн авч, жиших боломжтой объектын утга буцаадаг функц дамжуулах ёстой. Дахин хэлэхэд, манай дараалал дахь утгууд нь кортежууд бөгөөд бид хамгийн бага дисперстэй (кортежийн хоёр дахь утга) кортежийг олох хэрэгтэй. Дисперс нь кортежийн хоёр дахь утга тул бид жишихийн тулд <code>x[1]</code>-ийг буцаана. Өөрөөр хэлбэл, хамгийн бага хоёр дахь утгатай кортеж «ялагч» болно.</p>
+<p>Энэхүү кортеж утгуудын дарааллыг хэрхэн үүсгэхийг харъя. Мөрийн индексийн (хувьцааны төрлийн) кортежийг үүсгэхийн тулд бид <em>жагсаалтын ойлголт (list comprehension)</em>-ыг ашиглана. Кортежийн эхний элемент нь зүгээр л мөрийн индекс <code>i</code> байна. Кортежийн хоёр дахь элемент нь уг мөрийн дисперс юм. Мөрийн дисперсийг тооцоолохын тулд бид NumPy сангийн <code>var()</code> функцийг <em>хэрчлээс (slicing)</em>-тэй хослуулан ашигладаг.</p>
+<p>Манай нэг мөрт кодын гүйцэтгэлийн үр дүн ийм харагдана:</p>
+<pre class="text"><code>Row with minimum variance: 3
+Variance: 0.25</code></pre>
+<p>Энэ бодлогыг шийдэх өөр нэг арга байдгийг нэмж хэлмээр байна. Хэрэв манай ном Python-ий нэг мөртүүдэд зориулагдаагүй байсан бол би дурдсан нэг мөрт кодын оронд дараах шийдлийг илүүд үзэх байсан биз:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>var <span class="op">=</span> np.var(X, axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>min_row <span class="op">=</span> (np.where(var<span class="op">==</span><span class="bu">min</span>(var)), <span class="bu">min</span>(var))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Эхний мөрөнд NumPy массив <code>X</code>-ийн дисперсийг багануудын дагуу (<code>axis=1</code>) тооцоолж байна. Хоёр дахь мөрөнд кортеж үүсгэнэ. Кортежийн эхний утга нь дисперсийн массив дахь хамгийн бага утгын индексийг илэрхийлнэ. Харин хоёр дахь нь дисперсийн массив дахь тэрхүү хамгийн бага утга өөрөө байна. Ижил (хамгийн бага) дисперс нь хэд хэдэн мөрөнд байж болохыг анхаарна уу.</p>
+<p>Ийм шийдэл нь хүлээн авч ойлгоход илүү эвтэйхэн. Тиймээс кодын товч байдал болон уншигдах чадварын хоорондох сонголтыг тодорхой хийх шаардлагатай. Ямар нэгэн зүйлийг ганц мөр кодод багтаах боломжтой гэдэг нь заавал тэгэх ёстой гэсэн үг биш. Бусад нөхцөл тэнцүү үед илүүц тодорхойлолт, тайлбар эсвэл завсрын алхмуудаар дэврээхийн оронд товч <em>бөгөөд</em> уншигдахуйц код бичих нь дээр байдаг.</p>
+<p>Одоо энэ хэсэгт дисперсийн ойлголтын үндсийг судалсан тул та статистикийн үндсэн үзүүлэлтүүдийг хэрхэн тооцоолохыг мэдэж авахад бэлэн боллоо.</p>
+</section>
+</section>
+<section id="нэг-мөр-кодоор-статистикийн-үндсэн-үзүүлэлтүүдийг-тооцоолох" class="level2">
+<h2 class="anchored" data-anchor-id="нэг-мөр-кодоор-статистикийн-үндсэн-үзүүлэлтүүдийг-тооцоолох">4.9. Нэг мөр кодоор статистикийн үндсэн үзүүлэлтүүдийг тооцоолох</h2>
+<p>Өгөгдөл судлаач болон машин сургалтын мэргэжилтний хувьд статистикийн үндсэн үзүүлэлтүүдийг мэддэг байх шаардлагатай. Зарим машин сургалтын алгоритм нь зөвхөн статистик үзүүлэлтүүд дээр тулгуурладаг (жишээлбэл, <em>Байесын сүлжээ (Bayesian networks)</em>).</p>
+<p>Жишээ нь, матрицуудын статистикийн үндсэн үзүүлэлтүүдийг (дундаж утга, дисперс эсвэл стандарт хазайлт) тооцоолох нь санхүүгийн, анагаах ухааны болон нийгмийн сүлжээний зэрэг олон төрлийн өгөгдлийн багцын шинжилгээний салшгүй бүрэлдэхүүн хэсэг юм. Машин сургалт болон өгөгдлийн шинжлэх ухааны алдар нэр өсөхийн хэрээр Python хэл дээр өгөгдөл судлал, статистик болон шугаман алгебрт ашиглагддаг NumPy санг хэрэглэх чадвар зах зээл дээр улам бүр эрэлттэй болж байна.</p>
+<p>Энэхүү нэг мөрт кодоос та NumPy-ийн тусламжтай статистикийн үндсэн үзүүлэлтүүдийг хэрхэн тооцоолохыг харах болно.</p>
+<section id="ерөнхий-тайлбар-3" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-3">Ерөнхий тайлбар</h3>
+<p>Энэ хэсэгт координатын аль нэг тэнхлэгийн дагуу дундаж утга, <em>стандарт хазайлт (standard deviation)</em> болон дисперсийг хэрхэн тооцоолох тухай өгүүлнэ. Эдгээр гурван хэмжигдэхүүний тооцоолол маш төстэй тул хэрэв та нэгийг нь ойлгочихвол бусад нь ч танд ойлгомжтой байх болно.</p>
+<p>Бидний хийхийг хүсэж буй зүйл бол: мөрүүд нь өөр өөр компаниудтай, харин баганууд нь тэдгээрийн хувьцааны өдөр тутмын ханштай харгалзах өгөгдсөн NumPy хувьцааны өгөгдлийн массиваас компани тус бүрийн хувьцааны ханшийн дундаж утга болон стандарт хазайлтыг олох явдал юм (Зураг 4.23).</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u04b_p166_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 4.23. 1-р тэнхлэгийн дагуух дундаж утга ба дисперс</figcaption>
+</figure>
+</div>
+<p>Жишээн дээр хоёр хэмжээст NumPy массивыг харуулсан боловч практик дээр массивууд хамаагүй илүү хэмжээстэй байдаг.</p>
+<section id="арифметик-дундаж-дисперс-стандарт-хазайлт" class="level4">
+<h4 class="anchored" data-anchor-id="арифметик-дундаж-дисперс-стандарт-хазайлт">Арифметик дундаж, дисперс, стандарт хазайлт</h4>
+<p>Энэ бүхнийг NumPy дээр хэрхэн тооцоолохыг тодруулахаас өмнө үүний тулд мэдэх шаардлагатай бүх зүйлийг бага багаар задлан үзье. Бидэнд зүгээр л NumPy массивын бүх утгын дундаж утга, дисперс эсвэл стандарт хазайлтыг тооцоолох хэрэгтэй боллоо гэж бодъё. Та энэ бүлэгт дундаж утга болон дисперс тооцоолох жишээнүүдийг аль хэдийн харсан. Стандарт хазайлт нь ердөө дисперсийн квадрат язгууртай тэнцүү. Эдгээрийг бүгдийг нь дараах функцүүдийн тусламжтай хялбархан тооцоолж болно:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">5</span>],</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>],</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">4</span>]])</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.average(X))</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="co"># 2.0</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.var(X))</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a><span class="co"># 2.4444444444444446</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.std(X))</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="co"># 1.5634719199411433</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энд функцүүдийг хоёр хэмжээст NumPy массив <code>X</code> дээр хэрэглэж байгааг та анзаарсан байх. Гэхдээ NumPy нь энэ массивыг зүгээр л «хавтгайруулж» (<em>flatten</em>), гарсан үр дүн дээр үндэслэн функцүүдийг тооцоолдог. Жишээлбэл, «хавтгайруулсан» NumPy массив <code>X</code>-ийн арифметик дундаж дараах байдлаар тооцоологдоно:</p>
+<pre class="text"><code>(1 + 3 + 5 + 1 + 1 + 1 + 0 + 2 + 4) / 9 = 18 / 9 = 2.0.</code></pre>
+</section>
+<section id="аль-нэг-тэнхлэгийн-дагуу-дундаж-утга-дисперс-стандарт-хазайлтыг-тооцоолох" class="level4">
+<h4 class="anchored" data-anchor-id="аль-нэг-тэнхлэгийн-дагуу-дундаж-утга-дисперс-стандарт-хазайлтыг-тооцоолох">Аль нэг тэнхлэгийн дагуу дундаж утга, дисперс, стандарт хазайлтыг тооцоолох</h4>
+<p>Гэсэн хэдий ч заримдаа эдгээр функцийг аль нэг <em>тэнхлэг (axis)</em>-ийн дагуу тооцоолох шаардлага гардаг. Үүний тулд дундаж утга, дисперс эсвэл стандарт хазайлт тооцоолох функцүүдийн аргумент болгон <code>axis</code> түлхүүр үгийг зааж өгч болно (<code>axis</code> аргументийн дэлгэрэнгүй тайлбарыг 3-р бүлгээс үзнэ үү).</p>
+</section>
+</section>
+<section id="код-3" class="level3">
+<h3 class="anchored" data-anchor-id="код-3">Код</h3>
+<p>Листинг 4.8-д аль нэг тэнхлэгийн дагуу дундаж утга, дисперс болон стандарт хазайлтыг яг хэрхэн тооцоолохыг харуулав. Бидний зорилго: мөрүүд нь хувьцааны төрлүүдтэй, харин баганууд нь өдөр тутмын ханшуудтай харгалзах хоёр хэмжээст матриц дахь бүх төрлийн хувьцааны дундаж утга, дисперс болон стандарт хазайлтыг тооцоолох.</p>
+<p><strong>Листинг 4.8.</strong> Аль нэг тэнхлэгийн дагуу статистикийн энгийн үзүүлэлтүүдийг тооцоолох нь</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Хамаарлууд</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="co">## Хувьцааны ханшийн өгөгдөл: 5 компани</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="co">## (мөр=[ханш_өдөр_1, ханш_өдөр_2, ...])</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.array([[<span class="dv">8</span>, <span class="dv">9</span>, <span class="dv">11</span>, <span class="dv">12</span>],</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">1</span>],</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">2</span>, <span class="dv">8</span>, <span class="dv">9</span>, <span class="dv">9</span>],</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">9</span>, <span class="dv">6</span>, <span class="dv">6</span>, <span class="dv">3</span>],</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">3</span>]])</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>avg, var, std <span class="op">=</span> np.average(x, axis<span class="op">=</span><span class="dv">1</span>), np.var(x, axis<span class="op">=</span><span class="dv">1</span>), np.std(x, axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Averages: "</span> <span class="op">+</span> <span class="bu">str</span>(avg))</span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Variances: "</span> <span class="op">+</span> <span class="bu">str</span>(var))</span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Standard Deviations: "</span> <span class="op">+</span> <span class="bu">str</span>(std))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ код ямар үр дүн буцаахыг таагаад үзээрэй!</p>
+</section>
+<section id="ажиллах-зарчим-3" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-3">Ажиллах зарчим</h3>
+<p>Манай нэг мөрт кодод <code>axis</code> түлхүүр үгийн тусламжтай дундаж утга, дисперс болон стандарт хазайлтыг тооцоолох координатын тэнхлэгийг зааж өгч байна. Жишээлбэл, эдгээр гурван функцийг <code>axis=1</code> тэнхлэгийн дагуу гүйцэтгэвэл мөр бүр нь ганц утга руу агрегатчлагдана. Энэ нь эцсийн дүндээ гарах NumPy массивын хэмжээс нэг хүртэл багасна гэсэн үг юм.</p>
+<p>Дээрх код нь дараах үр дүнг буцаана:</p>
+<pre class="text"><code>Averages: [10.   1.5  7.   6.   3. ]
+Variances: [2.5  0.25 8.5  4.5  0.  ]
+Standard Deviations: [1.58113883 0.5   2.91547595 2.12132034 0.   ]</code></pre>
+<p>Дараагийн нэг мөрт код руу шилжихээсээ өмнө би яг ижил санааг бүр ч олон хэмжээстэй NumPy массивуудад хэрхэн хэрэглэхийг харуулахыг хүсэж байна.</p>
+<p>Олон хэмжээст NumPy массивын аль нэг тэнхлэгийн дагуу агрегатчлах үед <code>axis</code> аргументад заасан тэнхлэг үргэлж агрегатчлагддаг. Жишээ нь:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.array([[[<span class="dv">1</span>,<span class="dv">2</span>], [<span class="dv">1</span>,<span class="dv">1</span>]],</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>              [[<span class="dv">1</span>,<span class="dv">1</span>], [<span class="dv">2</span>,<span class="dv">1</span>]],</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>              [[<span class="dv">1</span>,<span class="dv">0</span>], [<span class="dv">0</span>,<span class="dv">0</span>]]])</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.average(x, axis<span class="op">=</span><span class="dv">2</span>))</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.var(x, axis<span class="op">=</span><span class="dv">2</span>))</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.std(x, axis<span class="op">=</span><span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text"><code>[[1.5 1. ]
+ [1.  1.5]
+ [0.5 0. ]]
+[[0.25 0.  ]
+ [0.   0.25]
+ [0.25 0.  ]]
+[[0.5 0. ]
+ [0.  0.5]
+ [0.5 0. ]]</code></pre>
+<p>Энд 2-р тэнхлэгийн (хамгийн дотор талын координатын тэнхлэг; 3-р бүлгийг үзнэ үү) дагуу дундаж утга, дисперс болон стандарт хазайлт тооцоолох гурван жишээг харуулжээ. Өөрөөр хэлбэл, 2-р тэнхлэгийн бүх утга ганц утга болж хумигдах бөгөөд үүний үр дүнд 2-р тэнхлэг эцсийн массиваас алга болно. Эдгээр гурван жишээг анхааралтай ажиглаж, 2-р тэнхлэг хэрхэн яг ганц дундаж утга, дисперс эсвэл стандарт хазайлт болон хумигдаж байгааг ойлгож аваарай.</p>
+<p>Дүгнэн хэлбэл: ядаж хамгийн энгийн ашигтай мэдээллийг гарган авах чадвар нь өргөн хүрээний өгөгдлийн багцуудад (тэр дундаа санхүү, анагаах ухаан болон нийгмийн сүлжээний өгөгдөлд) зайлшгүй шаардлагатай. Энэ хэсгээс та олон хэмжээст массивуудын статистикийн үндсэн үзүүлэлтүүдийг хэрхэн хурдан бөгөөд үр ашигтай тооцоолох тухай илүү ихийг мэдэж авлаа — энэ нь машин сургалтын олон алгоритмын хувьд зайлшгүй хийгдэх <em>урьдчилсан боловсруулалт (preprocessing)</em>-ын алхам билээ.</p>
+</section>
+</section>
+<section id="нэг-мөр-кодоор-тулгуур-векторын-аргаар-ангилах" class="level2">
+<h2 class="anchored" data-anchor-id="нэг-мөр-кодоор-тулгуур-векторын-аргаар-ангилах">4.10. Нэг мөр кодоор тулгуур векторын аргаар ангилах</h2>
+<p><em>Тулгуур векторын арга (support-vector machines, SVM)</em>-ын алдар нэр нь ангиллын үед, тэр дундаа өндөр хэмжээст огторгуйд алдаа тэсвэрлэх чадвар өндөр байдгийн ачаар сүүлийн жилүүдэд эрс өссөн. Гайхалтай нь, SVM нь хэмжээсийн (шинжийн) тоо өгөгдлийн элементүүдийн тооноос давсан ч гэсэн ажилладаг бөгөөд энэ нь <em>хэмжээсийн хараал (curse of dimensionality)</em> гэгддэг үзэгдлийн улмаас ангиллын алгоритмуудын хувьд ер бусын зүйл юм: хэмжээс өсөхийн хэрээр өгөгдөл маш сийрэг болж, улмаар өгөгдлийн багцаас зүй тогтол хайх нь хүндэрдэг. SVM-ийн үндсэн санааг ойлгох нь машин сургалтын туршлагатай мэргэжилтэн болох замын зайлшгүй алхам юм.</p>
+<section id="ерөнхий-тайлбар-4" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-4">Ерөнхий тайлбар</h3>
+<p>Ангиллын алгоритмууд хэрхэн ажилладаг вэ? Сургалтын өгөгдөл дээр үндэслэн тэдгээр нь нэг ангийн өгөгдлийг нөгөө ангийн өгөгдлөөс тусгаарлах <em>шийдвэрийн зааг (decision boundary)</em>-ийг хайдаг (130-р хуудасны «Нэг мөр дэх логистик регресс» хэсэгт шийдвэрийн зааг нь сигма функцийн магадлалын <code>0.5</code> босго утга байж болно).</p>
+<section id="ангиллын-ерөнхий-зураглал" class="level4">
+<h4 class="anchored" data-anchor-id="ангиллын-ерөнхий-зураглал">Ангиллын ерөнхий зураглал</h4>
+<p>Зураг 4.24-т ангилагчийн жишээг харуулав.</p>
+<p>Бидэнд их сургуулийн анхан курсийн оюутнуудад зориулсан зөвлөмжийн систем бүтээх шаардлагатай гэж бодъё. Зураг 4.24-т логик болон бүтээлч чадвар гэсэн хоёр салбар дахь авьяасаар нь ангилсан хэрэглэгчдээс бүрдэх сургалтын өгөгдлийг дүрслэн харуулжээ. Зарим оюутан логик сэтгэлгээний хүчтэй чадвартай бөгөөд харьцангуй бага түвшний бүтээлч чадвартай гэдгээрээ ялгардаг бол; нөгөө хэсэг нь тод илэрсэн бүтээлч чадвартай бөгөөд логик сэтгэлгээний түвшин харьцангуй доогуур байна. Эхний бүлгийг бид <em>computer science-ийн мэргэжилтнүүд</em>, харин хоёр дахийг нь <em>урлагийн төлөөлөгчид</em> хэмээн тэмдэглэв.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u04b_p170_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 4.24. Computer science-ийн мэргэжилтнүүд болон урлагийн төлөөлөгчдийн чадварын багцын ялгаа</figcaption>
+</figure>
+</div>
+<p>Шинэ хэрэглэгчдийг ангилахын тулд машин сургалтын загвар нь computer science-ийн мэргэжилтнүүд болон урлагийн төлөөлөгчдийг тусгаарлах шийдвэрийн заагийг олж тогтоох ёстой. Ерөнхий утгаар нь хэрэглэгчид шийдвэрийн заагийн аль талд нь оногдож байгаагаас хамааран ангилна. Манай жишээн дээр бид шийдвэрийн заагаас зүүн талд байгаа хэрэглэгчдийг computer science-ийн мэргэжилтнүүд гэж, харин баруун талд байгааг нь урлагийн төлөөлөгчид гэж ангилна.</p>
+<p>Хоёр хэмжээст огторгуйд шийдвэрийн заагийн үүргийг шулуун эсвэл (илүү өндөр эрэмбийн) муруй гүйцэтгэж болно. Эхний тохиолдолд ангилагчийг <em>шугаман ангилагч (linear classifier)</em>, харин хоёр дахь тохиолдолд <em>шугаман бус ангилагч (nonlinear classifier)</em> гэж нэрлэнэ. Энэ хэсэгт бид зөвхөн шугаман ангилагчдыг авч үзнэ.</p>
+<p>Зураг 4.24-т (дээр үзүүлсэн) өгөгдлийг бүрэн хангалттай сайн тусгаарлаж буй гурван шийдвэрийн заагийг харуулжээ. Манай жишээн дээр эдгээр шийдвэрийн заагийн аль нь илүү болохыг тодорхойлох боломжгүй; тэдгээр нь бүгд сургалтын өгөгдлийг ангилах үед ямар ч алдаагүй үр дүнг хангаж байна.</p>
+</section>
+<section id="гэхдээ-аль-шийдвэрийн-зааг-нь-хамгийн-шилдэг-нь-вэ" class="level4">
+<h4 class="anchored" data-anchor-id="гэхдээ-аль-шийдвэрийн-зааг-нь-хамгийн-шилдэг-нь-вэ">Гэхдээ аль шийдвэрийн зааг нь хамгийн шилдэг нь вэ?</h4>
+<p>Тулгуур векторын арга энэ асуултад өвөрмөц бөгөөд маш гоёмсог хариулт өгдөг. Хамгийн шилдэг шийдвэрийн зааг бол хамгийн их «бат бөхийн нөөц»-ийг хангадаг зааг байх нь зүйн хэрэг. Өөрөөр хэлбэл, тулгуур векторын арга нь шийдвэрийн зааг болон хамгийн ойрын өгөгдлийн цэгүүдийн хоорондох зайг <em>хамгийн их (maximize)</em> болгодог. Зорилго нь шийдвэрийн заагт ойр орших шинэ цэгүүдийн хувьд алдааг хамгийн бага болгоход оршино.</p>
+<p>Үүний жишээг Зураг 4.25-аас харж болно.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u04b_p171_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 4.25. Тулгуур векторын арга нь зөвшөөрөгдөх алдааг хамгийн их болгодог</figcaption>
+</figure>
+</div>
+<p>SVM ангилагч нь тэдгээрийн хоорондох муж аль болох өргөн байхаар тийм <em>тулгуур векторууд (support vectors)</em>-ыг олдог. Энэ тохиолдолд тулгуур векторуудын үүргийг шийдвэрийн заагтай параллель хоёр тасархай шулуун дээр орших өгөгдлийн цэгүүд гүйцэтгэнэ. Эдгээр шулууныг <em>завсар (margins)</em> гэж нэрлэдэг. Шийдвэрийн зааг нь завсрууд хүртэлх зай нь хамгийн их байх яг голын шулуун юм. Завсрууд болон шийдвэрийн заагийн хоорондох мужийг хамгийн их болгосны үр дүнд шинэ өгөгдлийн цэгүүдийг ангилах үед зөвшөөрөгдөх алдаа мөн хамгийн их байна гэж найдаж болно.</p>
+</section>
+</section>
+<section id="код-4" class="level3">
+<h3 class="anchored" data-anchor-id="код-4">Код</h3>
+<p>Python дээр ганцхан мөр кодоор өөрийн SVM алгоритмыг бүтээж болох уу? Листинг 4.9-ийг харцгаая.</p>
+<p><strong>Листинг 4.9.</strong> Ганц мөр кодоор SVM-ийн тусламжтай ангилах нь</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Хамаарлууд</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn <span class="im">import</span> svm</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл: оюутнуудын (математик, хэл, бүтээлч чадвар) үнэлгээ --&gt; судлах хичээл</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.array([[<span class="dv">9</span>, <span class="dv">5</span>, <span class="dv">6</span>, <span class="st">"computer science"</span>],</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">10</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="st">"computer science"</span>],</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">1</span>, <span class="dv">8</span>, <span class="dv">1</span>, <span class="st">"literature"</span>],</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">4</span>, <span class="dv">9</span>, <span class="dv">3</span>, <span class="st">"literature"</span>],</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">10</span>, <span class="st">"art"</span>],</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">5</span>, <span class="dv">7</span>, <span class="dv">9</span>, <span class="st">"art"</span>]])</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>svm <span class="op">=</span> svm.SVC().fit(X[:,:<span class="op">-</span><span class="dv">1</span>], X[:,<span class="op">-</span><span class="dv">1</span>])</span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a>student_0 <span class="op">=</span> svm.predict([[<span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">6</span>]])</span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(student_0)</span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a>student_1 <span class="op">=</span> svm.predict([[<span class="dv">8</span>, <span class="dv">1</span>, <span class="dv">1</span>]])</span>
+<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(student_1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ код юу буцаахыг таагаад үзээрэй.</p>
+</section>
+<section id="ажиллах-зарчим-4" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-4">Ажиллах зарчим</h3>
+<p>Кодоос харахад Python дээр тулгуур векторын аргыг (хамгийн энгийн хувилбараар) хэрхэн хэрэглэх нь тодорхой байна. NumPy массивт нэг хэрэглэгчид нэг мөр, нэг шинжид (оюутнуудын математик, хэл болон бүтээлч чадвар) нэг багана оногдох байдлаар шошготой сургалтын өгөгдөл агуулагдаж байна. Сүүлийн багана нь шошго (анги) юм.</p>
+<p>Манай өгөгдөл нь гурван хэмжээст тул тулгуур векторын арга нь тэдгээрийг нэг хэмжээст шулуунаар бус, харин хоёр хэмжээст хавтгайгаар (шугаман тусгаарлагчаар) тусгаарлана. Өмнөх жишээнүүд шиг хоёр биш, харин гурван ангийг ч тусгаарлаж болдгийг та анзаарсан байх.</p>
+<p>Нэг мөрт код өөрөө маш энгийн: эхлээд бид <code>svm.SVC</code> классын байгуулагчаар загвар үүсгэнэ (<code>SVC</code> нь <em>support-vector classification</em> буюу тулгуур векторуудын тусламжтай ангилах гэсэн үгийн товчлол). Дараа нь манай шошготой сургалтын өгөгдөл дээр сургалт хийдэг <code>fit()</code> функцийг дуудна.</p>
+<p>Кодын хэсгийн «Үр дүн» хэсэгт бид <code>predict()</code> функцийг дуудаж, түүнд шинэ ажиглалтуудыг дамжуулна. <code>student_0</code>-ийн хувьд <code>математик = 3</code>, <code>хэл = 3</code>, <code>бүтээлч чадвар = 6</code> гэж заасан тул тулгуур векторын арга нь оюутны чадварт <code>art</code> шошго харгалзана гэж таамаглана. Үүнтэй адилаар <code>математик = 8</code>, <code>хэл = 1</code>, <code>бүтээлч чадвар = 1</code> бүхий <code>student_1</code>-ийн хувьд тулгуур векторын арга нь оюутны чадварт <code>computer science</code> шошго харгалзана гэж таамагладаг.</p>
+<p>Манай нэг мөрт кодын эцсийн үр дүн ийм харагдана:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>student_0 <span class="op">=</span> svm.predict([[<span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">6</span>]])</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(student_0)</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="co"># ['art']</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>student_1 <span class="op">=</span> svm.predict([[<span class="dv">8</span>, <span class="dv">1</span>, <span class="dv">1</span>]])</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(student_1)</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a><span class="co">## ['computer science']</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Дүгнэн хэлбэл: SVM нь шинжийн тоо сургалтын өгөгдлийн векторын тооноос давсан ч гэсэн олон хэмжээст огторгуйд сайн үр дүн үзүүлдэг. «Бат бөхийн нөөц»-ийг хамгийн их болгох санаа нь нэлээд ойлгомжтой бөгөөд <em>хязгаарын тохиолдлууд (boundary cases)</em> буюу энэхүү «бат бөхийн нөөц»-ийн хүрээнд унах векторуудыг ангилахад ч сайн үр дүн өгдөг. Энэ бүлгийн сүүлийн хэсэгт бид илүү ерөнхий дүр зургийг — ангиллын мета-алгоритм болох санамсаргүй ой ашиглан ансамбль сургах аргыг авч үзье.</p>
+</section>
+</section>
+<section id="нэг-мөр-кодоор-санамсаргүй-ой-ашиглан-ангилах" class="level2">
+<h2 class="anchored" data-anchor-id="нэг-мөр-кодоор-санамсаргүй-ой-ашиглан-ангилах">4.11. Нэг мөр кодоор санамсаргүй ой ашиглан ангилах</h2>
+<p>Одоо машин сургалтын нэгэн гайхалтай аргачлал болох <em>ансамблийн сургалт (ensemble learning)</em>-ыг авч үзье. Хэрэв таны загварын таамаглалын алдаагүй байдлын зэрэг хангалттай өндөр биш байхад төслийн хугацаа тулчихсан байвал — миний зөвлөгөө: машин сургалтын хэд хэдэн алгоритмын таамаглалыг (ангиллыг) хослуулдаг энэхүү мета-сургалтын хандлагыг туршаад үзээрэй. Олон тохиолдолд үүний тусламжтай та сүүлийн мөчид илүү сайн үр дүнд хүрч чадна.</p>
+<section id="ерөнхий-тайлбар-5" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-5">Ерөнхий тайлбар</h3>
+<p>Өмнөх хэсгүүдэд бид хурдан хугацаанд чамлахааргүй сайн үр дүн гарган авах боломжтой машин сургалтын хэд хэдэн алгоритмыг судалсан. Гэвч өөр өөр алгоритм өөр өөр давуу талтай байдаг. Жишээлбэл, мэдрэлийн сүлжээнд суурилсан ангилагчид нарийн төвөгтэй бодлогод гайхамшигтай үр дүн өгөх чадвартай боловч өгөгдлийн нарийн зүй тогтлыг эзэмших гайхалтай чадвараасаа болж яг л хэт тааралтын эрсдэлд өртөмтгий байдаг. Ангиллын бодлогод зориулсан ансамблийн сургалт нь аль машин сургалтын алгоритм хамгийн сайн ажиллах нь урьдчилан тодорхойгүй байдагтай холбоотой асуудлыг хэсэгчлэн шийддэг.</p>
+<p>Энэ хандлага хэрхэн ажилладаг вэ? Энгийн машин сургалтын алгоритмуудын хэд хэдэн төрөл буюу экземпляраас бүрдсэн <em>мета-ангилагч (meta-classifier)</em> үүсгэнэ. Өөрөөр хэлбэл, хэд хэдэн загварыг сургадаг. Тодорхой ажиглалтыг ангилахын тулд оролтын өгөгдлийг бүх загварт тус тусад нь дамжуулна. Харин мета-таамаглалын үүргийг эдгээр оролтын өгөгдлийн хувьд уг загваруудын хамгийн олон удаа буцаасан анги гүйцэтгэнэ. Тэр нь ансамблийн сургалтын алгоритмын эцсийн үр дүн болно.</p>
+<p><em>Санамсаргүй ой (random forests)</em> нь шийдвэрийн модод суурилсан сургалтыг ашигладаг ансамблийн сургалтын алгоритмын онцгой төрөл юм. Ой нь олон модноос бүрддэг. Үүнтэй адилаар санамсаргүй ой нь олон шийдвэрийн модноос бүрдэнэ. Тусдаа шийдвэрийн модыг сургалтын шатанд мод үүсгэх үйл явцад <em>стохастик шинж (stochasticity)</em> оруулах замаар (жишээлбэл, модны эхний оройгоор ялгаатай оройнуудыг сонгох) гарган авдаг. Үр дүнд нь ялгаатай шийдвэрийн модод үүсэх бөгөөд энэ нь яг хэрэгтэй зүйл юм.</p>
+<p>Зураг 4.26-д дараах нөхцөл байдалд сургагдсан санамсаргүй ойн таамаглал хийх үйл явцыг харуулав. Алисад математик болон хэлний чадвар тод илэрсэн байна. Ансамбль нь (санамсаргүй ойг бүрдүүлдэг) гурван шийдвэрийн модноос тогтоно. Алисыг ангилахын тулд бид эдгээр бүх модноос түүнийг ангилахыг хүснэ. Гурван модны хоёр нь Алисыг computer science-ийн мэргэжилтэн гэж ангилж байна. Хамгийн олон «санал» авсан энэ ангийг ангиллын эцсийн үр дүн болгон буцаана.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u04b_p175_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 4.26. Санамсаргүй ойд суурилсан ангилагч нь гурван шийдвэрийн модны үр дүнг нэгтгэнэ</figcaption>
+</figure>
+</div>
+</section>
+<section id="код-5" class="level3">
+<h3 class="anchored" data-anchor-id="код-5">Код</h3>
+<p>Оюутнуудын математик, хэл болон бүтээлч чадвар гэсэн гурван чиглэлээр харуулж буй авьяас чадвар дээр үндэслэн судлах хичээлийг ангилах энэхүү жишээн дээр үргэлжлүүлэн ажиллая. Python дээр ансамблийн сургалтын аргыг хэрэгжүүлэх нь амаргүй мэт санагдаж магадгүй. Гэвч <code>scikit-learn</code> сангийн олон талт боломжийн ачаар тийм биш юм (Листинг 4.10).</p>
+<p><strong>Листинг 4.10.</strong> Санамсаргүй ойд суурилсан ангилагчдын тусламжтай ансамблийн сургалт хийх нь</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Хамаарлууд</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> RandomForestClassifier</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл: оюутнуудын (математик, хэл, бүтээлч чадвар) үнэлгээ --&gt; судлах хичээл</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.array([[<span class="dv">9</span>, <span class="dv">5</span>, <span class="dv">6</span>, <span class="st">"computer science"</span>],</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">5</span>, <span class="dv">1</span>, <span class="dv">5</span>, <span class="st">"computer science"</span>],</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">8</span>, <span class="dv">8</span>, <span class="dv">8</span>, <span class="st">"computer science"</span>],</span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">1</span>, <span class="dv">10</span>, <span class="dv">7</span>, <span class="st">"literature"</span>],</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">1</span>, <span class="dv">8</span>, <span class="dv">1</span>, <span class="st">"literature"</span>],</span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">5</span>, <span class="dv">7</span>, <span class="dv">9</span>, <span class="st">"art"</span>],</span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">6</span>, <span class="st">"art"</span>]])</span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a>Forest <span class="op">=</span> RandomForestClassifier(n_estimators<span class="op">=</span><span class="dv">10</span>).fit(X[:,:<span class="op">-</span><span class="dv">1</span>], X[:,<span class="op">-</span><span class="dv">1</span>])</span>
+<span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-17"><a href="#cb24-17" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb24-18"><a href="#cb24-18" aria-hidden="true" tabindex="-1"></a>students <span class="op">=</span> Forest.predict([[<span class="dv">8</span>, <span class="dv">6</span>, <span class="dv">5</span>],</span>
+<span id="cb24-19"><a href="#cb24-19" aria-hidden="true" tabindex="-1"></a>                           [<span class="dv">3</span>, <span class="dv">7</span>, <span class="dv">9</span>],</span>
+<span id="cb24-20"><a href="#cb24-20" aria-hidden="true" tabindex="-1"></a>                           [<span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">1</span>]])</span>
+<span id="cb24-21"><a href="#cb24-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(students)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ кодын хэсгийг гүйцэтгэхэд ямар үр дүн гарахыг таагаад үзээрэй.</p>
+</section>
+<section id="ажиллах-зарчим-5" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-5">Ажиллах зарчим</h3>
+<p>Листинг 4.10-д шошготой сургалтын өгөгдлийн массивыг анхдагч утгаар дүүргэсний дараа код нь ой дахь модны тоог заадаг <code>n_estimators</code> гэх ганц параметртэй <code>RandomForestClassifier</code> классын байгуулагчийн тусламжтай санамсаргүй ойг үүсгэнэ. Дараа нь бид анхлан үүсгэсэн загварыг (хоосон ойг) өгөгдлөөр дүүргэж <code>fit()</code> функцийг дуудна. Үүнд ашиглагдах оролтын сургалтын өгөгдөл нь <code>X</code> массивын сүүлийнхээс бусад бүх баганаас бүрдэх бол сургалтын өгөгдлийн шошго нь тэрхүү сүүлийн баганад өгөгдөнө. Өмнөх жишээнүүдийн нэгэн адил <code>X</code> өгөгдлийн массиваас харгалзах багануудыг бид хэрчлээсийн тусламжтай ялган авч байна.</p>
+<p>Энэ кодын хэсгийн ангилалтай холбоотой хэсэг нь бага зэрэг ялгаатай. Зөвхөн ганц бус, харин олон ажиглалтыг хэрхэн ангилахыг би танд харуулахыг хүссэн юм. Үүнийг энд ажиглалт бүрд нэг мөр харгалзах олон хэмжээст массив үүсгэх замаар хийж болно.</p>
+<p>Манай кодын хэсгийн ажлын үр дүн ийм байна:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>students <span class="op">=</span> Forest.predict([[<span class="dv">8</span>, <span class="dv">6</span>, <span class="dv">5</span>],</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>                           [<span class="dv">3</span>, <span class="dv">7</span>, <span class="dv">9</span>],</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>                           [<span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">1</span>]])</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(students)</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a><span class="co"># ['computer science' 'art' 'art']</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Санамсаргүй ойн алгоритмд өөр өөр цаг мөчид өөр өөр тоо буцаадаг санамсаргүй тооны генератор ашиглагддаг тул үр дүн нь детерминист бус хэвээр байгааг (энэ кодыг өөр өөр удаа ажиллуулахад ялгаатай байж болно) анхаарна уу. Энэ дуудалтыг <code>random_state</code> бүхэл тоон аргументийн тусламжтай детерминист болгож болно. Жишээлбэл, санамсаргүй ойн байгуулагчийг дуудах үед <code>random_state=1</code> параметрийг зааж өгч болно: <code>RandomForestClassifier(n_estimators=10, random_state=1)</code>. Энэ тохиолдолд санамсаргүй ойд суурилсан ангилагч үүсгэх бүрд ижилхэн санамсаргүй тоонууд үүсгэгдэх тул яг ижил үр дүн буцаагдана: учир нь тэдгээрийн бүгдийнх нь үндсэнд генераторын анхны утга <code>1</code> оршиж байгаа юм.</p>
+<p>Дүгнэн хэлбэл: энэ хэсэгт ангиллын мета-хандлагыг танилцууллаа: хэд хэдэн ялгаатай шийдвэрийн модны ажлын үр дүнг ашиглах замаар ангиллын алдааны дисперсийг бууруулах нь хэд хэдэн суурь загварыг тус бүрийнх нь бүх давуу талыг ашиглах чадвартай ганц мета-загвар болгон нэгтгэдэг ансамблийн сургалтын нэгэн хувилбар юм.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Тэмдэглэл
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Хоёр ялгаатай шийдвэрийн модыг ашиглах нь хэрэв нэг нь сайн үр дүн, харин хоёр дахь нь муу үр дүн буцаавал алдааны өндөр дисперст хүргэж болзошгүй. Энэ үзэгдлийн үр дагаврыг санамсаргүй ойн тусламжтай багасгаж болно.</p>
+</div>
+</div>
+<p>Энэ санааны янз бүрийн хувилбарууд машин сургалтад маш өргөн тархсан байдаг. Загварын алдаагүй байдлын зэргийг хурдан нэмэгдүүлэхийн тулд зүгээр л машин сургалтын хэд хэдэн загварыг ажиллуулж, тэдгээрийн үр дүн дотроос хамгийн сайныг нь олоорой (машин сургалтын мэргэжилтнүүдийн жижигхэн нууц). Ансамблийн сургалтын аргачлалууд нь машин сургалтын <em>дамжуулах хоолой (pipelines)</em> хариуцсан шинжээчдэд ихэвчлэн даалгагддаг даалгавруудыг — өөр өөр машин сургалтын загваруудын үр дүнг сонгох, харьцуулах болон нэгтгэх ажлыг — ямар нэгэн утгаараа автоматаар гүйцэтгэдэг. Ансамблийн сургалтын гол давуу тал нь түүнийг ажиллах үед (<em>runtime</em>) өгөгдлийн утга тус бүрийн хувьд тусад нь гүйцэтгэх боломжтой байдал юм.</p>
+</section>
+</section>
+<section id="бүлгийн-дүгнэлт" class="level2">
+<h2 class="anchored" data-anchor-id="бүлгийн-дүгнэлт">Бүлгийн дүгнэлт</h2>
+<p>Энэ бүлэгт бид энэ салбарт амжилттай ажиллахад зайлшгүй шаардлагатай машин сургалтын арван энгийн алгоритмыг авч үзлээ. Та регрессийн алгоритмууд, тухайлбал шугаман регресс, KNN болон мэдрэлийн сүлжээний тусламжтай утгуудыг хэрхэн таамаглахыг харлаа. Мөн та ангиллын алгоритмууд болох логистик регресс, шийдвэрийн мод ашигласан сургалт, SVM болон санамсаргүй ойн тухай мэдэж авлаа. Түүнчлэн олон хэмжээст өгөгдлийн статистикийн үндсэн үзүүлэлтүүдийг тооцоолох болон хяналтгүй сургалтад <span class="math inline">\(k\)</span>-дунджийн алгоритмыг ашиглаж сурлаа. Эдгээр алгоритм болон аргууд нь машин сургалтын салбар дахь хамгийн чухал хэрэгслүүдийн тоонд ордог бөгөөд машин сургалтын мэргэжилтэн болохын тулд танд судлах зүйл өшөө ч маш их байх болно. Ийм хичээл зүтгэл хангалттай үр шимээ өгнө — ийм мэргэжилтнүүд АНУ-д зургаан оронтой дүн бүхий цалин авдаг (үүнийг Google-ээс энгийн хайлт хийснээр хялбархан нягталж болно). Машин сургалтын талаар илүү ихийг мэдэхийг хүсэж буй оюутнуудад би Эндрю Энг (Andrew Ng)-ийн Coursera дээрх гайхалтай үнэгүй сургалтыг санал болгож байна. Та энэ сургалтын материалыг интернетээс хялбархан олж чадна.</p>
+<p>Дараагийн бүлэгт та үр дүнтэй программистуудын хамгийн чухал (бөгөөд хамгийн их дутуу үнэлэгддэг) хэрэгслүүдийн нэг болох <em>регуляр илэрхийлэл (regular expressions)</em>-тэй ажиллаж сурах болно. Хэрэв энэ бүлэгт материалыг нэлээд ерөнхий түвшинд тайлбарласан бол (та үндсэн санаануудыг судалж, харин бүх нарийн төвөгтэй тооцооллыг <code>scikit-learn</code> сан өөр дээрээ авсан), цааш таныг техникийн нарийн ширийн зүйлс багагүй хүлээж байна. Тиймээс ханцуйгаа шамлаад ажилдаа орцгооё!</p>
+
+
+</section>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr>
+<ol>
+<li id="fn1"><p>Илүү нарийн хэлбэл, тэдгээрийн хариултууд.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>Програмыг ажиллуулахад энд зохиогчийн тайлбарласнаас өөр үр дүн гардаг. Тодруулбал, <code>WEEK=0</code>-тэй харьцуулахад <code>WEEK=20</code> үед гаралтын шинж өсөх бус, харин буурдаг:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>neural_net <span class="op">=</span> MLPRegressor(max_iter<span class="op">=</span><span class="dv">10000</span>).fit(X[:,:<span class="op">-</span><span class="dv">1</span>], X[:,<span class="op">-</span><span class="dv">1</span>])</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> neural_net.predict([[<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>]])</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(res)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co"># [1320.6305953]</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> neural_net.predict([[<span class="dv">20</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>]])</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(res)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="co"># [816.44206182]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ нь зохиогчийн GitHub сан дээр ч харагдаж байгаа: <a href="https://github.com/finxter/PythonOneLiners/blob/master/book/machine_learning/sklearn_one_liner_05.py" class="uri">https://github.com/finxter/PythonOneLiners/blob/master/book/machine_learning/sklearn_one_liner_05.py</a>.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p>1000 долларын цалинтайгаар.<a href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn4"><p>Заримдаа тав биш гурав, бүр заримдаа долоон V ялгадаг: дурдсанаас гадна хувьсамтгай байдал (<em>variability</em>) болон дүрслэн харуулалт (<em>visualization</em>)-ыг нэмдэг.<a href="#fnref4" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./ch04a-machine-learning-part1.html" class="pagination-link" aria-label="4. Машин сургалт (1-р хэсэг)">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">4. Машин сургалт (1-р хэсэг)</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./ch05-regex.html" class="pagination-link" aria-label="5. Регуляр илэрхийллүүд">
+        <span class="nav-page-text"><span class="chapter-title">5. Регуляр илэрхийллүүд</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

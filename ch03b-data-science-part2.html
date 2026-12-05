@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>3. Өгөгдлийн шинжлэх ухаан (2-р хэсэг) – Python-ийн нэг мөртүүд: Товч бөгөөд агуулга сайтай код</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./ch04a-machine-learning-part1.html" rel="next">
+<link href="./ch03a-data-science-part1.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-8575377b15774f46c10fa1d7752ca172.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ch03b-data-science-part2.html">3. Өгөгдлийн шинжлэх ухаан (2-р хэсэг)</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Python-ийн нэг мөртүүд: Товч бөгөөд агуулга сайтай код</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Номын тухай</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Удиртгал ба зохиогчийн тухай</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch01-python-refresher.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1. Python хэлний товч лавлах</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch02-python-tricks.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2. Python-ий заль мэх ба илэрхийллүүд</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch03a-data-science-part1.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3. Өгөгдлийн шинжлэх ухаан (1-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch03b-data-science-part2.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">3. Өгөгдлийн шинжлэх ухаан (2-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch04a-machine-learning-part1.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4. Машин сургалт (1-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch04b-machine-learning-part2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4. Машин сургалт (2-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch05-regex.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5. Регуляр илэрхийллүүд</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch06a-algorithms-part1.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">6. Алгоритмууд (1-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch06b-algorithms-part2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6. Алгоритмууд (2-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./afterword.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Төгсгөл</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#дамжуулалт-хэрчлээсэд-утга-оноох-болон-хэлбэр-өөрчлөх-замаар-массивын-i-р-элемент-бүрийг-цэвэрлэх-нь" id="toc-дамжуулалт-хэрчлээсэд-утга-оноох-болон-хэлбэр-өөрчлөх-замаар-массивын-i-р-элемент-бүрийг-цэвэрлэх-нь" class="nav-link active" data-scroll-target="#дамжуулалт-хэрчлээсэд-утга-оноох-болон-хэлбэр-өөрчлөх-замаар-массивын-i-р-элемент-бүрийг-цэвэрлэх-нь">3.5. Дамжуулалт, хэрчлээсэд утга оноох болон хэлбэр өөрчлөх замаар массивын <span class="math inline">\(i\)</span>-р элемент бүрийг цэвэрлэх нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар" id="toc-ерөнхий-тайлбар" class="nav-link" data-scroll-target="#ерөнхий-тайлбар">Ерөнхий тайлбар</a></li>
+  <li><a href="#код" id="toc-код" class="nav-link" data-scroll-target="#код">Код</a></li>
+  <li><a href="#ажиллах-зарчим" id="toc-ажиллах-зарчим" class="nav-link" data-scroll-target="#ажиллах-зарчим">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#numpy-дээр-хэзээ-sort-хэзээ-argsort-функцийг-ашиглах-вэ" id="toc-numpy-дээр-хэзээ-sort-хэзээ-argsort-функцийг-ашиглах-вэ" class="nav-link" data-scroll-target="#numpy-дээр-хэзээ-sort-хэзээ-argsort-функцийг-ашиглах-вэ">3.6. NumPy дээр хэзээ <code>sort()</code>, хэзээ <code>argsort()</code> функцийг ашиглах вэ?</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-1" id="toc-ерөнхий-тайлбар-1" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-1">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-1" id="toc-код-1" class="nav-link" data-scroll-target="#код-1">Код</a></li>
+  <li><a href="#ажиллах-зарчим-1" id="toc-ажиллах-зарчим-1" class="nav-link" data-scroll-target="#ажиллах-зарчим-1">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#ламбда-функц-болон-бүүл-индексжүүлэлтийн-тусламжтай-массивыг-шүүх-нь" id="toc-ламбда-функц-болон-бүүл-индексжүүлэлтийн-тусламжтай-массивыг-шүүх-нь" class="nav-link" data-scroll-target="#ламбда-функц-болон-бүүл-индексжүүлэлтийн-тусламжтай-массивыг-шүүх-нь">3.7. Ламбда функц болон бүүл индексжүүлэлтийн тусламжтай массивыг шүүх нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-2" id="toc-ерөнхий-тайлбар-2" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-2">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-2" id="toc-код-2" class="nav-link" data-scroll-target="#код-2">Код</a></li>
+  <li><a href="#ажиллах-зарчим-2" id="toc-ажиллах-зарчим-2" class="nav-link" data-scroll-target="#ажиллах-зарчим-2">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#статистик-үзүүлэлтүүд-математик-болон-логик-үйлдлүүдийн-тусламжтай-массивын-өргөтгөсөн-шүүлтүүр-үүсгэх-нь" id="toc-статистик-үзүүлэлтүүд-математик-болон-логик-үйлдлүүдийн-тусламжтай-массивын-өргөтгөсөн-шүүлтүүр-үүсгэх-нь" class="nav-link" data-scroll-target="#статистик-үзүүлэлтүүд-математик-болон-логик-үйлдлүүдийн-тусламжтай-массивын-өргөтгөсөн-шүүлтүүр-үүсгэх-нь">3.8. Статистик үзүүлэлтүүд, математик болон логик үйлдлүүдийн тусламжтай массивын өргөтгөсөн шүүлтүүр үүсгэх нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-3" id="toc-ерөнхий-тайлбар-3" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-3">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-3" id="toc-код-3" class="nav-link" data-scroll-target="#код-3">Код</a></li>
+  <li><a href="#ажиллах-зарчим-3" id="toc-ажиллах-зарчим-3" class="nav-link" data-scroll-target="#ажиллах-зарчим-3">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#хамгийн-энгийн-ассоциацийн-шинжилгээ-x-барааг-худалдан-авагчид-y-барааг-ч-бас-авдаг" id="toc-хамгийн-энгийн-ассоциацийн-шинжилгээ-x-барааг-худалдан-авагчид-y-барааг-ч-бас-авдаг" class="nav-link" data-scroll-target="#хамгийн-энгийн-ассоциацийн-шинжилгээ-x-барааг-худалдан-авагчид-y-барааг-ч-бас-авдаг">3.9. Хамгийн энгийн ассоциацийн шинжилгээ: <span class="math inline">\(X\)</span> барааг худалдан авагчид <span class="math inline">\(Y\)</span> барааг ч бас авдаг</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-4" id="toc-ерөнхий-тайлбар-4" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-4">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-4" id="toc-код-4" class="nav-link" data-scroll-target="#код-4">Код</a></li>
+  <li><a href="#ажиллах-зарчим-4" id="toc-ажиллах-зарчим-4" class="nav-link" data-scroll-target="#ажиллах-зарчим-4">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#дунд-шатны-ассоциацийн-шинжилгээгээр-хамгийн-сайн-борлуулалттай-багцуудыг-олох-нь" id="toc-дунд-шатны-ассоциацийн-шинжилгээгээр-хамгийн-сайн-борлуулалттай-багцуудыг-олох-нь" class="nav-link" data-scroll-target="#дунд-шатны-ассоциацийн-шинжилгээгээр-хамгийн-сайн-борлуулалттай-багцуудыг-олох-нь">3.10. Дунд шатны ассоциацийн шинжилгээгээр хамгийн сайн борлуулалттай багцуудыг олох нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-5" id="toc-ерөнхий-тайлбар-5" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-5">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-5" id="toc-код-5" class="nav-link" data-scroll-target="#код-5">Код</a></li>
+  <li><a href="#ажиллах-зарчим-5" id="toc-ажиллах-зарчим-5" class="nav-link" data-scroll-target="#ажиллах-зарчим-5">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#бүлгийн-дүгнэлт" id="toc-бүлгийн-дүгнэлт" class="nav-link" data-scroll-target="#бүлгийн-дүгнэлт">Бүлгийн дүгнэлт</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">3. Өгөгдлийн шинжлэх ухаан (2-р хэсэг)</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="дамжуулалт-хэрчлээсэд-утга-оноох-болон-хэлбэр-өөрчлөх-замаар-массивын-i-р-элемент-бүрийг-цэвэрлэх-нь" class="level2">
+<h2 class="anchored" data-anchor-id="дамжуулалт-хэрчлээсэд-утга-оноох-болон-хэлбэр-өөрчлөх-замаар-массивын-i-р-элемент-бүрийг-цэвэрлэх-нь">3.5. Дамжуулалт, хэрчлээсэд утга оноох болон хэлбэр өөрчлөх замаар массивын <span class="math inline">\(i\)</span>-р элемент бүрийг цэвэрлэх нь</h2>
+<p>Бодит өгөгдөл нь эвдэрсэн эсвэл доголдолтой <em>мэдрэгч (sensor)</em> зэрэг олон шалтгааны улмаас «цэвэр» байх нь ховор бөгөөд алдаа болон орхигдсон утгуудыг агуулж болдог. Энэ хэсэгт та алдаатай өгөгдлийн цэгүүдийг арилгахын тулд цэвэрлэх жижиг үйлдлүүдийг хэрхэн гүйцэтгэхийг суралцана.</p>
+<section id="ерөнхий-тайлбар" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар">Ерөнхий тайлбар</h3>
+<p>Та цэцэрлэгтээ температурын мэдрэгч суурилуулсан гэж төсөөлье. Ням гараг бүр та заалтыг нь авахын тулд түүнийг гэртээ оруулж ирдэг. Тиймээс ням гарагийн заалтууд нь өдрийн зарим хэсэгт цэцэрлэгийн бус, харин гэрийн доторх температурыг тусгаж байгаа тул нарийвчлалгүй болохыг та мэдэж байгаа.</p>
+<p>Та ням гарагийн бүх мэдрэгчийн заалтыг өмнөх долоон хоногийн дундаж утгаар орлуулж өгөгдлийг цэвэрлэхийг хүсэж байна (ням гарагийн заалт нь бүхэлдээ буруу биш учраас түүнийг ч мөн дунджад тооцно). Код руу орохоос өмнө бидэнд ажилд юу хэрэгтэй болохыг харцгаая.</p>
+<section id="хэрчлээсэд-утга-оноох" class="level4">
+<h4 class="anchored" data-anchor-id="хэрчлээсэд-утга-оноох">Хэрчлээсэд утга оноох</h4>
+<p>NumPy-ийн <em>хэрчлээсэд утга оноох (slice assignment)</em> боломжийг ашиглах үед (77-р хуудасны «NumPy массивуудтай ажиллах нь: хэрчлээс, дамжуулалт ба массивын төрлүүд» хэсгийг үзнэ үү) тэнцэтгэлийн зүүн талд солих шаардлагатай утгуудыг, харин баруун талд тэдгээрийг орлох утгуудыг зааж өгдөг. Таны ой санамжийг сэргээх зорилгоор Листинг 3.18-д жижиг жишээг харуулав.</p>
+<p><strong>Листинг 3.18.</strong> Жагсаалт үүсгэх болон хэрчлээсэд утга оноох энгийн жишээ</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> np.array([<span class="dv">4</span>] <span class="op">*</span> <span class="dv">16</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(a)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># [4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4]</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>a[<span class="dv">1</span>::] <span class="op">=</span> [<span class="dv">42</span>] <span class="op">*</span> <span class="dv">15</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(a)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># [ 4 42 42 42 42 42 42 42 42 42 42 42 42 42 42 42]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ кодын хэсэг нь <code>4</code> утга 16 удаа давтагдсан массив үүсгэнэ. Хэрчлээсэд утга оноох замаар бид сүүлийн 15 утгыг <code>42</code>-оор солино. <code>a[эхлэл:төгсгөл:алхам]</code> тэмдэглэгээ нь <code>эхлэл</code> индексээс эхэлж, <code>төгсгөл</code> индекс дээр дуусах (түүнийг оруулахгүйгээр), зөвхөн дарааллын <code>алхам</code>-д тохирох элементүүдээс бүрдэх дэд дарааллыг сонгоход үйлчилдгийг санацгаая. Хэрэв эдгээр параметрийн аль нэгийг нь заагаагүй бол NumPy анхдагч утгуудыг ашиглана. <code>a[1::]</code> тэмдэглэгээ нь эхний элементээс бусад дарааллын бүх элементийг солино. Листинг 3.19-д хэрчлээсэд утга оноохыг таны өмнө нь олонтаа тааралдаж байсан функцтэй хэрхэн хослуулан хэрэглэхийг харуулав.</p>
+<p><strong>Листинг 3.19.</strong> NumPy дээр хэрчлээсэд утга оноох нь</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> np.array([<span class="dv">4</span>] <span class="op">*</span> <span class="dv">16</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>a[<span class="dv">1</span>:<span class="dv">8</span>:<span class="dv">2</span>] <span class="op">=</span> <span class="dv">16</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(a)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># [ 4 16  4 16  4 16  4 16  4  4  4  4  4  4  4  4]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энд бид <code>1</code>-ээс <code>8</code> хүртэлх индексийн хоорондох (сүүлийнхийг оруулахгүйгээр) хоёр дахь утга бүрийг солино. Таны харж байгаагаар сонгосон элементүүдийг орлуулахын тулд ганцхан утга буюу <code>16</code>-г заахад л хангалттай — тийм ээ, та зөв таалаа! — энэ нь <em>дамжуулалт (broadcasting)</em>-ын ачаар боломжтой болдог. Тэнцэтгэлийн баруун тал нь зүүн талын массивтай ижил хэлбэрийн NumPy массив руу автоматаар хувирна.</p>
+</section>
+<section id="хэлбэр-өөрчлөх" class="level4">
+<h4 class="anchored" data-anchor-id="хэлбэр-өөрчлөх">Хэлбэр өөрчлөх</h4>
+<p>Бидний нэг мөрт кодын тухай ярихаас өмнө та NumPy-ийн чухал функц болох <code>x.reshape((a, b))</code>-тай танилцах хэрэгтэй. Энэ нь NumPy-ийн <code>x</code> массивыг <code>a</code> мөр, <code>b</code> баганатай (өөрөөр хэлбэл <code>(a, b)</code> хэлбэртэй) шинэ NumPy массив болгон хувиргадаг. Жишээ нь иймэрхүү харагдана:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> np.array([<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>])</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(a.reshape((<span class="dv">2</span>, <span class="dv">3</span>)))</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co">'''</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co">[[1 2 3]</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"> [4 5 6]]</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co">'''</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Хэрэв баганын тоог нэгэн утгатайгаар тодорхойлох боломжтой бол NumPy-д үүнийг автоматаар хийхийг зөвшөөрч болно. Бид зургаан элементтэй массивын хэлбэрийг хоёр мөртэй хоёр хэмжээст массив болгон өөрчлөх хэрэгтэй гэж бодъё. NumPy нь анхны массивын элементийн тоо <code>6</code> гэдгээс үндэслэн баганын тоо гурав байх ёстойг өөрөө тооцоолж чадна. Жишээ нь:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> np.array([<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>])</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(a.reshape((<span class="dv">2</span>, <span class="op">-</span><span class="dv">1</span>)))</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co">'''</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co">[[1 2 3]</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co"> [4 5 6]]</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co">'''</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>reshape</code> функцийн баганад харгалзах аргументын <code>-1</code> утга нь NumPy-д түүнийг зөв баганын тоогоор (энэ тохиолдолд гурав) орлуулах шаардлагатай болохыг заана.</p>
+</section>
+<section id="axis-аргумент" class="level4">
+<h4 class="anchored" data-anchor-id="axis-аргумент"><code>axis</code> аргумент</h4>
+<p>Эцэст нь таныг <code>axis</code> аргументтай танилцуулах дараах кодын хэсгийг авч үзье. Бидэнд Илон Маскийн SolarX компанийн өдөр тутмын хувьцааны ханшийг агуулсан <code>solar_x</code> массив өгөгдсөн гэж үзье. Бид өглөө, өдөр, оройн хувьцааны дундаж ханшийг тооцоолохыг хүсэж байна. Үүнийг хэрхэн хэрэгжүүлэх вэ?</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># өдрүүдээрх хувьцааны ханш</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># [өглөө, үд дунд, орой]</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>solar_x <span class="op">=</span> np.array(</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    [[<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>], <span class="co"># өнөөдөр</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>     [<span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">5</span>]]) <span class="co"># өчигдөр</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co"># үд дунд — жигнэсэн дундаж</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.average(solar_x, axis<span class="op">=</span><span class="dv">0</span>))</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co"># [1.5 2.  4. ]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>solar_x</code> массив нь SolarX компанийн хувьцааны ханшуудаас бүрдэнэ. Энэ нь хоёр мөр (өдөр бүрд нэг мөр) болон гурван баганатай (хувьцааны ханш бүрд нэг багана). Бид өглөө, өдөр, оройн хувьцааны дундаж ханшийг тооцоолох шаардлагатай гэж бодъё. Ерөнхийдөө бид багана бүр дэх бүх утгыг дундажлах замаар нэг утга болгон хураахыг хүсэж байна. Өөрөөр хэлбэл, <code>0</code>-р тэнхлэгийн дагуу дундаж утгыг тооцоолох юм. <code>axis=0</code> аргумент нь яг үүнийг илэрхийлнэ.</p>
+</section>
+</section>
+<section id="код" class="level3">
+<h3 class="anchored" data-anchor-id="код">Код</h3>
+<p>Дараах бодлогыг (Листинг 3.20) бодоход мэдэх шаардлагатай бүх зүйл энэ байна: өгөгдсөн температурын утгуудын массивын долоо дахь утга бүрийг сүүлийн долоон хоногийн дундаж утгаар (тэр долоо дахь өдрийн утгыг оролцуулан) солих.</p>
+<p><strong>Листинг 3.20.</strong> Дундажлах ба хэлбэр өөрчлөх үйлдэл, хэрчлээсэд утга оноох болон <code>axis</code> аргументыг ашигласан нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Хамаарлууд</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co">## Мэдрэгчийн өгөгдөл (Да, Мя, Лх, Пү, Ба, Бя, Ня)</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>tmp <span class="op">=</span> np.array([<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">4</span>,</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>                <span class="dv">5</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">6</span>,</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>                <span class="dv">6</span>, <span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">5</span>])</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>tmp[<span class="dv">6</span>::<span class="dv">7</span>] <span class="op">=</span> np.average(tmp.reshape((<span class="op">-</span><span class="dv">1</span>,<span class="dv">7</span>)), axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(tmp)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Та энэ кодын хэсгийг гүйцэтгэхэд гарах үр дүнг тооцоолж чадах уу?</p>
+</section>
+<section id="ажиллах-зарчим" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим">Ажиллах зарчим</h3>
+<p>Анхны өгөгдөл нь мэдрэгчийн заалтуудын нэг хэмжээст массивын хэлбэрээр ирсэн.</p>
+<p>Нэгдүгээрт, бид мэдрэгчийн заалтуудын нэг хэмжээст дарааллыг агуулсан <code>tmp</code> массивыг үүсгэлээ. Мөр бүрд долоо хоногийн долоон өдрийн мэдрэгчийн хэмжилтийн долоон утгыг бичсэн байна.</p>
+<p>Хоёрдугаарт, хэрчлээсэд утга оноох замаар бид энэ массивын ням гарагийн бүх утгыг орлуулна. Ням гараг нь долоо дахь өдөр учраас бид <code>tmp[6::7]</code> илэрхийллийн тусламжтайгаар анхны <code>tmp</code> массивын долоо дахь элементээс эхлэн ням гарагт харгалзах утгуудыг сонгож авна.</p>
+<p>Гуравдугаарт, бид мэдрэгчийн заалтуудын нэг хэмжээст массивын хэлбэрийг долоон багана, гурван мөр бүхий хоёр хэмжээст массив болгон <em>өөрчилнө</em>, энэ нь ням гарагийн өгөгдлийг орлуулах долоо хоногийн дундаж температурыг тооцоолоход хялбар болгодог. Хэлбэрийг өөрчилсний ачаар бид одоо мөр бүрийн бүх долоон утгыг нэг дундаж утга болгон нэгтгэж (<em>aggregate</em>) чадна. Хэлбэрийг өөрчлөхийн тулд <code>tmp.reshape()</code> рүү <code>-1</code> ба <code>7</code> утгуудын кортежийг дамжуулснаар NumPy-д мөрийн тоог (координатын <code>0</code>-р тэнхлэг) автоматаар тооцоолох шаардлагатайг зааж өгнө. Энгийнээр хэлбэл, бид баганын тоо долоо байх ёстойг заах ба NumPy энэ нөхцөлийг хангах тийм тооны мөр бүхий массивыг үүсгэнэ. Бидний тохиолдолд хэлбэр өөрчилсний дараа дараах массив гарч ирнэ:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(tmp.reshape((<span class="op">-</span><span class="dv">1</span>,<span class="dv">7</span>)))</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co">[[1 2 3 4 3 4 4]</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co"> [5 3 3 4 3 4 6]</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co"> [6 5 5 5 4 5 5]]</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Одоо бидэнд долоо хоног бүрд нэг мөр, долоо хоногийн өдөр бүрд нэг багана бий боллоо.</p>
+<p>Одоо хоёр дахь тэнхлэгийг нэг дундаж утга болгон хураахыг NumPy-д заах <code>axis=1</code> аргументтай <code>np.average()</code> функцийн тусламжтай мөр бүрийг нэг тоо болгон хурааж, долоон хоногийн дундаж утгыг тооцоолж болно. Ням гарагийн утга ч мөн тооцоолж буй дунджад орсныг анхаарна уу (энэ хэсгийн эхэнд байгаа бодлогын тавилыг харна уу). Доор тэнцэтгэлийн баруун талын үр дүнг үзүүлэв:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.average(tmp.reshape((<span class="op">-</span><span class="dv">1</span>,<span class="dv">7</span>)), axis<span class="op">=</span><span class="dv">1</span>))</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co"># [3. 4. 5.]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Бидний нэг мөрт кодын зорилго нь температурын гурван ням гарагийн утгыг орлуулах явдал юм. Бусад бүх утгыг өөрчлөх шаардлагагүй. Үүнд хэрхэн хүрч болохыг харъя. Мэдрэгчийн ням гарагийн бүх заалтыг орлуулсны дараа бидний нэг мөрт кодын эцсийн үр дүн дараах байдалтай харагдах ёстой:</p>
+<pre class="text"><code># [1 2 3 4 3 4 3 5 3 3 4 3 4 4 6 5 5 5 4 5 5]</code></pre>
+<p>Үр дүнд нь температурын мэдрэгчийн бүх заалтыг агуулсан нэг хэмжээст NumPy массив дахин гарч ирснийг анхаараарай. Гэхдээ бүх «буруу» утгууд нь бодит байдлыг илүү сайн тусгасан утгуудаар солигдсон байна.</p>
+<p>Дүгнэж хэлэхэд: энэхүү нэг мөрт код нь массивын хэлбэр болон түүнийг өөрчлөх ойлголт, мөн <code>np.average()</code> гэх мэт <em>нэгтгэгч функцүүдэд (aggregate functions)</em> <code>axis</code> шинж чанарыг хэрхэн ашиглахыг харуулж байна. Хэдийгээр энэ тодорхой хэрэглээ нь зарим талаар өвөрмөц мэт боловч эдгээр нь олон нөхцөл байдалд хэрэг болж чадна. Дараа нь бид танд маш өргөн ойлголт болох NumPy дахь эрэмбэлэлтийн тухай өгүүлэх болно.</p>
+</section>
+</section>
+<section id="numpy-дээр-хэзээ-sort-хэзээ-argsort-функцийг-ашиглах-вэ" class="level2">
+<h2 class="anchored" data-anchor-id="numpy-дээр-хэзээ-sort-хэзээ-argsort-функцийг-ашиглах-вэ">3.6. NumPy дээр хэзээ <code>sort()</code>, хэзээ <code>argsort()</code> функцийг ашиглах вэ?</h2>
+<p><em>Эрэмбэлэлт (sorting)</em> нь олон нөхцөл байдалд тохиромжтой, бүр зайлшгүй шаардлагатай байдаг. Жишээлбэл, та тавиур дээрээс <em>«Python-ий нэг мөртүүд: Товч бөгөөд агуулга сайтай код»</em> номыг олохыг хүсэж байна гэж бодъё. Хэрэв тавиур дээрх номууд цагаан толгойн дарааллаар эрэмбэлэгдсэн байвал түүнийг хайхад хамаагүй хялбар байх нь үнэн биз дээ?</p>
+<section id="ерөнхий-тайлбар-1" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-1">Ерөнхий тайлбар</h3>
+<p>Эрэмбэлэлт нь арилжааны тооцоолол, үйлдлийн систем дэх процессын төлөвлөлт (<em>тэргүүлэх дарааллын оочер — priority queue</em>) болон хайлтын алгоритмууд зэрэг илүү нарийн төвөгтэй хэрэглээний програмуудын гол элемент юм. Аз болоход NumPy сан нь хамгийн олон төрлийн эрэмбэлэлтийн алгоритмуудыг олгодог. Анхдагчаар түгээмэл <em>хурдан эрэмбэлэлтийн алгоритм (quicksort)</em> ашиглагддаг. 6-р бүлэгт та хурдан эрэмбэлэлтийн алгоритмыг хэрхэн бие даан хэрэгжүүлэхийг мэдэж авах болно. Гэсэн хэдий ч дараагийн нэг мөрт кодод бид илүү өндөр түвшний хандлагыг баримталж, эрэмбэлэх функцийг оролтод нь NumPy массив орж, гаралт дээр нь мөн тэр массив гарах боловч нэгэнт эрэмбэлэгдсэн байдаг «хар хайрцаг» (<em>black box</em>) мэтээр авч үзнэ.</p>
+<p>Зураг 3.1-д NumPy-ийн <code>sort()</code> функцийн зорилго болох эрэмбэлэгдээгүй массивыг эрэмбэлэгдсэн массив болгон хувиргах алгоритмыг үзүүлэв.</p>
+<p>Гэвч эмх цэгцгүй массивыг эрэмбэлэгдсэн массив болгон хувиргах <em>индексүүдийн массив</em>-ыг гарган авах шаардлага олонтаа гардаг. Жишээлбэл, эрэмбэлэгдээгүй массивын <code>1</code> элементийн индекс нь <code>7</code> байг. <code>1</code> элемент нь эрэмбэлэгдсэн массивын эхний элемент тул түүний <code>7</code> индекс нь эрэмбэлэгдсэн массивын индексүүдийн эхний элемент болно. Чухам үүний тулд л <code>argsort()</code> функц үйлчилдэг: энэ нь эрэмбэлсний дараах анхны массивын индексүүдийн шинэ массивыг үүсгэдэг (Зураг 3.1 дээрх жишээг үзнэ үү). Энгийнээр хэлбэл, эдгээр индексийг анхны массивын элементүүдийг эрэмбэлэхэд ашиглаж болно. Энэхүү массивын тусламжтайгаар эрэмбэлэгдсэн массивыг ч, анхны массивыг ч аль алийг нь сэргээх боломжтой.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u03b_p100_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 3.1. <code>sort()</code> ба <code>argsort()</code> функцүүдийн ялгаа</figcaption>
+</figure>
+</div>
+<p>Листинг 3.21 нь NumPy дээр <code>sort()</code> ба <code>argsort()</code> функцүүдийг хэрхэн ашиглахыг харуулж байна.</p>
+<p><strong>Листинг 3.21.</strong> NumPy дахь <code>sort()</code> ба <code>argsort()</code> функцүүд</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> np.array([<span class="dv">10</span>, <span class="dv">6</span>, <span class="dv">8</span>, <span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">9</span>, <span class="dv">1</span>])</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.sort(a))</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co"># [ 1  2  4  5  6  8  9 10]</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.argsort(a))</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="co"># [7 3 5 4 1 2 6 0]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Бид эмх цэгцгүй <code>a</code> массивыг үүсгэж, <code>np.sort(a)</code> дуудалтын тусламжтайгаар эрэмбэлээд, мөн <code>np.argsort(a)</code> дуудалтын тусламжтайгаар шинэ эрэмбэлэгдсэн дараалал дахь анхны индексүүдийг гарган авлаа. NumPy сангийн <code>sort()</code> функц нь олон хэмжээст массивыг ч эрэмбэлж чаддагаараа Python хэлний <code>sorted()</code> функцээс ялгаатай!</p>
+<p>Зураг 3.2-т хоёр хэмжээст массивыг эрэмбэлэх хоёр аргыг харуулав.</p>
+<p>Энэ массив нь <code>0</code>-р тэнхлэг (мөрүүд) ба <code>1</code>-р тэнхлэг (баганууд) гэсэн хоёр координатын тэнхлэгтэй. <code>0</code>-р тэнхлэгээр (босоо эрэмбэлэлт гэгддэг) эсвэл <code>1</code>-р тэнхлэгээр (хэвтээ эрэмбэлэлт гэгддэг) эрэмбэлж болно. Ерөнхийдөө <code>axis</code> түлхүүр үг нь NumPy-ийн үйлдэл хийгдэх чиглэлийг заадаг. Листинг 3.22-т техникийн дэлгэрэнгүй мэдээллийг харуулав.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u03b_p101_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 3.2. Янз бүрийн координатын тэнхлэгээр эрэмбэлэх нь</figcaption>
+</figure>
+</div>
+<p><strong>Листинг 3.22.</strong> Янз бүрийн тэнхлэгээр эрэмбэлэх нь</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="dv">6</span>, <span class="dv">2</span>],</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">5</span>, <span class="dv">1</span>, <span class="dv">1</span>],</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">8</span>, <span class="dv">0</span>, <span class="dv">1</span>]])</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.sort(a, axis<span class="op">=</span><span class="dv">0</span>))</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="co">[[1 0 1]</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="co"> [5 1 1]</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="co"> [8 6 2]]</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.sort(a, axis<span class="op">=</span><span class="dv">1</span>))</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="co">[[1 2 6]</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="co"> [1 1 5]</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="co"> [0 1 8]]</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Заавал биш <code>axis</code> аргумент нь NumPy массивыг тодорхой тэнхлэгийн дагуу эрэмбэлэхэд үйлчилнэ. Эхлээд бид хамгийн бага утгаас эхлэн багануудаар эрэмбэлсэн. Дараа нь мөрүүдээр эрэмбэлэв. Энэ бол Python хэлний суурилагдсан <code>sorted()</code> функцтэй харьцуулахад NumPy сангийн <code>sort()</code> функцийн гол давуу тал юм.</p>
+</section>
+<section id="код-1" class="level3">
+<h3 class="anchored" data-anchor-id="код-1">Код</h3>
+<p>Дараагийн нэг мөрт код нь хамгийн өндөр SAT оноо авсан гурван элсэгчийн нэрийг тодорхойлно. Бидэнд эрэмбэлэгдсэн SAT оноо биш, харин элсэгчдийн нэрс хэрэгтэй болохыг анхаарна уу. Өгөгдлийг хараад нэг мөрт шийдлийг өөрөө олохыг хичээгээрэй. Зөвхөн үүний дараа л Листинг 3.23-ыг шинжлээрэй.</p>
+<p><strong>Листинг 3.23.</strong> <code>argsort()</code> функц болон сөрөг алхмын утгатай хэрчлээсийг багтаасан нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Хамаарлууд</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл: янз бүрийн элсэгчдийн SAT шалгалтын оноо</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>sat_scores <span class="op">=</span> np.array([<span class="dv">1100</span>, <span class="dv">1256</span>, <span class="dv">1543</span>, <span class="dv">1043</span>, <span class="dv">989</span>, <span class="dv">1412</span>, <span class="dv">1343</span>])</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>students <span class="op">=</span> np.array([<span class="st">"John"</span>, <span class="st">"Bob"</span>, <span class="st">"Alice"</span>, <span class="st">"Joe"</span>, <span class="st">"Jane"</span>, <span class="st">"Frank"</span>, <span class="st">"Carl"</span>])</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>top_3 <span class="op">=</span> students[np.argsort(sat_scores)][:<span class="op">-</span><span class="dv">4</span>:<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(top_3)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Ердийнхөөрөө үр дүн нь ямар байхыг таахыг оролдоод үзээрэй.</p>
+</section>
+<section id="ажиллах-зарчим-1" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-1">Ажиллах зарчим</h3>
+<p>Бидний анхны өгөгдөл нь нэг хэмжээст өгөгдлийн массив хэлбэрээрх элсэгчдийн SAT оноо болон харгалзах элсэгчдийн нэрсийг агуулсан өөр нэг массиваас бүрдэнэ. Жишээлбэл, Жон энэ шалгалтад <code>1100</code> гэсэн тун боломжийн оноо авсан бол Фрэнк гайхалтай үр дүн буюу <code>1412</code> оноо үзүүлжээ.</p>
+<p>Бидний зорилго бол хамгийн өндөр оноотой гурван элсэгчийн нэрийг олж мэдэх явдал юм. Үүний тулд бид SAT оноог зүгээр л эрэмбэлээд зогсохгүй, шинэ эрэмбэлэгдсэн байрлал дахь анхны индексүүдийг агуулсан массивыг авахын тулд <code>argsort()</code> функцийг ашигласан.</p>
+<p>SAT онооны хувьд <code>argsort()</code> функцийн ажилласан үр дүн энд байна:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.argsort(sat_scores))</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co"># [4 3 0 1 6 5 2]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Массив дахь анхны байрлалд харгалзах <code>students</code> массиваас элсэгчдийн нэрсийг мэдэхийн тулд индексүүдийг хадгалах шаардлагатай. Жейн <code>989</code> гэсэн хамгийн бага SAT оноотой учраас үр дүнгийн эхний байрлалд индекс <code>4</code> байна. <code>sort()</code> ба <code>argsort()</code> аль аль нь хамгийн бага утгаас хамгийн их утга руу өсөх дарааллаар эрэмбэлдгийг анхаарна уу.</p>
+<p>Эрэмбэлэгдсэн индексүүдийг гарган авсны дараа <code>students</code> массивт индексээр хандах замаар харгалзах элсэгчдийн нэрсийг мэдэж болно:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(students[np.argsort(sat_scores)])</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="co"># ['Jane' 'Joe' 'John' 'Bob' 'Carl' 'Frank' 'Alice']</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>Өргөтгөсөн индексжүүлэлт (advanced indexing)</em>-ийн тусламжтайгаар дарааллыг дахин эмхлэх NumPy сангийн боломж нь маш тохиромжтой. Хэрэв индексүүдийн дарааллыг зааж өгвөл NumPy нь өргөтгөсөн индексжүүлэлтийг ажиллуулж, уг дараалалд заасны дагуу элементүүд нь дахин эрэмбэлэгдсэн шинэ NumPy массивыг буцаана. Жишээлбэл, <code>students[np.argsort(sat_scores)]</code> командыг тооцоолсны үр дүн нь <code>students[[4 3 0 1 6 5 2]]</code>-тэй тэнцүү бөгөөд үүний үр дүнд NumPy дараах шинэ массивыг үүсгэнэ:</p>
+<pre class="text"><code>[students[4]  students[3]  students[0]  students[1]  students[6]  students[5]  
+students[2]]</code></pre>
+<p>Үүнээс Жейн хамгийн бага SAT оноотой, харин Алиса хамгийн өндөр оноотой нь тодорхой байна. Одоо энгийн хэрчлээсийн тусламжтайгаар жагсаалтыг урвуулж, түүнээс хамгийн өндөр оноотой гурван элсэгчийг ялган авахад л үлдлээ:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>top_3 <span class="op">=</span> students[np.argsort(sat_scores)][:<span class="op">-</span><span class="dv">4</span>:<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(top_3)</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="co"># ['Alice' 'Frank' 'Carl']</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Алиса, Фрэнк болон Карл нар хамгийн өндөр SAT оноотой байна: харгалзан <code>1543</code>, <code>1412</code> болон <code>1343</code>.</p>
+<p>Ийнхүү та NumPy-ийн хоёр чухал функц болох <code>sort()</code> ба <code>argsort()</code>-ийн хэрэглээг судалж үзлээ. Дараа нь та өгөгдөл судлалын практик жишээн дээр <em>бүүл индексжүүлэлт (Boolean indexing)</em> болон ламбда функцийг ашиглан NumPy дахь индексээр хандах болон хэрчлээсийн талаарх мэдлэгээ улам гүнзгийрүүлэх болно.</p>
+</section>
+</section>
+<section id="ламбда-функц-болон-бүүл-индексжүүлэлтийн-тусламжтай-массивыг-шүүх-нь" class="level2">
+<h2 class="anchored" data-anchor-id="ламбда-функц-болон-бүүл-индексжүүлэлтийн-тусламжтай-массивыг-шүүх-нь">3.7. Ламбда функц болон бүүл индексжүүлэлтийн тусламжтай массивыг шүүх нь</h2>
+<p>Практикт тааралддаг өгөгдөл нь ихэвчлэн <em>шуугиантай (noisy)</em> байдаг. Судлаачдад чухамдаа өгөгдлийг энэ шуугианаас цэвэрлэж, ойлгоход хялбар болгоод, түүнд агуулагдах утга учрыг тодруулахын тулд л цалин олгодог. Тиймээс <em>өгөгдлийг шүүх (data filtering)</em> нь өгөгдлийн шинжлэх ухааны практик хэрэглээнд амин чухал юм. Энэ хэсэгт нэг мөр кодоос бүрдсэн хамгийн энгийн шүүх функцийг хэрхэн үүсгэхийг харуулав.</p>
+<section id="ерөнхий-тайлбар-2" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-2">Ерөнхий тайлбар</h3>
+<p>Нэг мөрт функц үүсгэхийн тулд бидэнд <em>ламбда функц (lambda function)</em> хэрэг болно. 2-р бүлгээс санаж байгаачлан эдгээр нь нэг мөр кодод бичиж болдог нэргүй (<em>anonymous</em>) функцүүд юм:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">lambda</span> аргументууд : илэрхийлэл</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Таслалаар тусгаарлагдсан аргументуудын жагсаалт нь оролтын өгөгдлийн үүргийг гүйцэтгэнэ. Ламбда функц нь илэрхийллийг тооцоолж, үр дүнг нь буцаана.</p>
+<p>Ламбда функц хэлбэрээр тодорхойлсон шүүгч функц үүсгэх замаар тавьсан бодлогыг хэрхэн шийдэхийг харцгаая.</p>
+</section>
+<section id="код-2" class="level3">
+<h3 class="anchored" data-anchor-id="код-2">Код</h3>
+<p>Листинг 3.24-д үзүүлсэн дараах бодлогыг авч үзье: оролтод нь номуудын жагсаалт <code>x</code> болон тэдгээрийн үнэлгээ <code>y</code>-ийг хүлээн авч, үнэлгээ нь өгөгдсөн босго утгаас давсан (<span class="math inline">\(y' &gt; y\)</span>) боломжит <em>бестселлерүүдийн (bestsellers)</em> жагсаалтыг буцаах шүүлтийн функц үүсгэх.</p>
+<p><strong>Листинг 3.24.</strong> Ламбда функц, төрөл хөрвүүлэлт ба бүүл операторуудыг ашигласан нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Хамаарлууд</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл (мөр = [нэр, үнэлгээ])</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>books <span class="op">=</span> np.array([[<span class="st">'Coffee Break NumPy'</span>, <span class="fl">4.6</span>],</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>                  [<span class="st">'Lord of the Rings'</span>, <span class="fl">5.0</span>],</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>                  [<span class="st">'Harry Potter'</span>, <span class="fl">4.3</span>],</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>                  [<span class="st">'Winnie-the-Pooh'</span>, <span class="fl">3.9</span>],</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>                  [<span class="st">'The Clown of God'</span>, <span class="fl">2.2</span>],</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>                  [<span class="st">'Coffee Break Python'</span>, <span class="fl">4.7</span>]])</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>predict_bestseller <span class="op">=</span> <span class="kw">lambda</span> x, y : x[x[:,<span class="dv">1</span>].astype(<span class="bu">float</span>) <span class="op">&gt;</span> y]</span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(predict_bestseller(books, <span class="fl">3.9</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Цааш уншихаасаа өмнө энэ код ямар үр дүн өгөхийг тааж үзээрэй.</p>
+</section>
+<section id="ажиллах-зарчим-2" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-2">Ажиллах зарчим</h3>
+<p>Бидний өгөгдөл нь мөр бүрдээ номын нэр болон уншигчдын өгсөн дундаж үнэлгээг (<code>0.0</code>-ээс <code>5.0</code> хүртэлх хөвөх цэгтэй тоо) агуулсан хоёр хэмжээст NumPy массиваас бүрдэнэ. Энэ өгөгдлийн олонлогт зургаан ном байна.</p>
+<p>Бидний зорилго бол оролтод номын үнэлгээний өгөгдлийн олонлог <code>x</code> болон үнэлгээний босго утга <code>y</code>-ийг хүлээн авч, үнэлгээ нь энэ босго утга <code>y</code>-аас давсан номуудын жагсаалтыг буцаадаг шүүлтийн функц үүсгэх явдал юм. Энэ тохиолдолд бид босго утгыг <code>3.9</code>-тэй тэнцүү байхаар тогтоосон.</p>
+<p>Үүний тулд бид дараах илэрхийллийн үр дүнг буцаадаг нэргүй ламбда функцийг тодорхойлсон:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>x[x[:,<span class="dv">1</span>].astype(<span class="bu">float</span>) <span class="op">&gt;</span> y]  <span class="co"># (1) x[:,1], (2) .astype(float), (3) &gt; y</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>x</code> массив нь манай <code>books</code> номын үнэлгээний массивтай адил хоёр баганатай байх ёстой. Боломжит бестселлерүүдэд хандахын тулд бид Листинг 3.17 дээрх схемтэй төстэй <em>өргөтгөсөн индексжүүлэлтийн схем</em>-ийг ашиглалаа.</p>
+<p>Нэгдүгээрт, бид номын үнэлгээтэй хоёр дахь баганыг <strong>(1)</strong> ялган авч, <code>x</code> NumPy массивын <code>astype(float)</code> <strong>(2)</strong> аргын тусламжтайгаар түүнийг хөвөх цэгтэй утгуудын массив болгон хөрвүүлсэн. Анхны <code>x</code> массив нь өөр өөр төрлийн өгөгдлөөс (хөвөх цэгтэй утга болон тэмдэгт мөрийн утга) бүрдэж байгаа тул энэ нь зайлшгүй шаардлагатай.</p>
+<p>Хоёрдугаарт, харгалзах индекс бүхий мөр дэх номын үнэлгээ нь <code>y</code>-ээс <strong>(3)</strong> их байвал <code>True</code> утга агуулсан бүүл массивыг үүсгэсэн. Хөвөх цэгтэй <code>y</code> утга нь шинэ NumPy массив руу далд хэлбэрээр дамжуулагдах тул <code>&gt;</code> бүүл операторын хоёр операндын хэлбэр ижил байгааг анхаарна уу. Цааш нь бид элементүүд нь ном бүрийн хувьд түүнийг бестселлер гэж үзэж болох эсэхийг заадаг бүүл массивыг үүсгэлээ: <code>x[:,1].astype(float) &gt; y = [ True True True False False True]</code>. Тиймээс эхний гурван ном болон сүүлийн ном нь бестселлер байна.</p>
+<p>Гуравдугаарт, бид босго утгаас давсан үнэлгээтэй бүх номыг ялган авахын тулд дурдсан бүүл массивыг анхны номын үнэлгээний массивын индексүүдийн массив болгон ашигласан. Илүү нарийвчилбал, зөвхөн <code>True</code> утга харгалзах дөрвөн номыг агуулсан дэд массивыг гарган авахын тулд <code>x[[ True True True False False True]]</code> <em>бүүл индексжүүлэлт</em>-ийг ашиглалаа. Ингээд бидний нэг мөрт кодын ажиллагааны дараах эцсийн үр дүнг авна:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(predict_bestseller(books, <span class="fl">3.9</span>))</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co">[['Coffee Break NumPy' '4.6']</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="co"> ['Lord of the Rings' '5.0']</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="co"> ['Harry Potter' '4.3']</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="co"> ['Coffee Break Python' '4.7']]</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Дүгнэж хэлэхэд: та зөвхөн бүүл индексжүүлэлт болон ламбда функцийн тусламжтайгаар өгөгдлийг хэрхэн шүүхийг сурлаа. Дараа нь бид логик операторуудыг авч үзэж, логик БА үйлдлийг товч бичих ашигтай заль мэхийг судлах болно.</p>
+</section>
+</section>
+<section id="статистик-үзүүлэлтүүд-математик-болон-логик-үйлдлүүдийн-тусламжтай-массивын-өргөтгөсөн-шүүлтүүр-үүсгэх-нь" class="level2">
+<h2 class="anchored" data-anchor-id="статистик-үзүүлэлтүүд-математик-болон-логик-үйлдлүүдийн-тусламжтай-массивын-өргөтгөсөн-шүүлтүүр-үүсгэх-нь">3.8. Статистик үзүүлэлтүүд, математик болон логик үйлдлүүдийн тусламжтай массивын өргөтгөсөн шүүлтүүр үүсгэх нь</h2>
+<p>Энэ хэсэгт та <em>гажуудал илрүүлэх (outlier detection)</em> хамгийн энгийн алгоритмтай танилцана: хэрэв ажиглагдсан утга дундаж утгаас нэг <em>стандарт хазайлт (standard deviation)</em>-аас илүү хэмжээгээр зөрүүтэй байвал түүнийг <em>гажууд утга буюу хэт хэлбэлзэл (outlier)</em> гэж үзнэ. Бид вэбсайтын идэвхтэй хэрэглэгчдийн тоо, <em>татгалзлын хувь (bounce rate)</em> болон сеансын дундаж үргэлжлэх хугацааг секундээр тодорхойлох зорилготой вэбсайтын өгөгдлийн шинжилгээний жишээг авч үзнэ. (<em>Татгалзлын хувь (bounce rate)</em> гэдэг нь ердөө ганц хуудас үзсэний дараа шууд сайтаас гардаг зочдын хувь хэмжээ юм. Татгалзлын хувь өндөр байх нь сайт сонирхолгүй эсвэл ашиггүй байж болзошгүйг илтгэх муу дохио болдог.) Бид өгөгдлийг судалж, гажууд утгуудыг илрүүлнэ.</p>
+<section id="ерөнхий-тайлбар-3" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-3">Ерөнхий тайлбар</h3>
+<p>Гажууд утгуудыг илрүүлэх бодлогыг бодохын тулд та эхлээд дундаж утга болон стандарт хазайлт гэж юу болох, <em>абсолют утга (absolute value)</em>-ыг хэрхэн тооцоолох болон <em>логик БА (logical AND)</em> үйлдлийг хэрхэн гүйцэтгэхийг ойлгох хэрэгтэй.</p>
+<section id="дундаж-утга-ба-стандарт-хазайлт" class="level4">
+<h4 class="anchored" data-anchor-id="дундаж-утга-ба-стандарт-хазайлт">Дундаж утга ба стандарт хазайлт</h4>
+<p>Нэгдүгээрт, бид хамгийн энгийн статистик ойлголтууд дээр үндэслэн гажууд утгын тодорхойлолтыг аажмаар томьёолно. Ажиглагдсан бүх өгөгдөл нь дундаж утгын орчимд <em>нормаль тархалттай (normally distributed)</em> байна гэж үзье. Жишээлбэл, өгөгдлийн утгуудын дараах дарааллыг авч үзье:</p>
+<pre class="text"><code>[ 8.78087409 10.95890859  8.90183201  8.42516116  9.26643393 12.52747974
+  9.70413087 10.09101284  9.90002825 10.15149208  9.42468412 11.36732294
+  9.5603904   9.80945055 10.15792838 10.13521324 11.0435137  10.06329581 
+--товчилсон--
+ 10.74304416 10.47904781]</code></pre>
+<p>Хэрэв энэ дарааллын <em>гистограмм (histogram)</em>-ыг байгуулбал иймэрхүү зураг гарна (Зураг 3.3).</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u03b_p107_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 3.3. Өгөгдлийн утгуудын дарааллын гистограмм</figcaption>
+</figure>
+</div>
+<p>Энэ дараалал нь <em>математик хүлээлт (mathematical expectation / mean)</em> нь <span class="math inline">\(10\)</span>, <em>стандарт хазайлт</em> нь <span class="math inline">\(1\)</span> байх <em>нормаль тархалт</em>-ыг санагдуулж байна. <span class="math inline">\(\mu\)</span> тэмдэгтээр тэмдэглэгддэг математик хүлээлт нь дарааллын бүх утгын дундаж утгыг илэрхийлнэ. <span class="math inline">\(\sigma\)</span> тэмдэгтээр тэмдэглэгддэг стандарт хазайлт нь өгөгдлийн олонлог дундаж утгаасаа хэр зэрэг хазайж буй хэмжүүрийг илэрхийлнэ. Тодорхойлолт ёсоор өгөгдлийн жинхэнэ нормаль тархалтын тохиолдолд нийт өгөгдлийн цэгүүдийн 68.2% нь стандарт хазайлтын интервал болох <span class="math inline">\([\omega_1 = \mu - \sigma,\; \omega_2 = \mu + \sigma]\)</span>-д багтдаг. Үүнээс гажууд утгын тодорхойлолт гарна: дурдсан интервалд багтахгүй аливаа утга нь гажууд утга мөн.</p>
+<p>Энэ жишээнд бид <span class="math inline">\(\mu = 10\)</span> ба <span class="math inline">\(\sigma = 1\)</span> байх нормаль тархалтаас өгөгдлийг үүсгэсэн бөгөөд үүний үр дүнд <span class="math inline">\(\omega_1 = \mu - 1 = 9\)</span> ба <span class="math inline">\(\omega_2 = \mu + 1 = 11\)</span> гэсэн интервал үүснэ. Цаашид бид математик хүлээлтээс стандарт хазайлтаар тодорхойлогдох интервалын хязгаараас хэтэрсэн аливаа ажиглагдсан утгыг <em>гажууд утга</em> гэж энгийнээр үзнэ. Манай өгөгдөлд хэрэглэвэл <span class="math inline">\([9, 11]\)</span> интервалын хүрээнээс халих аливаа утга нь гажууд утга гэсэн үг юм.</p>
+<p>Миний энэхүү графикийг үүсгэсэн энгийн кодыг Листинг 3.25-д үзүүлэв. Түүн дотроос математик хүлээлт болон стандарт хазайлтыг тодорхойлсон мөрүүдийг олж харахыг хичээгээрэй.</p>
+<p><strong>Листинг 3.25.</strong> Matplotlib сангийн тусламжтай гистограмм байгуулах нь</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>sequence <span class="op">=</span> np.random.normal(<span class="fl">10.0</span>, <span class="fl">1.0</span>, <span class="dv">500</span>)</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sequence)</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>plt.xkcd()</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>plt.hist(sequence)</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>plt.annotate(<span class="vs">r"</span><span class="dv">$</span><span class="er">\</span><span class="vs">omega_1=9</span><span class="dv">$</span><span class="vs">"</span>, (<span class="dv">9</span>, <span class="dv">70</span>))</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>plt.annotate(<span class="vs">r"</span><span class="dv">$</span><span class="er">\</span><span class="vs">omega_2=11</span><span class="dv">$</span><span class="vs">"</span>, (<span class="dv">11</span>, <span class="dv">70</span>))</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>plt.annotate(<span class="vs">r"</span><span class="dv">$\m</span><span class="vs">u=10</span><span class="dv">$</span><span class="vs">"</span>, (<span class="dv">10</span>, <span class="dv">90</span>))</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>plt.savefig(<span class="st">"plot.jpg"</span>)</span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ код нь Python хэлэнд зориулсан Matplotlib сангийн тусламжтайгаар гистограмм хэрхэн байгуулахыг харуулж байна. Гэвч бидний хувьд энд хамгийн гол нь энэ биш; би зүгээр л дээр дурдсан өгөгдлийн утгуудын дарааллыг хэрхэн үүсгэж болохыг онцлон харуулахыг хүссэн юм.</p>
+<p>Зүгээр л NumPy санг импортлож, өгөгдсөн математик хүлээлт ба стандарт хазайлт бүхий нормаль тархалтаас утгууд нь сонгогдсон шинэ NumPy массив үүсгэдэг <code>normal(математик_хүлээлт, хазайлт, хэлбэр)</code> функцийг олгодог <code>np.random</code> модулийг ашиглахад хангалттай. Яг энэ функцийг дуудахдаа бид дараалалд өгөгдөл үүсгэхийн тулд <code>математик_хүлээлт=10.0</code> болон <code>хазайлт=1.0</code> гэж зааж өгдөг. Энэ тохиолдолд <code>хэлбэр=500</code> параметр нь бид 500 өгөгдлийн цэг багтаасан нэг хэмжээст өгөгдлийн массив гарган авахыг хүсэж байгааг заана. Үлдсэн код нь график зурах тусгай хэв маяг болох <code>plt.xkcd()</code>-г идэвхжүүлж, <code>plt.hist(дараалал)</code> функцийн тусламжтай үүсгэсэн дараалал дээр үндэслэн шаардлагатай тайлбар тэмдэглэгээтэй гистограмм байгуулж, гарган авсан графикийг дэлгэцэд харуулдаг.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Тэмдэглэл
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>xkcd</code> графикийн нэрийг түгээмэл веб-комиксийн <code>xkcd</code> хуудаснаас (<a href="https://xkcd.com/" class="uri">https://xkcd.com/</a>) авсан болно.</p>
+</div>
+</div>
+<p>Нэг мөрт кодоо судлахаас өмнө бодлогынхоо шийдлийг эцэст нь хүргэхэд бидэнд хэрэг болох үлдсэн хоёр ур чадварыг товч авч үзье.</p>
+</section>
+<section id="абсолют-утгыг-олох-нь" class="level4">
+<h4 class="anchored" data-anchor-id="абсолют-утгыг-олох-нь">Абсолют утгыг олох нь</h4>
+<p>Хоёрдугаарт, боломжит гажууд утга нь дундаж утгаас стандарт хазайлтаас илүү хэмжээгээр хазайж байгаа эсэхийг шалгахын тулд бидэнд сөрөг утгуудыг эерэг утга болгон хувиргах шаардлага гарна. Бидэнд хазайлтын тэмдэг бус, харин зөвхөн түүний модуль л чухал. Үүнийг <em>абсолют утга (absolute value)</em> гэж нэрлэдэг. Листинг 3.26 дахь NumPy сангийн функц нь анхны массивын утгуудын модулийг агуулсан шинэ NumPy массивыг үүсгэдэг.</p>
+<p><strong>Листинг 3.26.</strong> NumPy дээр абсолют утга тооцоолох нь</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> np.array([<span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>, <span class="dv">2</span>, <span class="op">-</span><span class="dv">2</span>])</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(a)</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="co"># [ 1 -1  2 -2]</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.<span class="bu">abs</span>(a))</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a><span class="co"># [1 1 2 2]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>np.abs()</code> функц нь NumPy массивын сөрөг утгуудыг тэдгээрт харгалзах эерэг утга болгон хувиргадаг.</p>
+</section>
+<section id="логик-ба-үйлдэл" class="level4">
+<h4 class="anchored" data-anchor-id="логик-ба-үйлдэл">Логик БА үйлдэл</h4>
+<p>Гуравдугаарт, NumPy-ийн дараагийн функц нь <code>a</code> болон <code>b</code> хоёр бүүл массивыг нэгтгэж, тэдгээр массивын тус тусын бүүл утгуудыг логик БА үйлдлээр хослуулсан утга бүхий массивыг буцаадаг элементчилсэн <em>логик БА (logical AND)</em> үйлдлийг гүйцэтгэнэ (Листинг 3.27).</p>
+<p><strong>Листинг 3.27.</strong> NumPy массивууд дээр логик БА үйлдэл хэрэглэх нь</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> np.array([<span class="va">True</span>, <span class="va">True</span>, <span class="va">True</span>, <span class="va">False</span>])</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> np.array([<span class="va">False</span>, <span class="va">True</span>, <span class="va">True</span>, <span class="va">False</span>])</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.logical_and(a, b))</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a><span class="co"># [False  True  True False]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Бид <code>np.logical_and(a, b)</code> үйлдэлд хандсанаар <code>a</code> массивын <code>i</code> индекстэй элементийг <code>b</code> массивын ижил индекстэй элементтэй хослуулж байна. Үр дүн нь хэрэв <code>a[i]</code> ба <code>b[i]</code> хоёр операнд хоёулаа <code>True</code> байвал <code>True</code>, эсрэг тохиолдолд <code>False</code> байх бүүл утгуудын массив байна. Энэ нь стандарт логик үйлдлүүдийн тусламжтайгаар хэд хэдэн бүүл массивыг нэг массив болгон хураах боломжийг олгодог. Үүнийг ашиглах тохиромжтой хувилбаруудын нэг бол өмнөх нэг мөрт кодод хийсэнтэй төстэйгөөр бүүл шүүлтүүрийн массивуудыг нэгтгэх явдал юм.</p>
+<p>Анхаарна уу: <code>a</code> ба <code>b</code> хоёр бүүл массивыг хооронд нь үржүүлж болох бөгөөд энэ нь мөн <code>np.logical_and(a, b)</code> логик үйлдэлтэй эквивалент юм. Учир нь Python <code>True</code> утгыг бүхэл тоон <code>1</code> утгаар (эсвэл бүр <code>0</code>-ээс ялгаатай дурын бүхэл тоон утгаар), харин <code>False</code> утгыг бүхэл тоон <code>0</code> утгаар төлөөлүүлдэг. Хэрэв ямар нэг зүйлийг <code>0</code>-ээр үржүүлбэл <code>0</code> буюу <code>False</code> гарна. Энэ нь зөвхөн бүх операнд <code>True</code> байх үед л <code>True</code> (<span class="math inline">\(\neq 0\)</span> бүхэл тоон утга) гарна гэсэн үг юм.</p>
+<p>Энэхүү мэдлэгтэй болсноор та дараагийн нэг мөрт кодын хэсгийг ойлгоход бүрэн бэлэн боллоо.</p>
+</section>
+</section>
+<section id="код-3" class="level3">
+<h3 class="anchored" data-anchor-id="код-3">Код</h3>
+<p>Дараах нэг мөрт код нь статистик үзүүлэлтүүд нь дундаж утгаасаа нэг стандарт хазайлтаас илүү хэмжээгээр зөрүүтэй байх бүх гажууд өдрүүдийг олно.</p>
+<p><strong>Листинг 3.28.</strong> Математик хүлээлт, стандарт хазайлт болон дамжуулалт бүхий бүүл операторуудад зориулсан функцүүдийг ашигласан нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Хамаарлууд</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="co">## Вэбсайтын шинжилгээний өгөгдөл</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="co">## (мөр = өдөр), (баганууд = хэрэглэгчид, татгалзал, үргэлжлэх хугацаа)</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> np.array([[<span class="dv">815</span>, <span class="dv">70</span>, <span class="dv">115</span>],</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">767</span>, <span class="dv">80</span>, <span class="dv">50</span>],</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">912</span>, <span class="dv">74</span>, <span class="dv">77</span>],</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">554</span>, <span class="dv">88</span>, <span class="dv">70</span>],</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">1008</span>, <span class="dv">65</span>, <span class="dv">128</span>]])</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>mean, stdev <span class="op">=</span> np.mean(a, axis<span class="op">=</span><span class="dv">0</span>), np.std(a, axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a><span class="co"># [811.2  76.4  88. ], [152.97764543   6.85857128  29.04479299]</span></span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>outliers <span class="op">=</span> ((np.<span class="bu">abs</span>(a[:,<span class="dv">0</span>] <span class="op">-</span> mean[<span class="dv">0</span>]) <span class="op">&gt;</span> stdev[<span class="dv">0</span>])</span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>            <span class="op">*</span> (np.<span class="bu">abs</span>(a[:,<span class="dv">1</span>] <span class="op">-</span> mean[<span class="dv">1</span>]) <span class="op">&gt;</span> stdev[<span class="dv">1</span>])</span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a>            <span class="op">*</span> (np.<span class="bu">abs</span>(a[:,<span class="dv">2</span>] <span class="op">-</span> mean[<span class="dv">2</span>]) <span class="op">&gt;</span> stdev[<span class="dv">2</span>]))</span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb25-17"><a href="#cb25-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(a[outliers])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ кодын хэсэг ямар үр дүн хэвлэж гаргахыг тааж чадах уу?</p>
+</section>
+<section id="ажиллах-зарчим-3" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-3">Ажиллах зарчим</h3>
+<p>Өгөгдлийн олонлог нь өөр өөр өдрүүдэд харгалзах мөрүүд болон өдөр тутмын идэвхтэй хэрэглэгчдийн тоо, татгалзлын хувь болон сеансын дундаж үргэлжлэх хугацааг (секундээр) тусгасан гурван баганаас бүрдэнэ.</p>
+<p>Багана бүрийн хувьд бид дундаж утга болон стандарт хазайлтыг тооцоолно. Жишээлбэл, «Өдрийн идэвхтэй хэрэглэгчид» баганын дундаж утга нь <code>811.2</code>, харин түүний стандарт хазайлт нь <code>152.97</code> байна. <code>axis</code> аргументыг 94-р хуудасны «Дамжуулалт, хэрчлээсэд утга оноох болон хэлбэр өөрчлөх замаар массивын <span class="math inline">\(i\)</span>-р элемент бүрийг цэвэрлэх нь» хэсэгт тайлбарласантай ижлээр ашиглаж байгааг анхаарна уу.</p>
+<p>Бидний зорилго бол бүх гурван баганаараа гажууд байх вэбсайтын үзүүлэлтүүдийг илрүүлэх явдал юм. «Өдрийн идэвхтэй хэрэглэгчид» баганын тухайд <span class="math inline">\(811.2 - 152.97 = 658.23\)</span>-аас бага буюу <span class="math inline">\(811.2 + 152.23 = 963.43\)</span>-аас их аливаа ажиглагдсан утгыг гажууд утга гэж үзнэ.</p>
+<p>Гэхдээ ажиглагдсан бүх гурван баганын утгууд гажууд байх тохиолдолд л бид бүхэл <em>өдөр</em>-ийг гажууд гэж тооцно. Үүний тулд бид логик БА операторын тусламжтайгаар гурван бүүл массивыг нэгтгэнэ. Үр дүн нь бүх гурван баганын утга нь гажууд утга байх цорын ганц мөр байна:</p>
+<pre class="text"><code>[[1008   65  128]]</code></pre>
+<p>Дүгнэж хэлэхэд: та NumPy сангийн статистикийн энгийн хэрэгслүүдийн тусламжтайгаар гажууд утгыг хамгийн энгийнээр илрүүлэх зорилгоор NumPy-ийн логик БА операторыг хэрхэн ашиглахыг сурлаа. Дараа нь та Amazon-ий амжилтын нууц орц болох худалдан авахад тохиромжтой бүтээгдэхүүний зөвлөмжийн талаар мэдэж авах болно.</p>
+</section>
+</section>
+<section id="хамгийн-энгийн-ассоциацийн-шинжилгээ-x-барааг-худалдан-авагчид-y-барааг-ч-бас-авдаг" class="level2">
+<h2 class="anchored" data-anchor-id="хамгийн-энгийн-ассоциацийн-шинжилгээ-x-барааг-худалдан-авагчид-y-барааг-ч-бас-авдаг">3.9. Хамгийн энгийн ассоциацийн шинжилгээ: <span class="math inline">\(X\)</span> барааг худалдан авагчид <span class="math inline">\(Y\)</span> барааг ч бас авдаг</h2>
+<p>Та Amazon-ий зөвлөмжөөр бараа худалдаж авч байсан уу? Зөвлөмжийн алгоритмуудын суурьт <em>ассоциацийн шинжилгээ (association analysis)</em> хэмээх аргачлал ихэвчлэн оршдог. Энэ хэсэгт та ийм шинжилгээний үндсэн санаануудыг мэдэж, <em>зөвлөмжийн систем (recommender systems)</em>-ийн гүн рүү шумбан орох болно.</p>
+<section id="ерөнхий-тайлбар-4" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-4">Ерөнхий тайлбар</h3>
+<p>Ассоциацийн шинжилгээ нь худалдан авалтын түүхийн өгөгдөл дээр суурилдаг бөгөөд жишээ нь Amazon дээр «<span class="math inline">\(X\)</span> барааг худалдан авсан хүмүүс <span class="math inline">\(Y\)</span> барааг ч бас худалдаж авдаг» тухай мэдээллийг гарган авч болно. Янз бүрийн барааны ийм харилцан холбоо нь маркетингийн хамгийн чухал зарчмуудын нэг юм, учир нь энэ нь бие биеэ нөхөх бараануудыг холбоод зогсохгүй худалдан авагчид тодорхой <em>нийгмийн баталгаа (social proof)</em> буюу бусад хүмүүс ч мөн энэ барааг худалдаж авсан гэдгийг мэдэж, түүнийг худалдан авахад сэтгэл зүйн хувьд илүү таатай болгодог мэдээллийг өгдөг. Тэгэхээр энэ нь маркетологуудын хувьд гайхалтай хэрэгсэл юм.</p>
+<p>Зураг 3.4 дээрх практик жишээг авч үзье.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u03b_p113_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 3.4. «Бараа — Худалдан авагч» матриц: аль худалдан авагч ямар барааг худалдаж авсан бэ?</figcaption>
+</figure>
+</div>
+<p>Алиса, Боб, Луи болон Лариса гэсэн дөрвөн худалдан авагч ном, тоглоом, хөл бөмбөгийн бөмбөг, зөөврийн компьютер болон чихэвч гэсэн барааны янз бүрийн хослолыг худалдан авсан байна. Луи зөөврийн компьютер худалдаж авсан эсэхээс бусад тэдний тус бүрийн худалдан авсан бүх бүтээгдэхүүн танд мэдэгдэж байгаа гэж үзье. Таны бодлоор Луи түүнийг худалдаж авах магадлал хэр өндөр вэ?</p>
+<p>Ассоциацийн шинжилгээ (<em>хамтын шүүлт — collaborative filtering</em>) энэ асуултад хариулдаг. Үүний суурьт өнгөрсөнд ижил төстэй үйлдэл хийж байсан (жишээлбэл, ижил төстэй бараа худалдаж авч байсан) хоёр хүн ирээдүйд ч мөн ижил төстэй байдлаар үйлдэх магадлал өндөр гэсэн таамаглал оршдог. Худалдан авагч болох Луигийн зан төлөв нь Алисагийн зан төлөвтэй төстэй бөгөөд харин Алиса зөөврийн компьютер худалдаж авсан байна. Тиймээс зөвлөмжийн систем нь Луи ч мөн зөөврийн компьютер худалдаж авах магадлалтай гэж таамаглах ёстой.</p>
+<p>Дараагийн кодын хэсэг нь энэ бодлогыг бодоход хялбар болгоно.</p>
+</section>
+<section id="код-4" class="level3">
+<h3 class="anchored" data-anchor-id="код-4">Код</h3>
+<p>«Худалдан авагчдын ямар хувь нь хоёр номыг зэрэг худалдаж авах вэ?» гэсэн асуултад хариулахыг оролдоод үзье. Энэ өгөгдөл дээр үндэслэн зөвлөмжийн систем нь хэрэв худалдан авагчид эхэндээ зөвхөн нэгийг нь худалдаж авахаар зэхэж байвал тэдэнд номын «багц» худалдаж авахыг санал болгож чадна (Листинг 3.29).</p>
+<p><strong>Листинг 3.29.</strong> Хэрчлээс, <code>axis</code> аргумент, <code>shape</code> шинж чанар болон дамжуулалт бүхий массивууд дээрх энгийн арифметик үйлдлүүдийг ашигласан нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Хамаарлууд</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл: мөр бүр нь тодорхой худалдан авагчийн сагсанд харгалзана</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="co">## мөр = [курс 1, курс 2, цахим ном 1, цахим ном 2]</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="co">## 1 утга нь бараа худалдаж авсныг илэрхийлнэ</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>basket <span class="op">=</span> np.array([[<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>],</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>                   [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>],</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>                   [<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>],</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>                   [<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>],</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>                   [<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>],</span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>                   [<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>],</span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>                   [<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>],</span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>                   [<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>]])</span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a>copurchases <span class="op">=</span> np.<span class="bu">sum</span>(np.<span class="bu">all</span>(basket[:,<span class="dv">2</span>:], axis <span class="op">=</span> <span class="dv">1</span>)) <span class="op">/</span> basket.shape[<span class="dv">0</span>]</span>
+<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb27-17"><a href="#cb27-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(copurchases)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ кодын хэсгийг гүйцэтгэсний үр дүн ямар байх бол?</p>
+</section>
+<section id="ажиллах-зарчим-4" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-4">Ажиллах зарчим</h3>
+<p><code>basket</code> өгөгдлийн массив нь худалдан авагч бүрд нэг мөр, бараа бүрд нэг багана агуулна. <code>0</code> ба <code>1</code> баганын индекстэй эхний хоёр бараа нь онлайн-курсууд, харин <code>2</code> ба <code>3</code> баганын индекстэй сүүлийн хоёр бараа нь цахим номууд юм. <code>(i, j)</code> нүд дэх <code>1</code> утга нь <code>i</code>-р худалдан авагч <code>j</code>-р барааг худалдаж авсан болохыг илэрхийлнэ.</p>
+<p>Бидний зорилго бол хоёр цахим номыг хоёуланг нь худалдаж авсан худалдан авагчдын хувийг тооцоолох явдал тул бидэнд зөвхөн <code>2</code> ба <code>3</code>-р багана л сонирхолтой. Тиймээс бид юуны түрүүнд анхны массиваас харгалзах багануудыг ялган авч, ийм дэд массив гарган авна:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(basket[:,<span class="dv">2</span>:])</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="co">[[1 0]</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a><span class="co"> [0 1]</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a><span class="co"> [0 0]</span></span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a><span class="co"> [1 1]</span></span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a><span class="co"> [1 0]</span></span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a><span class="co"> [1 0]</span></span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a><span class="co"> [0 1]</span></span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a><span class="co"> [1 1]]</span></span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Үр дүнд нь бид зөвхөн гурав болон дөрөвдүгээр баганаас бүрдсэн массив авлаа.</p>
+<p>NumPy сангийн <code>all()</code> функц нь өгөгдсөн NumPy массив дахь бүх утга <code>True</code>-тэй тэнцүү эсэхийг шалгадаг. Тийм бол <code>True</code> буцаана. Эсрэг тохиолдолд <code>False</code> буцаана. <code>axis</code> аргументыг заасан үед <code>all()</code> функц нь яг ижил үйлдлийг хийх боловч заасан тэнхлэгийн дагуу гүйцэтгэнэ.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Тэмдэглэл
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>NumPy-ийн олон функцэд <code>axis</code> аргумент дахин дахин тааралддагийг та лав анзаарсан байх, тиймээс бага зэрэг цаг гарган түүнийг сайтар ойлгож авах нь зүйтэй. Заасан координатын тэнхлэг нь харгалзах нэгтгэгч функцээс (энэ тохиолдолд <code>all()</code>) хамааран нэг утга болон хураагддаг.</p>
+</div>
+</div>
+<p>Тиймээс дэд массивт <code>all()</code> функцийг хэрэглэсний үр дүнд дараах зүйл гарна:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.<span class="bu">all</span>(basket[:,<span class="dv">2</span>:], axis <span class="op">=</span> <span class="dv">1</span>))</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="co"># [False False False  True False False False  True]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энгийнээр хэлбэл, зөвхөн дөрөв дэх болон сүүлийн худалдан авагчид хоёр цахим номыг хоёуланг нь худалдан авсан байна.</p>
+<p>Харин бид худалдан авагчдын эзлэх хувийг сонирхож байгаа тул энэ бүүл массивын нийлбэрийг олж <code>2</code> гэсэн үр дүн аваад, нийт худалдан авагчдын тоо болох <code>8</code>-д хуваана. Үр дүнд нь бид хоёр цахим номыг хоёуланг нь авсан худалдан авагчдын хувь болох <code>0.25</code>-ыг авна.</p>
+<p>Дүгнэж хэлэхэд: та <code>shape</code> атрибут болон <code>axis</code> аргумент зэрэг NumPy сангийн үндсийг баталгаажуулж, тэдгээрийг янз бүрийн барааны хамтарсан худалдан авалтад шинжилгээ хийхэд хэрхэн хамт ашиглахыг сурлаа. Дараа нь бид энэ жишээн дээр үргэлжлүүлэн ажиллаж, NumPy болон Python-ий хэд хэдэн онцгой боломж болох дамжуулалт болон жагсаалтын ойлголтыг хослуулах замаар массивуудыг нэгтгэх илүү ахисан түвшний аргачлалуудыг судлах болно.</p>
+</section>
+</section>
+<section id="дунд-шатны-ассоциацийн-шинжилгээгээр-хамгийн-сайн-борлуулалттай-багцуудыг-олох-нь" class="level2">
+<h2 class="anchored" data-anchor-id="дунд-шатны-ассоциацийн-шинжилгээгээр-хамгийн-сайн-борлуулалттай-багцуудыг-олох-нь">3.10. Дунд шатны ассоциацийн шинжилгээгээр хамгийн сайн борлуулалттай багцуудыг олох нь</h2>
+<p>Ассоциацийн шинжилгээг илүү нарийвчлан судалцгаая.</p>
+<section id="ерөнхий-тайлбар-5" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-5">Ерөнхий тайлбар</h3>
+<p>Өмнөх хэсгийн жишээг авъя: худалдан авагчид дөрвөн барааны каталогоос тус бүрд нь бараанууд худалдан авдаг. Танай компани (худалдан авагчдад нэмэлт, ихэвчлэн хоорондоо холбоотой барааг санал болгосноор) дагалдах барааны борлуулалтыг нэмэгдүүлэхийг хүсэж байна. Барааны хослол бүрийн хувьд тэдгээрийг нэг ижил худалдан авагч хэр олон удаа худалдаж авсныг тооцоолж, хамтдаа хамгийн олон удаа худалдан авагддаг хоёр барааг олох шаардлагатай.</p>
+<p>Та энэ бодлогыг бодоход шаардлагатай бүх зүйлийг аль хэдийн мэддэг болсон тул эхэлцгээе!</p>
+</section>
+<section id="код-5" class="level3">
+<h3 class="anchored" data-anchor-id="код-5">Код</h3>
+<p>Дараагийн нэг мөрт код нь хамтдаа хамгийн олон удаа худалдан авагддаг хоёр барааг олоход зориулагдсан (Листинг 3.30).</p>
+<p><strong>Листинг 3.30.</strong> <code>max</code> функцийн <code>key</code> параметр болгон ламбда функц, жагсаалтын ойлголт болон дамжуулалт бүхий бүүл операторуудыг ашигласан нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Хамаарлууд</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл: мөр бүр нь тодорхой худалдан авагчийн сагсанд харгалзана</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="co">## мөр = [курс 1, курс 2, цахим ном 1, цахим ном 2]</span></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="co">## 1 утга нь бараа худалдаж авсныг илэрхийлнэ</span></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>basket <span class="op">=</span> np.array([[<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>],</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>                   [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>],</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>                   [<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>],</span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>                   [<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>],</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>                   [<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>],</span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>                   [<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>],</span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a>                   [<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>],</span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a>                   [<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>]])</span>
+<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт (хоёр мөр болгон хуваав)</span></span>
+<span id="cb30-15"><a href="#cb30-15" aria-hidden="true" tabindex="-1"></a>copurchases <span class="op">=</span> [(i,j,np.<span class="bu">sum</span>(basket[:,i] <span class="op">+</span> basket[:,j] <span class="op">==</span> <span class="dv">2</span>))</span>
+<span id="cb30-16"><a href="#cb30-16" aria-hidden="true" tabindex="-1"></a>               <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">4</span>) <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(i<span class="op">+</span><span class="dv">1</span>,<span class="dv">4</span>)]</span>
+<span id="cb30-17"><a href="#cb30-17" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb30-18"><a href="#cb30-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">max</span>(copurchases, key<span class="op">=</span><span class="kw">lambda</span> x:x[<span class="dv">2</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэхүү нэг мөрт шийдлийг гүйцэтгэсний үр дүн ямар байх бол?</p>
+</section>
+<section id="ажиллах-зарчим-5" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-5">Ажиллах зарчим</h3>
+<p>Өгөгдлийн массив нь худалдан авагч бүрд нэг мөр, бараа бүрд нэг багана бүхий худалдан авалтын тухай өгөгдлөөс бүрдэнэ. Бидний зорилго бол элемент бүр нь тодорхой барааны хослол болон эдгээр барааг хамт худалдаж авсан давтамжийг дүрсэлдэг кортежуудын жагсаалтыг гарган авах явдал юм. Жагсаалтын элемент бүрийн кортежийн эхний хоёр утга нь баганын индексүүд (хоёр барааны хослол) байх ёстой бол гурав дахь нь тэдгээрийг хамт худалдаж авсан тоог тусгах ёстой. Жишээлбэл, <code>(0, 1, 4)</code> кортеж нь <code>0</code>-р барааг авсан худалдан авагчид мөн <code>4</code> удаа <code>1</code>-р барааг худалдаж авсныг илэрхийлнэ.</p>
+<p>Үүнд хэрхэн хүрэх вэ? Бидний нэг мөрт код нь хэтэрхий урт бөгөөд номын нэг мөрөнд багтахгүй байгаа тул түүнийг бага зэрэг дахин форматлан хэсэгчлэн авч үзье:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт (хоёр мөр болгон хуваав)</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>copurchases <span class="op">=</span> [(i,j,np.<span class="bu">sum</span>(basket[:,i] <span class="op">+</span> basket[:,j] <span class="op">==</span> <span class="dv">2</span>))</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>               <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">4</span>) <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(i<span class="op">+</span><span class="dv">1</span>,<span class="dv">4</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>[(..., ..., ...) for ... in ... for ... in ...]</code> гадаад хэлбэрээс харахад бид <em>жагсаалтын ойлголт (list comprehension)</em>-ын тусламжтайгаар кортежуудын жагсаалтыг үүсгэсэн байна (2-р бүлгийг үзнэ үү). Биднийг дөрвөн баганатай массивын баганын индексийн бүх давтагдашгүй хослолууд сонирхож байна. Зөвхөн манай нэг мөрт кодын гаднах хэсгийн үр дүн энд байна:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>([(i,j) <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">4</span>) <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(i<span class="op">+</span><span class="dv">1</span>,<span class="dv">4</span>)])</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="co"># [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Ийнхүү жагсаалтад зургаан кортеж агуулагдах бөгөөд бүгд баганын индексүүдийн давтагдашгүй хослолууд байна.</p>
+<p>Одоо кортежийн гурав дахь элемент буюу <code>i</code> ба <code>j</code> барааг хамт худалдаж авсан тоонд анхаарлаа хандуулж болно:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>np.<span class="bu">sum</span>(basket[:,i] <span class="op">+</span> basket[:,j] <span class="op">==</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Бид хэрчлээсийн тусламжтайгаар анхны NumPy массиваас <code>i</code> болон <code>j</code> хоёр баганыг хоёуланг нь ялган авна. Дараа нь тэдгээрийг элемент бүрчлэн нэмнэ. Ингээд гарган авсан массив дахь нийлбэр <code>2</code>-той тэнцүү эсэхийг элемент бүрчлэн шалгах бөгөөд энэ нь хоёр баганад хоёуланд нь <code>1</code> байгааг буюу хоёр бараа хоёулаа худалдан авагдсаныг илтгэнэ. Үр дүн нь <code>True</code> утгууд нь нэг худалдан авагч хоёр барааг хамт худалдаж авсанд харгалзах бүүл массив байна.</p>
+<p>Гарган авсан бүх кортежийг бид <code>copurchases</code> жагсаалтад хадгална. Түүний элементүүд энд байна:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(copurchases)</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="co"># [(0, 1, 4), (0, 2, 2), (0, 3, 2), (1, 2, 5), (1, 3, 3), (2, 3, 2)]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Одоо зөвхөн хамтдаа хамгийн олон удаа худалдан авсан хоёр барааг олоход л үлдлээ:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">max</span>(copurchases, key<span class="op">=</span><span class="kw">lambda</span> x:x[<span class="dv">2</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Жагсаалтын хамгийн их элементийг олохын тулд бид <code>max()</code> функцийг ашиглалаа. Бид оролтод кортеж хүлээн авч, кортежийн гурав дахь утгыг (зэрэг хийгдсэн худалдан авалтын тоо) буцаадаг <em>түлхүүр функц (key function)</em>-ийг тодорхойлж, дараа нь эдгээр утгын хамгийн ихийг нь олсон. Нэг мөрт кодыг гүйцэтгэсний үр дүн дараах байдалтай харагдана:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">max</span>(copurchases, key<span class="op">=</span><span class="kw">lambda</span> x:x[<span class="dv">2</span>]))</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="co"># (1, 2, 5)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Хоёр болон гурав дахь барааг хамтдаа таван удаа худалдаж авсан байна. Барааны бусад ямар ч хослол ийм үзүүлэлтэд хүрээгүй. Тиймээс та даргадаа <code>1</code>-р барааг борлуулах үед <code>2</code>-р барааг нэмэлтээр борлуулахыг хичээх хэрэгтэй, мөн эсрэгээр нь санал болгох нь зүйтэй гэж зоригтой хэлж болно.</p>
+<p>Ийнхүү та Python болон NumPy-ийн олон төрлийн суурь боломжууд, ялангуяа дамжуулалт, жагсаалтын ойлголт, ламбда функцүүд болон түлхүүр функцүүдийн тухай мэдэж авлаа. Python код нь илэрхийлэх чадвараараа чухамхүү хэлний олон янзын элемент, функц болон заль мэхний хослолд өртэй байдаг билээ.</p>
+</section>
+</section>
+<section id="бүлгийн-дүгнэлт" class="level2">
+<h2 class="anchored" data-anchor-id="бүлгийн-дүгнэлт">Бүлгийн дүгнэлт</h2>
+<p>Энэ бүлэгт та массив, хэлбэр, координатын тэнхлэг, төрөл, дамжуулалт, өргөтгөсөн индексжүүлэлт, хэрчлээс, эрэмбэлэлт, хайлт, нэгтгэл болон статистик үзүүлэлтүүд зэрэг NumPy-ийн үндэстэй танилцлаа. Мөн та жагсаалтын ойлголт, логик үйлдэл болон ламбда функц зэрэг чухал зүйлс дээр практикт ажилласнаар Python хэлтэй ажиллах үндсэн ур чадвараа сайжруулсан. Эцэст нь, үүнээс дутуугүй чухал зүйл бол та өгөгдлийн шинжлэх ухааны суурь бодлогуудыг бодох явцдаа товч бөгөөд цэвэр код унших, ойлгох, бичих чадвараа улам сайжрууллаа.</p>
+<p>Python-ий хүрээн дэх янз бүрийн сонирхолтой асуудлуудыг иймэрхүү хурдацтай судлах ажлаа үргэлжлүүлье. Дараа нь бид <em>машин сургалт (machine learning)</em>-ын сэтгэл татам ертөнц рүү гүнзгийрэн орно. Та машин сургалтын хамгийн энгийн алгоритмуудтай танилцаж, түгээмэл <code>scikit-learn</code> сангийн тусламжтайгаар тэдгээрийн бүх боломжийг хэрхэн ганцхан мөр кодоор ашиглахыг мэдэж авах болно. Энэ сан нь машин сургалтын аль ч мэргэжилтэнд сайн танил билээ. Гэхдээ бүү айгаарай — таны дөнгөж сая олж авсан NumPy-тэй ажиллах ур чадварууд цааш өгүүлэх кодын хэсгүүдийг ойлгоход танд туслах болно.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./ch03a-data-science-part1.html" class="pagination-link" aria-label="3. Өгөгдлийн шинжлэх ухаан (1-р хэсэг)">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">3. Өгөгдлийн шинжлэх ухаан (1-р хэсэг)</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./ch04a-machine-learning-part1.html" class="pagination-link" aria-label="4. Машин сургалт (1-р хэсэг)">
+        <span class="nav-page-text"><span class="chapter-title">4. Машин сургалт (1-р хэсэг)</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

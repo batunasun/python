@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>2. Python-ий заль мэх ба илэрхийллүүд – Python-ийн нэг мөртүүд: Товч бөгөөд агуулга сайтай код</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./ch03a-data-science-part1.html" rel="next">
+<link href="./ch01-python-refresher.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-8575377b15774f46c10fa1d7752ca172.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ch02-python-tricks.html"><span class="chapter-title">2. Python-ий заль мэх ба илэрхийллүүд</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Python-ийн нэг мөртүүд: Товч бөгөөд агуулга сайтай код</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Номын тухай</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Удиртгал ба зохиогчийн тухай</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch01-python-refresher.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1. Python хэлний товч лавлах</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch02-python-tricks.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">2. Python-ий заль мэх ба илэрхийллүүд</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch03a-data-science-part1.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3. Өгөгдлийн шинжлэх ухаан (1-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch03b-data-science-part2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3. Өгөгдлийн шинжлэх ухаан (2-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch04a-machine-learning-part1.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4. Машин сургалт (1-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch04b-machine-learning-part2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4. Машин сургалт (2-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch05-regex.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5. Регуляр илэрхийллүүд</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch06a-algorithms-part1.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">6. Алгоритмууд (1-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch06b-algorithms-part2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6. Алгоритмууд (2-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./afterword.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Төгсгөл</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#жагсаалтын-ойлголтоор-хамгийн-өндөр-цалинтай-ажилтнуудыг-олох-нь" id="toc-жагсаалтын-ойлголтоор-хамгийн-өндөр-цалинтай-ажилтнуудыг-олох-нь" class="nav-link active" data-scroll-target="#жагсаалтын-ойлголтоор-хамгийн-өндөр-цалинтай-ажилтнуудыг-олох-нь">2.1. Жагсаалтын ойлголтоор хамгийн өндөр цалинтай ажилтнуудыг олох нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар" id="toc-ерөнхий-тайлбар" class="nav-link" data-scroll-target="#ерөнхий-тайлбар">Ерөнхий тайлбар</a></li>
+  <li><a href="#код" id="toc-код" class="nav-link" data-scroll-target="#код">Код</a></li>
+  <li><a href="#ажиллах-зарчим" id="toc-ажиллах-зарчим" class="nav-link" data-scroll-target="#ажиллах-зарчим">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#жагсаалтын-ойлголтоор-мэдээлэл-ихтэй-үгсийг-олох-нь" id="toc-жагсаалтын-ойлголтоор-мэдээлэл-ихтэй-үгсийг-олох-нь" class="nav-link" data-scroll-target="#жагсаалтын-ойлголтоор-мэдээлэл-ихтэй-үгсийг-олох-нь">2.2. Жагсаалтын ойлголтоор мэдээлэл ихтэй үгсийг олох нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-1" id="toc-ерөнхий-тайлбар-1" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-1">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-1" id="toc-код-1" class="nav-link" data-scroll-target="#код-1">Код</a></li>
+  <li><a href="#ажиллах-зарчим-1" id="toc-ажиллах-зарчим-1" class="nav-link" data-scroll-target="#ажиллах-зарчим-1">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#файл-унших" id="toc-файл-унших" class="nav-link" data-scroll-target="#файл-унших">2.3. Файл унших</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-2" id="toc-ерөнхий-тайлбар-2" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-2">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-2" id="toc-код-2" class="nav-link" data-scroll-target="#код-2">Код</a></li>
+  <li><a href="#ажиллах-зарчим-2" id="toc-ажиллах-зарчим-2" class="nav-link" data-scroll-target="#ажиллах-зарчим-2">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#ламбда-функц-ба-map-функц" id="toc-ламбда-функц-ба-map-функц" class="nav-link" data-scroll-target="#ламбда-функц-ба-map-функц">2.4. Ламбда функц ба map() функц</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-3" id="toc-ерөнхий-тайлбар-3" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-3">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-3" id="toc-код-3" class="nav-link" data-scroll-target="#код-3">Код</a></li>
+  <li><a href="#ажиллах-зарчим-3" id="toc-ажиллах-зарчим-3" class="nav-link" data-scroll-target="#ажиллах-зарчим-3">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#хэрчлээсийн-тусламжтай-дэд-тэмдэгт-мөрийн-орчныг-гарган-авах-нь" id="toc-хэрчлээсийн-тусламжтай-дэд-тэмдэгт-мөрийн-орчныг-гарган-авах-нь" class="nav-link" data-scroll-target="#хэрчлээсийн-тусламжтай-дэд-тэмдэгт-мөрийн-орчныг-гарган-авах-нь">2.5. Хэрчлээсийн тусламжтай дэд тэмдэгт мөрийн орчныг гарган авах нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-4" id="toc-ерөнхий-тайлбар-4" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-4">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-4" id="toc-код-4" class="nav-link" data-scroll-target="#код-4">Код</a></li>
+  <li><a href="#ажиллах-зарчим-4" id="toc-ажиллах-зарчим-4" class="nav-link" data-scroll-target="#ажиллах-зарчим-4">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#жагсаалтын-ойлголт-ба-хэрчлээсийг-хослуулах-нь" id="toc-жагсаалтын-ойлголт-ба-хэрчлээсийг-хослуулах-нь" class="nav-link" data-scroll-target="#жагсаалтын-ойлголт-ба-хэрчлээсийг-хослуулах-нь">2.6. Жагсаалтын ойлголт ба хэрчлээсийг хослуулах нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-5" id="toc-ерөнхий-тайлбар-5" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-5">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-5" id="toc-код-5" class="nav-link" data-scroll-target="#код-5">Код</a></li>
+  <li><a href="#ажиллах-зарчим-5" id="toc-ажиллах-зарчим-5" class="nav-link" data-scroll-target="#ажиллах-зарчим-5">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#хэрчлээсэд-утга-оноох-замаар-эвдэрсэн-жагсаалтыг-засах-нь" id="toc-хэрчлээсэд-утга-оноох-замаар-эвдэрсэн-жагсаалтыг-засах-нь" class="nav-link" data-scroll-target="#хэрчлээсэд-утга-оноох-замаар-эвдэрсэн-жагсаалтыг-засах-нь">2.7. Хэрчлээсэд утга оноох замаар эвдэрсэн жагсаалтыг засах нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-6" id="toc-ерөнхий-тайлбар-6" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-6">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-6" id="toc-код-6" class="nav-link" data-scroll-target="#код-6">Код</a></li>
+  <li><a href="#ажиллах-зарчим-6" id="toc-ажиллах-зарчим-6" class="nav-link" data-scroll-target="#ажиллах-зарчим-6">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#жагсаалт-залгах-замаар-зүрхний-үйл-ажиллагааны-өгөгдөлд-шинжилгээ-хийх-нь" id="toc-жагсаалт-залгах-замаар-зүрхний-үйл-ажиллагааны-өгөгдөлд-шинжилгээ-хийх-нь" class="nav-link" data-scroll-target="#жагсаалт-залгах-замаар-зүрхний-үйл-ажиллагааны-өгөгдөлд-шинжилгээ-хийх-нь">2.8. Жагсаалт залгах замаар зүрхний үйл ажиллагааны өгөгдөлд шинжилгээ хийх нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-7" id="toc-ерөнхий-тайлбар-7" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-7">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-7" id="toc-код-7" class="nav-link" data-scroll-target="#код-7">Код</a></li>
+  <li><a href="#ажиллах-зарчим-7" id="toc-ажиллах-зарчим-7" class="nav-link" data-scroll-target="#ажиллах-зарчим-7">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#генератор-илэрхийллийн-тусламжтай-хөдөлмөрийн-хөлсний-доод-хэмжээнээс-бага-цалин-олгодог-компаниудыг-олох-нь" id="toc-генератор-илэрхийллийн-тусламжтай-хөдөлмөрийн-хөлсний-доод-хэмжээнээс-бага-цалин-олгодог-компаниудыг-олох-нь" class="nav-link" data-scroll-target="#генератор-илэрхийллийн-тусламжтай-хөдөлмөрийн-хөлсний-доод-хэмжээнээс-бага-цалин-олгодог-компаниудыг-олох-нь">2.9. Генератор илэрхийллийн тусламжтай хөдөлмөрийн хөлсний доод хэмжээнээс бага цалин олгодог компаниудыг олох нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-8" id="toc-ерөнхий-тайлбар-8" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-8">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-8" id="toc-код-8" class="nav-link" data-scroll-target="#код-8">Код</a></li>
+  <li><a href="#ажиллах-зарчим-8" id="toc-ажиллах-зарчим-8" class="nav-link" data-scroll-target="#ажиллах-зарчим-8">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#zip-функцийн-тусламжтай-өгөгдлийн-санг-форматлах-нь" id="toc-zip-функцийн-тусламжтай-өгөгдлийн-санг-форматлах-нь" class="nav-link" data-scroll-target="#zip-функцийн-тусламжтай-өгөгдлийн-санг-форматлах-нь">2.10. <code>zip()</code> функцийн тусламжтай өгөгдлийн санг форматлах нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-9" id="toc-ерөнхий-тайлбар-9" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-9">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-9" id="toc-код-9" class="nav-link" data-scroll-target="#код-9">Код</a></li>
+  <li><a href="#ажиллах-зарчим-9" id="toc-ажиллах-зарчим-9" class="nav-link" data-scroll-target="#ажиллах-зарчим-9">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#бүлгийн-дүгнэлт" id="toc-бүлгийн-дүгнэлт" class="nav-link" data-scroll-target="#бүлгийн-дүгнэлт">Бүлгийн дүгнэлт</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-title">2. Python-ий заль мэх ба илэрхийллүүд</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Бид даалгаврыг ер бусын хурдан бөгөөд хялбар шийдэх аргуудыг <em>заль мэх (tricks)</em> гэж нэрлэнэ. Энэ номоос та кодыг товч болгох, мөн хэрэгжүүлэлтийг нь хурдасгах олон төрлийн заль мэх, арга барилтай танилцах болно. Хэдийгээр Python-ий нарийн арга барилууд энэ номын бүх техникийн бүлгүүдэд тааралдах боловч энэ бүлэг нь хамгийн илэрхий зүйлд буюу код бичих хурдыг мэдэгдэхүйц нэмэгдүүлж, хурдан бөгөөд төвөггүй эзэмшиж болох заль мэхүүдэд зориулагдсан болно.</p>
+<p>Мөн энэ бүлэг нь дараагийн илүү ахисан түвшний бүлгүүдийн суурь болж өгнө. Цаашид гарах материалыг ойлгохын тулд та энэ бүлгийн нэг мөрт кодуудад (one-liners) суурилсан ур чадваруудыг эзэмших шаардлагатай. Тухайлбал, бид үр ашигтай код бичих боломжийг олгодог Python-ий хамгийн энгийн боломжуудын өргөн хүрээг хамран авч үзэх бөгөөд үүнд <em>жагсаалтын ойлголт (list comprehension)</em>, файлд хандах, <code>map()</code> болон <code>reduce()</code> функцүүд, <em>ламбда функц (lambda function)</em>, <em>хэрчлээс (slicing)</em>, <em>хэрчлээсэд утга оноох (slice assignment)</em>, <em>генератор функц (generator function)</em> болон <code>zip()</code> функц орно.</p>
+<p>Хэрэв та аль хэдийн туршлагатай программист бол энэ бүлгийг гүйлгэн хараад, аль сэдвийг илүү гүнзгий судлах, аль сэдвийг нь аль хэдийн сайн мэдэхээ өөрөө шийдэж болно.</p>
+<section id="жагсаалтын-ойлголтоор-хамгийн-өндөр-цалинтай-ажилтнуудыг-олох-нь" class="level2">
+<h2 class="anchored" data-anchor-id="жагсаалтын-ойлголтоор-хамгийн-өндөр-цалинтай-ажилтнуудыг-олох-нь">2.1. Жагсаалтын ойлголтоор хамгийн өндөр цалинтай ажилтнуудыг олох нь</h2>
+<p>Энэ хэсэгт та Python хэл дээр жагсаалт үүсгэх маш гоёмсог, өндөр үр ашигтай, хэрэгцээтэй боломж болох <em>жагсаалтын ойлголт (list comprehension)</em>-той танилцана. Энэ нь номын цаашдын олон нэг мөрт кодуудад бидэнд хэрэг болно.</p>
+<section id="ерөнхий-тайлбар" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар">Ерөнхий тайлбар</h3>
+<p>Та томоохон компанийн хүний нөөцийн хэлтэст ажилладаг бөгөөд жилд дор хаяж 100 000 ам. долларын цалин авдаг бүх ажилтныг олох шаардлагатай болсон гэж төсөөлье. Гаралтын үр дүн нь ажилтны нэр болон жилийн цалин гэсэн хоёр утгаас бүрдэх <em>кортеж (tuple)</em>-уудын жагсаалт байх ёстой. Үүнийг хийх код доорх байдалтай байна:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>employees <span class="op">=</span> {<span class="st">'Alice'</span> : <span class="dv">100000</span>,</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>             <span class="st">'Bob'</span> : <span class="dv">99817</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>             <span class="st">'Carol'</span> : <span class="dv">122908</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>             <span class="st">'Frank'</span> : <span class="dv">88123</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>             <span class="st">'Eve'</span> : <span class="dv">93121</span>}</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>top_earners <span class="op">=</span> []</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> key, val <span class="kw">in</span> employees.items():</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> val <span class="op">&gt;=</span> <span class="dv">100000</span>:</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>        top_earners.append((key,val))</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(top_earners)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co"># [('Alice', 100000), ('Carol', 122908)]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ код зөв ажиллаж байгаа ч үүнээс илүү энгийн, хамаагүй товч бөгөөд тиймээс ч илүү уншигдахуйц аргаар яг ижил үр дүнг гарган авах боломжтой. Бусад нөхцөл тэнцүү үед цөөн мөр эзэлдэг шийдэл нь код уншиж буй хүнд илүү ойлгомжтой байдаг.</p>
+<p>Python хэлэнд шинэ жагсаалт үүсгэх гайхалтай арга бий: <em>жагсаалтын ойлголт</em>. Энэ нь дараах энгийн томьёогоор илэрхийлэгдэнэ:</p>
+<pre class="text"><code>[илэрхийлэл + контекст]</code></pre>
+<p>Гаднах дөрвөлжин хаалт нь үр дүн нь шинэ жагсаалт болохыг илтгэнэ. <em>Контекст (context)</em> нь жагсаалтын ямар элементүүдийг авахыг заана. <em>Илэрхийлэл (expression)</em> нь үр дүнг жагсаалтад нэмэхээс өмнө жагсаалтын элементүүдийг хэрхэн өөрчлөхийг тодорхойлно. Жишээг харъя:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>[x <span class="op">*</span> <span class="dv">2</span> <span class="cf">for</span> x <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энд <code>for x in range(3)</code> хэсэг нь контекст, харин үлдсэн <code>x * 2</code> хэсэг нь илэрхийлэл юм. Илэрхийлэл нь контекстоор үүсгэгдсэн <code>0</code>, <code>1</code>, <code>2</code> утгуудыг хоёр дахин нэмэгдүүлнэ. Тиймээс энэхүү жагсаалтын ойлголтын үр дүн нь дараах жагсаалт болно:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>[<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">4</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Илэрхийлэл ч, контекст ч дурын нарийн төвөгтэй байж болно. Илэрхийлэл нь контекстод тодорхойлсон аль ч хувьсагчийн функц байж, ямар ч тооцоолол хийж, тэр ч байтугай гадаад функцүүдийг дуудаж чадна. Илэрхийллийн үүрэг нь шинэ жагсаалтад нэмэхээс өмнө жагсаалтын элемент бүрийг өөрчлөх явдал юм.</p>
+<p>Контекст нь нэг эсвэл хэд хэдэн давхарласан <code>for</code> давталтаар тодорхойлогдсон нэг буюу хэд хэдэн хувьсагчаас бүрдэж болно. Мөн <code>if</code> операторыг ашиглан контекстийг хязгаарлаж болно. Энэ тохиолдолд хэрэглэгчийн заасан нөхцөл биелсэн үед л шинэ утга жагсаалтад нэмэгдэнэ.</p>
+<p>Жагсаалтын ойлголтыг жишээн дээр тайлбарлах нь хамгийн оновчтой. Дараах жишээнүүдийг анхааралтай судалж үзвэл энэ нь юу болохыг та бүрэн ойлгоно:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>([x <span class="cf">for</span> x <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">5</span>)])  <span class="co"># (1) x, (2) for x in range(5)</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># [0, 1, 2, 3, 4]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>Илэрхийлэл (1) (<code>x</code>):</strong> <em>адилтгах функц (identity function)</em> (<code>x</code> хувьсагчийн контекстийг өөрчлөхгүй).</li>
+<li><strong>Контекст (2) (<code>for x in range(5)</code>):</strong> контекст хувьсагч <code>x</code> нь <code>range</code> функцийн буцаах <code>0, 1, 2, 3, 4</code> гэсэн бүх утгыг авна.</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>([(x, y) <span class="cf">for</span> x <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>) <span class="cf">for</span> y <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>)])  <span class="co"># (1) (x, y), (2) for x in range(3) for y in range(3)</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co"># [(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2), (2, 0), (2, 1), (2, 2)]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>Илэрхийлэл (1) (<code>(x, y)</code>):</strong> <code>x</code> ба <code>y</code> контекст хувьсагчдаас шинэ кортеж үүсгэнэ.</li>
+<li><strong>Контекст (2) (<code>for x in range(3) for y in range(3)</code>):</strong> контекст хувьсагч <code>x</code> нь <code>range</code> функцийн буцаах бүх утгаар (<code>0, 1, 2</code>) давталт хийнэ; контекст хувьсагч <code>y</code> мөн адил хийнэ. Эдгээр хоёр <code>for</code> давталт нь давхарласан тул <code>y</code> контекст хувьсагч нь <code>x</code> контекст хувьсагчийн утга бүрийн хувьд өөрийн давталтыг давтан гүйцэтгэнэ. Ингэснээр <span class="math inline">\(3 \times 3 = 9\)</span> ширхэг контекст хувьсагчийн хослол үүснэ.</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>([x <span class="op">**</span> <span class="dv">2</span> <span class="cf">for</span> x <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">10</span>) <span class="cf">if</span> x <span class="op">%</span> <span class="dv">2</span> <span class="op">&gt;</span> <span class="dv">0</span>])  <span class="co"># (1) x ** 2, (2) for x in range(10) if x % 2 &gt; 0</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co"># [1, 9, 25, 49, 81]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>Илэрхийлэл (1) (<code>x ** 2</code>):</strong> контекст хувьсагч <code>x</code>-ийг квадрат зэрэгт дэвшүүлэх функц.</li>
+<li><strong>Контекст (2) (<code>for x in range(10) if x % 2 &gt; 0</code>):</strong> контекст хувьсагч <code>x</code> нь <code>range</code> функцийн буцаах <code>0, 1, 2, 3, 4, 5, 6, 7, 8, 9</code> бүх утгаар давталт хийх боловч зөвхөн сондгой тоонуудын хувьд, өөрөөр хэлбэл <code>x % 2 &gt; 0</code> нөхцөл биелэх үед л давталтад орно.</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>([x.lower() <span class="cf">for</span> x <span class="kw">in</span> [<span class="st">'I'</span>, <span class="st">'AM'</span>, <span class="st">'NOT'</span>, <span class="st">'SHOUTING'</span>]])  <span class="co"># (1) x.lower(), (2) for x in [...]</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co"># ['i', 'am', 'not', 'shouting']</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>Илэрхийлэл (1) (<code>x.lower()</code>):</strong> контекст хувьсагч <code>x</code>-ийг жижиг үсгэнд шилжүүлэх тэмдэгт мөрийн функц.</li>
+<li><strong>Контекст (2) (<code>for x in ['I', 'AM', 'NOT', 'SHOUTING']</code>):</strong> контекст хувьсагч <code>x</code> нь <code>'I'</code>, <code>'AM'</code>, <code>'NOT'</code>, <code>'SHOUTING'</code> гэсэн жагсаалт дахь бүх <em>тэмдэгт мөр (string)</em>-ийн утгуудаар давталт хийнэ.</li>
+</ul>
+<p>Одоо та доор харуулах кодын хэсэгт юу болж байгааг ойлгох боломжтой боллоо.</p>
+</section>
+<section id="код" class="level3">
+<h3 class="anchored" data-anchor-id="код">Код</h3>
+<p>Өмнө нь авч үзсэн ажилтнуудын цалингийн бодлогыг авч үзье: тэмдэгт мөрөн түлхүүртэй, бүхэл тоон утгатай <em>ассоциатив массив буюу толь бичиг (dictionary)</em>-ээс харгалзах утга нь <code>100 000</code>-аас их буюу тэнцүү байх <code>(түлхүүр, утга)</code> кортежуудын шинэ жагсаалт үүсгэх хэрэгтэй. Харгалзах кодыг Листинг 2.1-д үзүүлэв.</p>
+<p><strong>Листинг 2.1.</strong> Жагсаалтын ойлголтод зориулсан нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>employees <span class="op">=</span> {<span class="st">'Alice'</span> : <span class="dv">100000</span>,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>             <span class="st">'Bob'</span> : <span class="dv">99817</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>             <span class="st">'Carol'</span> : <span class="dv">122908</span>,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>             <span class="st">'Frank'</span> : <span class="dv">88123</span>,</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>             <span class="st">'Eve'</span> : <span class="dv">93121</span>}</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>top_earners <span class="op">=</span> [(k, v) <span class="cf">for</span> k, v <span class="kw">in</span> employees.items() <span class="cf">if</span> v <span class="op">&gt;=</span> <span class="dv">100000</span>]</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(top_earners)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ кодын хэсгийг ажиллуулахад ямар үр дүн гарах бол?</p>
+</section>
+<section id="ажиллах-зарчим" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим">Ажиллах зарчим</h3>
+<p>Энэ нэг мөрт кодыг илүү нарийвчлан авч үзье:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>top_earners <span class="op">=</span> [(k, v) <span class="cf">for</span> k, v <span class="kw">in</span> employees.items() <span class="cf">if</span> v <span class="op">&gt;=</span> <span class="dv">100000</span>]  <span class="co"># (1) (k, v), (2) for k, v ...</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>Илэрхийлэл (1) (<code>(k, v)</code>):</strong> контекст хувьсагч <code>k</code> ба <code>v</code>-ийн хувьд энгийн <code>(түлхүүр, утга)</code> кортеж үүсгэнэ.</li>
+<li><strong>Контекст (2) (<code>for k, v in employees.items() if v &gt;= 100000</code>):</strong> толь бичгийн <code>dict.items()</code> арга нь контекст хувьсагч <code>k</code>-г толь бичгийн бүх түлхүүрээр, харин контекст хувьсагч <code>v</code>-г тухайн <code>k</code>-д харгалзах утгуудаар давталт хийх боломжийг олгоно, гэхдээ зөвхөн <code>if</code> нөхцөлийн дагуу контекст хувьсагч <code>v</code>-ийн утга <code>100 000</code>-аас их буюу тэнцүү тохиолдолд л авна.</li>
+</ul>
+<p>Энэ нэг мөрт кодын гүйцэтгэлийн үр дүн дараах байдлаар харагдана:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(top_earners)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co"># [('Alice', 100000), ('Carol', 122908)]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэхүү энгийн нэг мөрт програмд бид <em>жагсаалтын ойлголт</em> хэмээх чухал ойлголттой танилцлаа. Ийм ойлголтууд энэ номын олон газарт ашиглагдах тул цааш уншихаасаа өмнө энэ хэсгийн жишээнүүдийг сайтар судалж ойлгоорой.</p>
+</section>
+</section>
+<section id="жагсаалтын-ойлголтоор-мэдээлэл-ихтэй-үгсийг-олох-нь" class="level2">
+<h2 class="anchored" data-anchor-id="жагсаалтын-ойлголтоор-мэдээлэл-ихтэй-үгсийг-олох-нь">2.2. Жагсаалтын ойлголтоор мэдээлэл ихтэй үгсийг олох нь</h2>
+<p>Энэ нэг мөрт кодод бид ихээхэн боломжийг агуулсан жагсаалтын ойлголтын үйл ажиллагааг улам гүнзгийрүүлэн судлах болно.</p>
+<section id="ерөнхий-тайлбар-1" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-1">Ерөнхий тайлбар</h3>
+<p>Хайлтын системүүд нь хэрэглэгчийн хайлтын хүсэлтэд хэр нийцэж байгаа зэргээр нь текстийн мэдээллийг эрэмбэлдэг. Үүний тулд хайлтын системүүд хайлт хийх шаардлагатай текстийн агуулгад шинжилгээ хийдэг. Аливаа текст нь үгсээс бүтнэ. Зарим үг нь текстийн агуулгын талаар ихээхэн мэдээлэл агуулдаг бол зарим нь үгүй. Эхний төрлийн үгсийн жишээ бол <em>white</em>, <em>whale</em>, <em>Captain</em>, <em>Ahab</em><a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> (хаанаас авсныг нь танив уу?) юм. Хоёр дахь төрлийн үгсийн жишээ бол <em>is</em>, <em>to</em>, <em>as</em>, <em>the</em>, <em>a</em> болон <em>how</em> бөгөөд эдгээр нь ихэнх текстэд ордог. Хайлтын системийг хэрэгжүүлэхдээ онцгой утга агуулаагүй үгсийг ихэвчлэн шүүж хаядаг. Хамгийн энгийн <em>эвристик арга (heuristic approach)</em> бол гурав буюу түүнээс цөөн үсэгтэй бүх үгийг шүүж хаях явдал юм.</p>
+</section>
+<section id="код-1" class="level3">
+<h3 class="anchored" data-anchor-id="код-1">Код</h3>
+<p>Бидний зорилго бол дараах бодлогыг бодох явдал: олон мөрт тэмдэгт мөрийн утга дээр үндэслэн мөр бүрийн бүх үгсээс бүрдсэн жагсаалтуудын жагсаалтыг үүсгэх, гэхдээ тэдгээр үгс нь гурав буюу түүнээс олон тэмдэгтийн урттай (илүү нарийвчилбал, 3-аас олон тэмдэгттэй) байна. Листинг 2.2-т өгөгдөл ба шийдлийг үзүүлэв.</p>
+<p><strong>Листинг 2.2.</strong> Мэдээлэл ихтэй үгсийг олох нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>text <span class="op">=</span> <span class="st">'''</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="st">Call me Ishmael. Some years ago - never mind how long precisely - having</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="st">little or no money in my purse, and nothing particular to interest me</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="st">on shore, I thought I would sail about a little and see the watery part</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="st">of the world. It is a way I have of driving off the spleen, and regulating</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="st">the circulation. - Moby Dick'''</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> [[x <span class="cf">for</span> x <span class="kw">in</span> line.split() <span class="cf">if</span> <span class="bu">len</span>(x)<span class="op">&gt;</span><span class="dv">3</span>] <span class="cf">for</span> line <span class="kw">in</span> text.split(<span class="st">'</span><span class="ch">\n</span><span class="st">'</span>)]</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(w)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ кодын хэсгийг ажиллуулахад ямар үр дүн гарах бол?</p>
+</section>
+<section id="ажиллах-зарчим-1" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-1">Ажиллах зарчим</h3>
+<p>Энэхүү нэг мөрт код нь хоёр давхарласан жагсаалтын ойлголтын илэрхийллийн тусламжтайгаар жагсаалтуудын жагсаалтыг үүсгэдэг:</p>
+<ul>
+<li>дотоод жагсаалтын ойлголт <code>[x for x in line.split() if len(x)&gt;3]</code> дотор өгөгдсөн мөрийг үгсийн дараалал болгон хуваахын тулд тэмдэгт мөрийн <code>split()</code> функц ашиглагддаг. Бид бүх <code>x</code> үгсээр давталт хийж, урт нь гурван тэмдэгтээс их байгаа үгсийг жагсаалтад нэмнэ;</li>
+<li>гадаад жагсаалтын ойлголт дотор өмнөх операторт ашиглагддаг <code>line</code> тэмдэгт мөрийн утгыг үүсгэдэг. Дахин хэлэхэд, текстийг шинэ мөрийн тэмдэгт <code>'\n'</code>-ээр хуваахын тулд <code>split()</code> функц ашиглагддаг.</li>
+</ul>
+<p>Мэдээж жагсаалтын ойлголтын хэлээр сэтгэж сурах шаардлагатай тул эхэндээ тэдгээр нь төвөгтэй санагдаж магадгүй. Гэхдээ та энэ номыг уншиж дуусах үед жагсаалтын ойлголт таны хувьд ердийн зүйл болж, Python хэл дээр ийм хэв маягаар кодыг хурдан бичдэг болно.</p>
+</section>
+</section>
+<section id="файл-унших" class="level2">
+<h2 class="anchored" data-anchor-id="файл-унших">2.3. Файл унших</h2>
+<p>Энэ хэсэгт бид файлаас өгөгдөл уншиж, үр дүнг тэмдэгт мөрийн утгуудын жагсаалт (мөр бүрд нэг утга) хэлбэрээр хадгална. Мөн уншсан мөрүүдийн эхлэл болон төгсгөлд байгаа бүх хоосон зайны тэмдэгтүүдийг (whitespace) устгана.</p>
+<section id="ерөнхий-тайлбар-2" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-2">Ерөнхий тайлбар</h3>
+<p>Python хэл дээр файл унших нь хэцүү биш боловч ихэвчлэн хэд хэдэн мөр код (мөн Google-ээс бага зэрэг хайлт хийх) шаарддаг. Доор Python хэл дээр файлаас өгөгдөл унших стандарт аргуудын нэгийг харуулав:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>filename <span class="op">=</span> <span class="st">"readFileDefault.py"</span> <span class="co"># энэ код</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>f <span class="op">=</span> <span class="bu">open</span>(filename)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>lines <span class="op">=</span> []</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> line <span class="kw">in</span> f:</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    lines.append(line.strip())</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(lines)</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="co">['filename = "readFileDefault.py" # энэ код',</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="co">'',</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="co">'f = open(filename)',</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="co">'lines = []',</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="co">'for line in f:',</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="co">'lines.append(line.strip())',</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a><span class="co">'',</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="co">'print(lines)']</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ кодын хэсэг нь одоогийн хавтас дахь <code>readFileDefault.py</code> файлд хадгалагдсан гэж үзье. Код нь тухайн файлыг нээж, хоосон <code>lines</code> жагсаалт үүсгээд, файлын бүх мөрөөр гүйх <code>for</code> давталтын бие дотор <code>append()</code> үйлдлийн тусламжтай түүнийг тэмдэгт мөрийн утгуудаар дүүргэдэг. Мөн бид эхлэл болон төгсгөлд байгаа бүх хоосон зайны тэмдэгтүүдийг устгахын тулд <code>strip()</code> тэмдэгт мөрийн аргыг ашигласан (эс бөгөөс мөрүүдэд шинэ мөрийн тэмдэгт <code>'\n'</code> мөн үлдэх байсан).</p>
+<p>Компьютер дээрх файлд хандахын тулд тэдгээрийг хэрхэн нээх, хаахыг мэдэх шаардлагатай. Өгөгдлийн файлд зөвхөн нээсний дараа л хандах боломжтой. Хэрэв файл хаагдсан бол бүх өгөгдөл түүнд бичигдсэн гэсэн үг. Python нь <em>буфер (buffer)</em> үүсгэж, бүх буферийг файлд бичих хүртэл хэсэг хугацаанд хүлээж магадгүй (Зураг 2.1). Үүний шалтгаан нь энгийн: файлд хандах нь нэлээд удаан хийгддэг. Үр ашгийг бодолцон Python нь битүүдийг тус тусад нь бичилгүй, буфер хангалттай тооны байтаар дүүрэхийг хүлээсний дараа буферийг бүхэлд нь файл руу буулган бичдэг.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u02_p048_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 2.1. Python хэл дээр файлыг нээх ба хаах нь</figcaption>
+</figure>
+</div>
+<p>Тийм ч учраас бүх өгөгдөл түр санах ойд үлдэлгүй зохих ёсоор бичигдсэнийг баталгаажуулахын тулд өгөгдөл бичсэний дараа <code>f.close()</code> командын тусламжтай файлыг хаахыг зөвлөдөг. Гэсэн хэдий ч Python файлыг автоматаар хаадаг хэд хэдэн онцгой тохиолдол байдаг, тухайлбал <em>лавлагааны тоолуур (reference count)</em> тэг болж буурах үед ийм зүйл болдог бөгөөд та үүнийг дараагийн кодоос харах болно.</p>
+</section>
+<section id="код-2" class="level3">
+<h3 class="anchored" data-anchor-id="код-2">Код</h3>
+<p>Бидний зорилго: файлыг нээж, бүх мөрийг уншиж, эхлэл ба төгсгөл дэх хоосон зайны тэмдэгтүүдийг устгаад үр дүнг жагсаалтад хадгалах. Харгалзах нэг мөрт кодыг Листинг 2.3-т үзүүлэв.</p>
+<p><strong>Листинг 2.3.</strong> Файлыг мөр мөрөөр унших нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>([line.strip() <span class="cf">for</span> line <span class="kw">in</span> <span class="bu">open</span>(<span class="st">"readFile.py"</span>)])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Дараагийн дэд хэсгийг уншихаасаа өмнө энэ кодын хэсгийг ажиллуулахад ямар үр дүн гарахыг тааж үзээрэй.</p>
+</section>
+<section id="ажиллах-зарчим-2" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-2">Ажиллах зарчим</h3>
+<p>Бид үүссэн жагсаалтыг командын бүрхүүлд хэвлэн гаргахын тулд <code>print()</code> операторыг ашигласан. Энэхүү жагсаалт нь жагсаалтын ойлголтын тусламжтай үүсгэгдсэн (2.1-р хэсгийг үзнэ үү). Жагсаалтын ойлголтын илэрхийлэл хэсэгт тэмдэгт мөр объектын <code>strip()</code> арга ашиглагдсан.</p>
+<p>Жагсаалтын ойлголтын контекст нь файлын бүх мөрөөр давталт хийнэ. Энэ нэг мөрт кодыг ажиллуулахад зүгээр л өөрөө (энэ нь өөрийн Python эх кодын файл болох <code>readFile.py</code>-ийг уншихад зориулагдсан тул) тэмдэгт мөр объект болж бүрхэгдэн жагсаалтад орсон байдлаар хэвлэгдэнэ:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>([line.strip() <span class="cf">for</span> line <span class="kw">in</span> <span class="bu">open</span>(<span class="st">"readFile.py"</span>)])</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="co"># ['print([line.strip() for line in open("readFile.py")])']</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ дэд хэсэг нь кодын товч байдлыг нэмэгдүүлэх нь үр ашигт ямар нэгэн хохирол учруулахгүйгээр түүнийг илүү уншигдахуйц болгодог болохыг харуулж байна.</p>
+</section>
+</section>
+<section id="ламбда-функц-ба-map-функц" class="level2">
+<h2 class="anchored" data-anchor-id="ламбда-функц-ба-map-функц">2.4. Ламбда функц ба map() функц</h2>
+<p>Энэ хэсэгт би таныг Python-ий хоёр чухал боломж болох Python хөгжүүлэгчийн багаж хэрэгслийн цүнхэнд байх үнэт хэрэгслүүд болох <em>ламбда функц (lambda function)</em> болон <code>map()</code> функцтэй танилцуулъя. Бид эдгээрийг тэмдэгт мөрүүдийн жагсаалтаас тодорхой утга хайхад ашиглана.</p>
+<section id="ерөнхий-тайлбар-3" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-3">Ерөнхий тайлбар</h3>
+<p>Та 1-р бүлгээс <code>def x</code> илэрхийлэл болон түүний дараа орох функцийн биеийн тусламжтай шинэ функцийг хэрхэн тодорхойлохыг мэдэж авсан. Гэвч энэ нь Python хэл дээр функц тодорхойлох цорын ганц арга биш юм. Та мөн буцаах утгатай (энэ нь кортеж, жагсаалт эсвэл олонлог гэх мэт ямар ч объект байж болно) энгийн функцийг тодорхойлохын тулд <em>ламбда функц</em>-ийг ашиглаж болно. Өөрөөр хэлбэл, ламбда функц нь дуудагч талд заавал объект-утга буцаадаг. Энэ нь практик дээр ламбда функцийн хэрэглээний хүрээг хязгаарладаг гэдгийг анхаараарай, учир нь энгийн функцээс ялгаатай нь тэдгээр нь дуудагч орчин руу объект буцаалгүйгээр код гүйцэтгэхэд зориулагдаагүй юм.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Тэмдэглэл
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Бид 1-р бүлэгт ламбда функцүүдийг аль хэдийн авч үзсэн боловч энэ нь номын даяар өргөн ашиглагддаг маш чухал ойлголт тул энэ хэсэгт илүү нарийвчлан авч үзэх болно.</p>
+</div>
+</div>
+<p>Ламбда функцийн тусламжтай та <code>lambda</code> түлхүүр үгийг зааж өгснөөр нэг мөр кодоор шинэ функц тодорхойлж чадна. Энэ нь ганц удаа ашиглаад дараа нь тэр даруй <em>хог цуглуулалт (garbage collection)</em>-д өртөх функцийг хурдан үүсгэх шаардлагатай үед тохиромжтой. Эхлээд ламбда функцийн яг синтаксийг харъя:</p>
+<pre class="text"><code>lambda аргументууд : буцаах илэрхийлэл</code></pre>
+<p>Ийм функцийн тодорхойлолт <code>lambda</code> түлхүүр үгээр эхэлж, түүнийг дуудах үед зааж өгөх шаардлагатай аргументуудын дараалал ард нь орно. Дараа нь хоёр цэг (<code>:</code>) болон ламбда функцийн аргументууд дээр үндэслэн буцаах утгыг тооцоолдог <em>буцаах илэрхийлэл</em> бичигдэнэ. Функцээр гаргах үр дүнг тооцоолох буцаах илэрхийлэл нь Python-ий ямар ч илэрхийлэл байж болно. Жишээ болгон дараах функцийн тодорхойлолтыг авч үзье:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">lambda</span> x, y: x <span class="op">+</span> y</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ ламбда функц нь <code>x</code> болон <code>y</code> гэсэн хоёр аргументтай. Буцаах утга нь тэдгээрийн нийлбэр буюу <code>x + y</code> юм.</p>
+<p>Ламбда функцүүдийг ихэвчлэн функцийг зөвхөн нэг удаа дуудах шаардлагатай бөгөөд нэг мөр кодоор хялбархан тодорхойлж болох үед ашигладаг. Түгээмэл жишээ: оролтын аргумент болгон функц объект <code>f</code> болон дараалал <code>s</code>-ийг хүлээн авдаг <code>map</code> функцтэй хамт ламбда функц ашиглах. Дараа нь <code>map</code> функц нь <code>s</code> дарааллын элемент бүрд <code>f</code> функцийг хэрэглэдэг. Мэдээж <code>f</code> функц аргументын оронд бүрэн хэмжээний нэрлэсэн функц тодорхойлж болно. Гэвч ялангуяа функц богино бөгөөд ганцхан удаа хэрэг болох бол энэ нь ихэвчлэн код уншигдах чадварыг бууруулдаг тул ламбда функц ашиглах нь дээр байдаг.</p>
+<p>Танд нэг мөрт кодоо харуулахаас өмнө амьдралыг тань ихээхэн хөнгөвчлөх Python-ий бас нэгэн заль мэхийг үзүүлье: <code>y in x</code> илэрхийллийн тусламжтай <code>x</code> тэмдэгт мөрийн утга нь <code>y</code> <em>дэд тэмдэгт мөр (substring)</em>-ийг агуулж байгаа эсэхийг шалгах. Энэ оператор нь <code>x</code> тэмдэгт мөр дотор <code>y</code> тэмдэгтийн мөр дор хаяж нэг удаа орсон бол <code>True</code> буцаана. Жишээлбэл, <code>'42' in 'The answer is 42'</code> илэрхийллийн утга <code>True</code>-тэй тэнцүү бол <code>'21' in 'The answer is 42'</code> илэрхийллийн утга <code>False</code>-тэй тэнцүү байна.</p>
+<p>Одоо бидний нэг мөрт кодыг харъя.</p>
+</section>
+<section id="код-3" class="level3">
+<h3 class="anchored" data-anchor-id="код-3">Код</h3>
+<p>Оролтод тэмдэгт мөрийн утгуудын жагсаалтыг хүлээн авснаар бидний дараагийн нэг мөрт код (Листинг 2.4) нь <em>бүүлийн утга (boolean)</em> болон анхны тэмдэгт мөрөөс бүрдэх кортежуудын шинэ жагсаалтыг үүсгэдэг. Бүүлийн утга нь анхны тэмдэгт мөрийн утга дотор <code>'anonymous'</code> тэмдэгтийн мөр тааралдаж байгаа эсэхийг заана! Бид үр дүнд гарсан жагсаалтыг <code>mark</code> гэж нэрлэсэн, учир нь бүүлийн утгууд нь жагсаалт дахь <code>'anonymous'</code> тэмдэгтийн мөр агуулсан тэмдэгт мөр элементүүдийг <em>тэмдэглэдэг (mark)</em>.</p>
+<p><strong>Листинг 2.4.</strong> <code>'anonymous'</code> тэмдэгтийн мөр агуулсан тэмдэгт мөрийн утгуудыг тэмдэглэх нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>txt <span class="op">=</span> [<span class="st">'lambda functions are anonymous functions.'</span>,</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>       <span class="st">'anonymous functions dont have a name.'</span>,</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>       <span class="st">'functions are objects in Python.'</span>]</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>mark <span class="op">=</span> <span class="bu">map</span>(<span class="kw">lambda</span> s: (<span class="va">True</span>, s) <span class="cf">if</span> <span class="st">'anonymous'</span> <span class="kw">in</span> s <span class="cf">else</span> (<span class="va">False</span>, s), txt)</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">list</span>(mark))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ кодын хэсгийг ажиллуулахад ямар үр дүн гарах бол?</p>
+</section>
+<section id="ажиллах-зарчим-3" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-3">Ажиллах зарчим</h3>
+<p><code>map()</code> функц нь анхны <code>txt</code> жагсаалтын тэмдэгт мөр элемент бүрд хэрэв тухайн тэмдэгт мөр элемент нь <code>anonymous</code> үгийг агуулж байвал <code>True</code>-тэй тэнцүү бүүлийн утгыг нэмж өгнө. Эхний аргумент нь нэргүй ламбда функц, харин хоёр дахь нь хүссэн дэд тэмдэгт мөрийг агуулж буй эсэхийг шалгахыг хүссэн тэмдэгт мөрийн утгуудын жагсаалт юм.</p>
+<p><code>'anonymous'</code> дэд тэмдэгт мөрийг хайхын тулд ламбда функцийн <code>(True, s) if 'anonymous' in s else (False, s)</code> буцаах илэрхийллийг ашигладаг. <code>s</code> утга нь ламбда функцийн оролтын аргумент бөгөөд энэ жишээнд тэмдэгт мөрийн утга байна. Хэрэв энэ тэмдэгт мөрөнд <code>'anonymous'</code> тэмдэгтийн дараалал тааралдвал илэрхийлэл нь <code>(True, s)</code> кортежийг буцаана. Эсрэг тохиолдолд <code>(False, s)</code> кортеж буцаана.</p>
+<p>Энэ нэг мөрт кодын ажиллагааны үр дүн дараах байдлаар харагдана:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">list</span>(mark))</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="co"># [(True, 'lambda functions are anonymous functions.'),</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="co"># (True, 'anonymous functions dont have a name.'),</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="co"># (False, 'functions are objects in Python.')]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Бүүлийн утгууд нь жагсаалт дахь зөвхөн эхний хоёр тэмдэгт мөр л <code>'anonymous'</code> дэд тэмдэгт мөрийг агуулж байгааг харуулж байна.</p>
+<p>Ламбда функцүүд дараагийн нэг мөрт кодуудад бидэнд маш их хэрэг болно. Үүнээс гадна та практик дээр тааралдах бүх Python кодын мөрийг ойлгох зорилгодоо улам ойртох болно.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Дасгал 2.1
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>map()</code> функцийн оронд жагсаалтын ойлголт ашиглан яг ижил үр дүнг гарган авч үзээрэй. (Шийдлийг бүлгийн төгсгөлөөс харж болно.)</p>
+</div>
+</div>
+</section>
+</section>
+<section id="хэрчлээсийн-тусламжтай-дэд-тэмдэгт-мөрийн-орчныг-гарган-авах-нь" class="level2">
+<h2 class="anchored" data-anchor-id="хэрчлээсийн-тусламжтай-дэд-тэмдэгт-мөрийн-орчныг-гарган-авах-нь">2.5. Хэрчлээсийн тусламжтай дэд тэмдэгт мөрийн орчныг гарган авах нь</h2>
+<p>Энэ хэсэгт та энгийн текстийн хүсэлтийг боловсруулахад <em>хэрчлээс (slicing)</em> — анхны бүрэн дарааллаас дэд дарааллыг «зүсэж авах» үйл явц — хэр чухал ойлголт болохыг мэдэж авна. Бид ямар нэгэн текстээс тодорхой тэмдэгтийн мөрийг хайж олоод, дараа нь түүнийг эргэн тойрон дахь тодорхой тооны тэмдэгтүүдийн хамт контекст болгон ялган авна.</p>
+<section id="ерөнхий-тайлбар-4" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-4">Ерөнхий тайлбар</h3>
+<p>Хэрчлээс нь Python-той холбоотой энгийн болоод ахисан түвшний олон ойлголт, ур чадварт маш чухал үүрэг гүйцэтгэдэг, жишээлбэл Python-ий суурилуулсан бүх өгөгдлийн бүтэц болох жагсаалт, кортеж, тэмдэгт мөрүүдийг ашиглахад. Мөн хэрчлээс нь NumPy, Pandas, TensorFlow, scikit-learn зэрэг Python-ий олон ахисан түвшний сангуудын үндэс суурь болдог. Хэрчлээсийг төгс эзэмших нь таны Python хөгжүүлэгчийн карьерт (эерэг утгаараа) даалууны эффект үзүүлэх болно.</p>
+<p>Хэрчлээс нь дарааллаас дэд дараалал, жишээлбэл тэмдэгтийн мөрийн хэсгийг гарган авах боломжийг олгодог. Синтакс нь маш ойлгомжтой. Тэмдэгт мөрийн утга, жагсаалт эсвэл кортежид зааж буй <code>x</code> хувьсагч өгөгдсөн байг. Түүнээс дэд дарааллыг дараах бичиглэлийн тусламжтай гарган авч болно:</p>
+<pre class="text"><code>x[эхлэл:төгсгөл:алхам]</code></pre>
+<p>Үр дүнд гарах дэд дараалал нь <code>эхлэл</code> индекс дээрээс эхэлж (ороод), <code>төгсгөл</code> индекс дээр дуусна (түүнийг оруулахгүйгээр). Хэрэв хүсвэл ямар элементүүдийг гарган авахыг тодорхойлдог, дарааллын зөвхөн <code>алхам</code> алхам тутамд байрлах элементүүдийг сонгох боломжийг олгодог заавал биш гурав дахь <code>алхам</code> аргументыг оруулж болно. Жишээлбэл, <code>x = 'hello world'</code> хувьсагчид <code>x[1:4:1]</code> хэрчлээсийн үйлдлийг хэрэглэхэд үр дүнд нь <code>'ell'</code> мөр гарна. Харин яг ижил хувьсагчийн хувьд <code>x[1:4:2]</code> хэрчлээсийн үйлдэл нь <code>'el'</code> мөрийг өгнө, учир нь эцсийн хэрчлээсэд зөвхөн хоёр дахь элемент бүр сонгогдоно. 1-р бүлгээс санаж байгаачлан, Python хэлэнд тэмдэгт мөр эсвэл жагсаалт зэрэг ямар ч төрлийн дарааллын эхний элементэд <code>0</code> индекс харгалздаг.</p>
+<p>Хэрэв <code>алхам</code> аргументыг оруулахгүй бол Python анхдагчаар түүнийг <code>1</code>-тэй тэнцүү гэж тооцдог. Жишээлбэл, <code>x[1:4]</code> хэрчлээс нь үр дүнд нь <code>'ell'</code> мөрийг өгнө.</p>
+<p>Хэрэв <code>эхлэл</code> эсвэл <code>төгсгөл</code> аргументуудыг орхивол Python таныг дарааллын эхнээс эхлүүлэх эсвэл төгсгөлд дуусгахыг хүсэж байна гэж үзнэ. Жишээлбэл, <code>x[:4]</code> хэрчлээс нь <code>'hell'</code> мөрийг өгөх бол <code>x[4:]</code> хэрчлээс нь <code>'o world'</code> мөрийг өгнө.</p>
+<p>Энэ боломжийг илүү сайн ойлгохын тулд дараах жишээнүүдийг анхааралтай хараарай:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> <span class="st">'Eat more fruits!'</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(s[<span class="dv">0</span>:<span class="dv">3</span>])</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Eat</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(s[<span class="dv">3</span>:<span class="dv">0</span>])       <span class="co"># (1)</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="co"># (хоосон мөр '')</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(s[:<span class="dv">5</span>])</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Eat m</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(s[<span class="dv">5</span>:])</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a><span class="co"># ore fruits!</span></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(s[:<span class="dv">100</span>])      <span class="co"># (2)</span></span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Eat more fruits!</span></span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(s[<span class="dv">4</span>:<span class="dv">8</span>:<span class="dv">2</span>])</span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a><span class="co"># mr</span></span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(s[::<span class="dv">3</span>])       <span class="co"># (3)</span></span>
+<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a><span class="co"># E rfi!</span></span>
+<span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-23"><a href="#cb21-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(s[::<span class="op">-</span><span class="dv">1</span>])      <span class="co"># (4)</span></span>
+<span id="cb21-24"><a href="#cb21-24" aria-hidden="true" tabindex="-1"></a><span class="co"># !stiurf erom taE</span></span>
+<span id="cb21-25"><a href="#cb21-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-26"><a href="#cb21-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(s[<span class="dv">6</span>:<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>])</span>
+<span id="cb21-27"><a href="#cb21-27" aria-hidden="true" tabindex="-1"></a><span class="co"># rom t</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Python-ий хамгийн энгийн <code>x[эхлэл:төгсгөл:алхам]</code> хэрчлээсийн загварын эдгээр хувилбарууд нь энэхүү аргын олон сонирхолтой шинж чанарыг харуулж байна:</p>
+<ul>
+<li>хэрэв <code>алхам</code> эерэг утгатай үед <code>эхлэл &gt;= төгсгөл</code> байвал хэрчлээс хоосон байна <strong>(1)</strong>;</li>
+<li>хэрэв <code>төгсгөл</code> аргумент нь дарааллын уртаас их байвал Python нь хамгийн баруун талын элементийг оруулан дарааллын бүх элементийг хэрчиж авна <strong>(2)</strong>;</li>
+<li>хэрэв <code>алхам</code> тэгээс их бол анхдагчаар хэрчлээсийн <code>эхлэл</code> нь хамгийн зүүн талын элемент, харин <code>төгсгөл</code> нь хамгийн баруун талын элемент (ороод) байна <strong>(3)</strong>;</li>
+<li>хэрэв <code>алхам</code> тэгээс бага бол хэрчлээс нь дарааллыг урвуу дарааллаар тойрно. <code>эхлэл</code> ба <code>төгсгөл</code> аргументуудыг заагаагүй үед хэрчлээс нь хамгийн баруун талын элементээс (ороод) эхэлж, хамгийн зүүн талын элементээр (ороод) дуусна <strong>(4)</strong>. Хэрэв <code>төгсгөл</code> аргумент заагдсан бол харгалзах байрлал хэрчлээсэд орохгүй болохыг анхаарна уу.</li>
+</ul>
+<p>Цааш нь бид өгөгдсөн тэмдэгт мөр доторх <code>утга</code> тэмдэгт мөрийн аргументын индексийг хайхын тулд хэрчлээс болон <code>string.find(утга)</code> аргыг ашиглана.</p>
+</section>
+<section id="код-4" class="level3">
+<h3 class="anchored" data-anchor-id="код-4">Код</h3>
+<p>Бидний зорилго бол олон мөрт тэмдэгт мөрийн утга дотроос тодорхой текстийг олох явдал юм. Дараа нь олдсон тохиолдлыг хүрээлж буй 18 тэмдэгт хэлбэрээр түүний шууд орчныг буцаах шаардлагатай. Хайж буй текстийн хамт орчныг нь гарган авах нь — яг л Google хайж буй түлхүүр үгийг хүрээлсэн текстийн хэсгийг харуулдаг шиг — олдсон мөрийн текстийн контекстийг харах боломжийг олгодог. Листинг 2.5-д бид Amazon-ий хувьцаа эзэмшигчдэд хандсан захидал дотроос <code>'SQL'</code> тэмдэгтийн мөрийг <code>'SQL'</code> мөрийг хүрээлсэн 18 тэмдэгтийн орчны хамт хайж байна.</p>
+<p><strong>Листинг 2.5.</strong> Текст дотроос тэмдэгтүүдийн дараалал болон түүний шууд орчныг хайх нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>letters_amazon <span class="op">=</span> <span class="st">'''</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="st">We spent several years building our own database engine,</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="st">Amazon Aurora, a fully-managed MySQL and PostgreSQL-compatible</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="st">service with the same or better durability and availability as</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a><span class="st">the commercial engines, but at one-tenth of the cost. We were</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a><span class="st">not surprised when this worked.</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="st">'''</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>find <span class="op">=</span> <span class="kw">lambda</span> x, q: x[x.find(q)<span class="op">-</span><span class="dv">18</span>:x.find(q)<span class="op">+</span><span class="dv">18</span>] <span class="cf">if</span> q <span class="kw">in</span> x <span class="cf">else</span> <span class="op">-</span><span class="dv">1</span></span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(find(letters_amazon, <span class="st">'SQL'</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ кодын хэсгийг ажиллуулахад ямар үр дүн гарахыг тааж үзээрэй.</p>
+</section>
+<section id="ажиллах-зарчим-4" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-4">Ажиллах зарчим</h3>
+<p>Бид хоёр аргументтай ламбда функц тодорхойлсон: тэмдэгт мөрийн утга <code>x</code> болон текст дотроос хайх хүсэлтийн мөр <code>q</code>. Бид энэ ламбда функцийг <code>find</code> нэртэй хувьсагчид оноосон. <code>find(x, q)</code> функц нь <code>x</code> текстийн мөр дотроос <code>q</code> хүсэлтийн мөрийг хайна.</p>
+<p>Хэрэв хайлтын хүсэлт <code>q</code> нь <code>x</code> тэмдэгт мөрийн утгад тааралдахгүй бол бид <code>-1</code> үр дүнг буцаана. Эсрэг тохиолдолд хайлтын хүсэлтийн эхний тохиолдлыг дээр нь зүүн талаас 18 тэмдэгт, баруун талаас 18 тэмдэгтийг хүсэлтийн орчин болгон текстийн мөрөөс хэрчиж авна. <code>x</code> доторх <code>q</code>-ийн эхний тохиолдлын индексийг бид <code>x.find(q)</code> тэмдэгт мөрийн функцийн тусламжтай олдог бөгөөд түүнийг хоёр удаа дууддаг: хэрчлээсийн эхлэх индекс болон дуусах индексийг тодорхойлохын тулд. Гэхдээ <code>q</code> хүсэлт ч, <code>x</code> тэмдэгт мөрийн утга ч өөрчлөгдөхгүй тул хоёр дуудалт нь ижил утга буцаана.</p>
+<p>Хэдийгээр энэ код маш сайн ажиллаж байгаа ч илүүц функцийн дуудалт нь нэмэлт тооцооллын нөөц шаарддаг бөгөөд энэ сул талыг тухайн функцийн эхний дуудалтын үр дүнг хадгалах туслах хувьсагч нэмж, цаашид уг үр дүнг дахин ашиглах зорилгоор тухайн хувьсагчийн утгад хандах замаар хялбархан засаж болно.</p>
+<p>Энэхүү хэлэлцүүлэг нь нэгэн чухал харилцан буултыг (trade-off) тодруулж байна: өөрсдийгөө нэг мөр кодоор хязгаарласнаар бид хайлтын хүсэлтийн эхний тохиолдлын индексийг хадгалах туслах хувьсагчийг тодорхойлж, дахин ашиглах боломжоо алддаг. Үүний оронд бид хэрчлээсийн эхлэх индексийг тооцоолох (мөн үр дүнг 18 индексийн байрлалаар багасгах) болон хэрчлээсийн дуусах индексийг тооцоолох (мөн үр дүнг 18 индексийн байрлалаар нэмэгдүүлэх) зорилгоор нэг ижил <code>find</code> функцийг ажиллуулах шаардлагатай болдог. 5-р бүлэгт би танд текстийн мөрүүдээс хэв маяг (pattern) хайх илүү үр ашигтай аргыг (<em>регуляр илэрхийлэл (regular expressions)</em>-ийн тусламжтай) танилцуулах бөгөөд энэ нь уг асуудлыг шийдэх боломжийг олгоно.</p>
+<p>Amazon-ий хувьцаа эзэмшигчдэд хандсан захидал дотроос <code>'SQL'</code> тэмдэгтийн мөрийг хайхад бид текст доторх хайлтын хүсэлтийн дараах тохиолдлыг олно:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(find(letters_amazon, <span class="st">'SQL'</span>))</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="co"># a fully-managed MySQL and PostgreSQL</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Үр дүнд нь бид хайсан тэмдэгтийн мөр болон түүний эргэн тойрон дахь хэдэн үгийг контекст болгон авна. Хэрчлээс бол Python хөгжүүлэгчийн суурь боловсролын хамгийн чухал бүрэлдэхүүн хэсэг юм. Нэг мөрт кодын бас нэгэн жишээг авч үзье.</p>
+</section>
+</section>
+<section id="жагсаалтын-ойлголт-ба-хэрчлээсийг-хослуулах-нь" class="level2">
+<h2 class="anchored" data-anchor-id="жагсаалтын-ойлголт-ба-хэрчлээсийг-хослуулах-нь">2.6. Жагсаалтын ойлголт ба хэрчлээсийг хослуулах нь</h2>
+<p>Энэ хэсэгт бид хоёр хэмжээст өгөгдлийн олонлогоос түүвэр хийхийн тулд жагсаалтын ойлголт ба хэрчлээсийн хослолыг ашиглана. Бидний зорилго бол хэтэрхий том өгөгдлийн олонлогоос жижиг боловч бүрэн төлөөлөх чадвартай өгөгдлийн түүвэр үүсгэх явдал юм.</p>
+<section id="ерөнхий-тайлбар-5" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-5">Ерөнхий тайлбар</h3>
+<p>Та томоохон банкинд санхүүгийн шинжээчээр ажилладаг бөгөөд хувьцааны ханшийг урьдчилан таамаглах зориулалттай <em>машин сургалт (machine learning)</em>-ын шинэ загвар сургаж байна гэж төсөөлье. Гэвч өгөгдлийн олонлог асар том бөгөөд загварыг сургах нь таны компьютер дээр үнэхээр мөнхийн хугацаа шаардаж байна. Жишээлбэл, машин сургалтад түүний параметрийн янз бүрийн олонлогийн хувьд загварын таамаглалын нарийвчлалыг ихэвчлэн хянадаг. Манай хэрэглээний програмд, жишээ нь, загварын сургалт дуусахыг олон цагаар хүлээх шаардлагатай болдог (том хэмжээний өгөгдөл дээр маш нарийн төвөгтэй загваруудыг сургах нь үнэхээр олон цаг зарцуулдаг). Хурдасгахын тулд бид хувьцааны ханшийн өгөгдлийн хоёр дахь цэг бүрийг хасаж, өгөгдлийн олонлогийг хоёр дахин багасгана. Энэ өөрчлөлт нь загварын алдаагүй байдлыг мэдэгдэхүйц бууруулах нь юу л бол.</p>
+<p>Энэ хэсэгт бид энэ бүлэгт өмнө нь танилцсан Python-ий хоёр боломж болох жагсаалтын ойлголт ба хэрчлээсэд хандана. Жагсаалтын ойлголт нь жагсаалтын бүх элементээр давталт хийж, тэдгээрийг дараалан өөрчлөх боломжийг олгодог. Хэрчлээс нь өгөгдсөн жагсаалтаас хоёр дахь элемент бүрийг хурдан сонгоход тусалдаг тул энгийн шүүлтийн үйлдлүүдэд төгс тохирдог. Эдгээр хоёр боломжийг хамтад нь ашиглахыг илүү анхааралтай авч үзье.</p>
+</section>
+<section id="код-5" class="level3">
+<h3 class="anchored" data-anchor-id="код-5">Код</h3>
+<p>Бидний зорилго бол одоо байгаа өгөгдөл дээр үндэслэн шинэ <em>сургалтын түүвэр (training sample)</em> буюу тус бүр нь зургаан <em>хөвөх таслалтай тоо (floating-point number)</em>-ноос бүрдэх жагсаалтуудын жагсаалтыг үүсгэх явдал юм. Үүний тулд анхны өгөгдлийн олонлогоос хөвөх таслалтай хоёр дахь утга бүрийг сонгож авна. Листинг 2.6-г харна уу.</p>
+<p><strong>Листинг 2.6.</strong> Өгөгдлөөс түүвэр хийх нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл (хувьцааны өдөр тутмын ханш ($))</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>price <span class="op">=</span> [[<span class="fl">9.9</span>, <span class="fl">9.8</span>, <span class="fl">9.8</span>, <span class="fl">9.4</span>, <span class="fl">9.5</span>, <span class="fl">9.7</span>],</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>         [<span class="fl">9.5</span>, <span class="fl">9.4</span>, <span class="fl">9.4</span>, <span class="fl">9.3</span>, <span class="fl">9.2</span>, <span class="fl">9.1</span>],</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>         [<span class="fl">8.4</span>, <span class="fl">7.9</span>, <span class="fl">7.9</span>, <span class="fl">8.1</span>, <span class="fl">8.0</span>, <span class="fl">8.0</span>],</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>         [<span class="fl">7.1</span>, <span class="fl">5.9</span>, <span class="fl">4.8</span>, <span class="fl">4.8</span>, <span class="fl">4.7</span>, <span class="fl">3.9</span>]]</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>sample <span class="op">=</span> [line[::<span class="dv">2</span>] <span class="cf">for</span> line <span class="kw">in</span> price]</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sample)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Ердийнхөөрөө та энэ кодын хэсгийг ажиллуулахад ямар үр дүн гарахыг тааж чадах эсэхээ шалгаад үзье.</p>
+</section>
+<section id="ажиллах-зарчим-5" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-5">Ажиллах зарчим</h3>
+<p>Бидний шийдэл хоёр шаттай аргыг ашигладаг. Нэгдүгээрт, бид анхны <code>price</code> жагсаалтын бүх мөрөөр давталт хийхийн тулд жагсаалтын ойлголтыг ашиглана. Хоёрдугаарт, мөр бүрийг хэрчих замаар хөвөх таслалтай утгуудын шинэ жагсаалт үүсгэнэ; үүний тулд бид <code>эхлэл</code> ба <code>төгсгөл</code> анхдагч параметртэй бөгөөд <code>алхам = 2</code> байх <code>line[эхлэл:төгсгөл:алхам]</code>-ийг нэмж бичнэ. Энэхүү хөвөх таслалтай тоонуудын шинэ жагсаалт нь (зургаагийн оронд) ердөө гурван хөвөх таслалтай утгаас бүрдэх бөгөөд үр дүнд нь дараах массив гарна:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sample)</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="co"># [[9.9, 9.8, 9.5], [9.5, 9.4, 9.2], [8.4, 7.9, 8.0], [7.1, 4.8, 4.7]]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ бол Python-ий суурилуулсан боломжийг ашигладаг энгийн нэг мөрт код юм. Гэсэн хэдий ч 3-р бүлэгт та өгөгдлийг судлахад NumPy санг ашигладаг бүр ч богино хувилбарыг харах болно.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Дасгал 2.2
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>3-р бүлгийг судалсны дараа энэ нэг мөрт кодод буцаж ирээд, NumPy сангийн боломжуудыг ашиглан түүний илүү товч хувилбарыг бичиж үзээрэй. Санамж: NumPy-ийн өргөтгөсөн хэрчлээсийн боломжийг ашиглаарай.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="хэрчлээсэд-утга-оноох-замаар-эвдэрсэн-жагсаалтыг-засах-нь" class="level2">
+<h2 class="anchored" data-anchor-id="хэрчлээсэд-утга-оноох-замаар-эвдэрсэн-жагсаалтыг-засах-нь">2.7. Хэрчлээсэд утга оноох замаар эвдэрсэн жагсаалтыг засах нь</h2>
+<p>Энэ хэсэгт та Python-ий гайхалтай боломж болох <em>хэрчлээсэд утга оноох (slice assignment)</em>-тай танилцана. Хэрчлээсэд утга оноох явцад анхны дарааллын дэд дарааллыг өөрчлөхийн тулд зүүн талд хэрчлээсийн бичиглэлийг ашигладаг.</p>
+<section id="ерөнхий-тайлбар-6" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-6">Ерөнхий тайлбар</h3>
+<p>Та өөрийн хэрэглэгчдэд ямар вэб хөтөч (Google Chrome, Firefox, Safari) тааралддагийг хянадаг жижиг интернет-стартапт ажилладаг гэж төсөөлье. Өгөгдөл нь өгөгдлийн санд (ӨС) хадгалагддаг. Тэдгээрт шинжилгээ хийхийн тулд та цуглуулсан хөтчүүдийн тухай өгөгдлийг тэмдэгт мөрийн утгуудын том жагсаалтад ачаалдаг боловч хяналтын алгоритмын алдаанаас болж хоёр дахь мөр бүр алдаатай бөгөөд зөв утгаар солих шаардлагатай болжээ.</p>
+<p>Танай вэб сервер хэрэглэгчийн эхний вэб хүсэлтийг үргэлж өөр URL руу дахин чиглүүлдэг (вэб хөгжүүлэлтэд <em>HTML 301: бүрмөсөн шилжсэн (moved permanently)</em> кодоор алдартай түгээмэл практик) гэж үзье. Үүнээс бид ихэнх тохиолдолд хөтчийн эхний утга нь хоёр дахь утгатай тэнцүү байх болно гэсэн дүгнэлт хийнэ, учир нь дахин чиглүүлэлтийг хүлээх зуур хэрэглэгчийн хөтөч өөрчлөгдөхгүй. Энэ нь анхны өгөгдлийг хялбархан сэргээх боломжтой гэсэн үг юм. Үнэн хэрэгтээ бид жагсаалт дахь хоёр дахь тэмдэгт мөрийн утга бүрийг давхардуулах, өөрөөр хэлбэл <code>['Firefox', 'corrupted', 'Chrome', 'corrupted']</code> жагсаалтыг <code>['Firefox', 'Firefox', 'Chrome', 'Chrome']</code> жагсаалт болгон хувиргах хэрэгтэй.</p>
+<p>Үүнийг хэрхэн хурдан, уншигдахуйц, үр ашигтай (боломжтой бол нэг мөр кодоор) хийх вэ? Эхлээд толгойд шинэ жагсаалт үүсгэж, эвдэрсэн жагсаалтаар давталт хийгээд, эвдрээгүй хөтчийн утга бүрийг шинэ жагсаалтад хоёр удаа нэмэх санаа орж ирдэг. Гэвч энэ нь код дотор тус бүр нь сая сая бичлэг багтааж болзошгүй хоёр жагсаалт байхыг шаардана. Түүнчлэн энэ шийдэл нь хэд хэдэн мөр код шаардах бөгөөд эх кодын товч бөгөөд уншигдахуйц байдалд сөргөөр нөлөөлнө.</p>
+<p>Азаар та саяхан Python-ий гайхалтай боломж болох <em>хэрчлээсэд утга оноох</em>-ын тухай мэдэж авлаа. Энэ нь <code>lst[i:j] = [00...0]</code> хэлбэрийн хэрчлээсийн бичиглэлийн тусламжтай <code>i</code> ба <code>j</code> индексүүдийн хооронд байрлах элементүүдийн дарааллыг сонгож, солих боломжийг олгодог. <code>lst[i:j]</code> хэрчлээс нь утга оноох үйлдлийн <em>зүүн талд</em> (бидний өмнө харсан шиг баруун талд биш) байрладаг учраас энэ боломжийг <em>хэрчлээсэд утга оноох</em> гэж нэрлэдэг.</p>
+<p>Хэрчлээсэд утга оноох санаа нь энгийн бөгөөд зүүн талд байгаа анхны дарааллын сонгосон бүх элементийг баруун талд байгаа элементүүдээр солиход оршино.</p>
+</section>
+<section id="код-6" class="level3">
+<h3 class="anchored" data-anchor-id="код-6">Код</h3>
+<p>Бидний зорилго бол хоёр дахь тэмдэгт мөрийн утга бүрийг өөрийнх нь яг өмнө байгаа утгаар солих явдал юм (Листинг 2.7).</p>
+<p><strong>Листинг 2.7.</strong> Бүх эвдэрсэн мөрийг солих нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>visitors <span class="op">=</span> [<span class="st">'Firefox'</span>, <span class="st">'corrupted'</span>, <span class="st">'Chrome'</span>, <span class="st">'corrupted'</span>,</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>            <span class="st">'Safari'</span>, <span class="st">'corrupted'</span>, <span class="st">'Safari'</span>, <span class="st">'corrupted'</span>,</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>            <span class="st">'Chrome'</span>, <span class="st">'corrupted'</span>, <span class="st">'Firefox'</span>, <span class="st">'corrupted'</span>]</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>visitors[<span class="dv">1</span>::<span class="dv">2</span>] <span class="op">=</span> visitors[::<span class="dv">2</span>]</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(visitors)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ кодыг гүйцэтгэсний үр дүнд засварлагдсан хөтчүүдийн дараалал ямар байх бол?</p>
+</section>
+<section id="ажиллах-зарчим-6" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-6">Ажиллах зарчим</h3>
+<p>Бидний нэг мөрт шийдэл нь «эвдэрсэн» тэмдэгт мөрийн утгуудыг жагсаалтад тэдгээрийн өмнө нь ордог хөтчүүдийн мөрөөр сольдог. <code>visitors</code> жагсаалт дахь эвдэрсэн элементүүдэд хандахын тулд хэрчлээсэд утга оноох бичлэг ашиглагддаг. Дараах кодын хэсэгт сонгогдсон элементүүдийг (сондгой индексүүд дээрх <code>'corrupted'</code> утгууд) зааж харуулав:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Сонгогдсон элементүүд (индекс 1, 3, 5, 7, 9, 11): бүх 'corrupted' утгууд</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>visitors <span class="op">=</span> [<span class="st">'Firefox'</span>, <span class="st">'corrupted'</span>, <span class="st">'Chrome'</span>, <span class="st">'corrupted'</span>,</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>            <span class="st">'Safari'</span>, <span class="st">'corrupted'</span>, <span class="st">'Safari'</span>, <span class="st">'corrupted'</span>,</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>            <span class="st">'Chrome'</span>, <span class="st">'corrupted'</span>, <span class="st">'Firefox'</span>, <span class="st">'corrupted'</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Бидний код эдгээр сонгогдсон элементүүдийг утга оноох үйлдлийн баруун талд байрлах хэрчлээсээр сольдог. Тэдгээр элементүүдийг (тэгш индексүүд дээрх хөтчийн утгууд) дараах кодын хэсэгт зааж харуулав:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Орлуулах элементүүд (индекс 0, 2, 4, 6, 8, 10): бүх хөтчийн нэрс</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>visitors <span class="op">=</span> [<span class="st">'Firefox'</span>, <span class="st">'corrupted'</span>, <span class="st">'Chrome'</span>, <span class="st">'corrupted'</span>,</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>            <span class="st">'Safari'</span>, <span class="st">'corrupted'</span>, <span class="st">'Safari'</span>, <span class="st">'corrupted'</span>,</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>            <span class="st">'Chrome'</span>, <span class="st">'corrupted'</span>, <span class="st">'Firefox'</span>, <span class="st">'corrupted'</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Эхний заасан олонлогийн элементүүд хоёр дахь олонлогийн элементүүдээр солигдоно. Тиймээс эцсийн <code>visitors</code> жагсаалт иймэрхүү харагдана (солигдсон элементүүд нь сондгой индексүүд дээрх давхардсан хөтчийн нэрс болно):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(visitors)</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="co">'''</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a><span class="co">['Firefox', 'Firefox', 'Chrome', 'Chrome',</span></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a><span class="co">'Safari', 'Safari', 'Safari', 'Safari',</span></span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a><span class="co">'Chrome', 'Chrome', 'Firefox', 'Firefox']</span></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a><span class="co">'''</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Үр дүн нь бүх <code>'corrupted'</code> тэмдэгт мөрийн утгууд нь тэдгээрийн өмнө байсан хөтчүүдийг заасан тэмдэгт мөрийн утгуудаар солигдсон анхны жагсаалт байна. Ингэснээр бид эвдэрсэн өгөгдлийн олонлогийг заслаа.</p>
+<p>Хэрчлээсэд утга оноох нь бидний жижиг даалгаврыг шийдэх хамгийн энгийн бөгөөд хамгийн үр ашигтай арга юм. Цэвэрлэсэн өгөгдөл дэх хөтчийн ашиглалтын статистик гажигдаагүй болохыг анхаарна уу: эвдэрсэн өгөгдөлд 70%-ийн зах зээлийн эзлэх хувьтай байсан хөтөч цэвэрлэсэн өгөгдөлд ч мөн 70%-ийн зах зээлийн эзлэх хувиа хадгална. Цэвэрлэсэн өгөгдлийг дараа нь цаашдын шинжилгээнд ашиглаж болно — жишээлбэл, Safari хэрэглэгчид илүү сайн худалдан авагчид мөн эсэхийг мэдэхийн тулд (эцсийн эцэст тэд ихэвчлэн техник хангамжид илүү их мөнгө зарцуулдаг).</p>
+<p>Ийнхүү та нэмэлт объект үүсгэхгүйгээр жагсаалтыг програмын аргаар өөрчлөх энгийн бөгөөд товч аргачлалыг эзэмшлээ.</p>
+</section>
+</section>
+<section id="жагсаалт-залгах-замаар-зүрхний-үйл-ажиллагааны-өгөгдөлд-шинжилгээ-хийх-нь" class="level2">
+<h2 class="anchored" data-anchor-id="жагсаалт-залгах-замаар-зүрхний-үйл-ажиллагааны-өгөгдөлд-шинжилгээ-хийх-нь">2.8. Жагсаалт залгах замаар зүрхний үйл ажиллагааны өгөгдөлд шинжилгээ хийх нь</h2>
+<p>Энэ хэсэгт та мөчлөгт өгөгдөл үүсгэхийн тулд <em>жагсаалт залгах буюу конкатенац (list concatenation)</em>-ийн тусламжтай жижиг жагсаалтуудыг олон дахин хуулбарлаж, нэг том жагсаалт болгон нэгтгэх талаар суралцах болно.</p>
+<section id="ерөнхий-тайлбар-7" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-7">Ерөнхий тайлбар</h3>
+<p>Энэ удаад бид эмнэлэгт зориулсан жижиг програм хангамжийн төсөл дээр ажиллаж байна. Бидний даалгавар бол өвчтөнүүдийн зүрхний мөчлөгийг хянах замаар тэдний эрүүл мэндийн байдлын статистикийг ажиглах, дүрслэх явдал юм. Зүрхний мөчлөгийн өгөгдлийн графикийг байгуулснаар бид эмч нар болон өвчтөнүүдэд энэ мөчлөгөөс гарч болзошгүй хазайлтыг хянахад нь тусалдаг. Жишээлбэл, <code>[62, 60, 62, 64, 68, 77, 80, 76, 71, 66, 61, 60, 62]</code> жагсаалтад хадгалагдсан дан зүрхний мөчлөгийн хэмжилтийн цуваа өгөгдсөн үед Зураг 2.2-т үзүүлсэнтэй төстэй дүрслэлийг гарган авах шаардлагатай.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u02_p062_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 2.2. Хэмжсэн өгөгдлийн жагсаалтаас сонгосон утгуудыг хуулбарлах замаар хүлээгдэж буй зүрхний мөчлөгийг дүрслэх нь</figcaption>
+</figure>
+</div>
+<p>Асуудал нь бидний жагсаалт дахь эхний ба хоёр дахь (мөн сүүлийн хоёр) өгөгдлийн утга илүүдэлтэй байгаад оршино: <code>[62, 60, 62, 64, 68, 77, 80, 76, 71, 66, 61, 60, 62]</code>. Энэ нь нэг бүтэн мөчлөгийг дүрсэлсэн болохыг илтгэх үүднээс ганц зүрхний мөчлөгийн графикийг байгуулахад тохиромжтой байдаг. Гэсэн хэдий ч нэг ижил зүрхний мөчлөгийг хуулбарлах үед хүлээгдэж буй зүрхний мөчлөгүүд маань Зураг 2.3 дээрх шиг харагдахгүйн тулд эдгээр илүүдэл өгөгдлөөс салах шаардлагатай.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u02_p063_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 2.3. Илүүдэл өгөгдлийг шүүхгүйгээр хэмжсэн өгөгдлийн жагсаалтын бүх утгыг хуулбарлан хүлээгдэж буй зүрхний мөчлөгийг дүрслэх нь</figcaption>
+</figure>
+</div>
+<p>Анхны жагсаалтаас илүүдэл эхний хоёр болон сүүлийн хоёр өгөгдлийн утгыг устгаж <em>цэвэрлэх</em> шаардлагатай нь тодорхой, өөрөөр хэлбэл <code>[62, 60, 62, 64, 68, 77, 80, 76, 71, 66, 61, 60, 62]</code> жагсаалт нь <code>[60, 62, 64, 68, 77, 80, 76, 71, 66, 61]</code> болж хувирна (код нь эхний 1 утга болон сүүлийн 2 утгыг хасаад 10 элемент үлдээдэг болохыг доорх шийдлээс анхаараарай).</p>
+<p>Бид хэрчлээсийг Python-ий шинэ боломж болох <em>жагсаалт залгах буюу конкатенац (list concatenation)</em>-тай хослуулан ашиглаж болох бөгөөд энэ нь одоо байгаа жагсаалтуудыг <em>конкатенац</em> (өөрөөр хэлбэл <em>нэгтгэх</em>) хийх замаар шинэ жагсаалт үүсгэдэг. Жишээлбэл, <code>[1, 2, 3] + [4, 5]</code> үйлдэл нь одоо байгаа жагсаалтуудыг солихгүйгээр <code>[1, 2, 3, 4, 5]</code> шинэ жагсаалтыг үүсгэнэ. Үүний зэрэгцээ нэг ижил жагсаалтыг олон дахин залгахын тулд <code>*</code> үйлдлийг гүйцэтгэж болно: жишээлбэл, <code>[1, 2, 3] * 3</code> үйлдэл нь <code>[1, 2, 3, 1, 2, 3, 1, 2, 3]</code> гэсэн шинэ жагсаалтыг үүсгэнэ.</p>
+<p>Үүнээс гадна үүсгэсэн зүрхний үйл ажиллагааны өгөгдлийн графикийг байгуулахын тулд <code>matplotlib.pyplot</code> модулийг ашиглаж болно. <code>matplotlib</code> сангийн <code>plot(data)</code> функц нь оролтод <em>давталт хийх боломжтой объект (iterable)</em> болох <code>data</code> аргументыг (<em>давталт хийх боломжтой</em> гэдэг нь зүгээр л жагсаалт шиг давталтаар тойрч болох объектыг хэлнэ) хүлээн авч, түүнийг хоёр хэмжээст график дээрх дараагийн өгөгдлийн төрлүүдийн <code>y</code> утга болгон ашигладаг. Энэ жишээг илүү нарийвчлан авч үзье.</p>
+</section>
+<section id="код-7" class="level3">
+<h3 class="anchored" data-anchor-id="код-7">Код</h3>
+<p>Бидэнд зүрхний мөчлөгийн хэмжилтийг тусгасан бүхэл тоонуудын жагсаалт өгөгдсөн байна. Эхлээд бид энэ жагсаалтаас илүүдэл утгуудыг (эхний болон сүүлийн хоёр утга хэмээн тайлбарласан боловч код дээр <code>[1:-2]</code> буюу эхний 1, сүүлийн 2 утгыг) устгаж өгөгдлийг цэвэрлэхийг хүсэж байна. Дараа нь зүрхний мөчлөгийг ирээдүйн цаг хугацааны хувилбаруудад хуулбарлах замаар хүлээгдэж буй ирээдүйн зүрхний цохилтын давтамжийн утгуудтай шинэ жагсаалт үүсгэнэ. Кодыг Листинг 2.8-д үзүүлэв.</p>
+<p><strong>Листинг 2.8.</strong> Янз бүрийн цаг мөчид зүрхний цохилтын давтамжийг урьдчилан таамаглах нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Хамаарлууд</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>cardiac_cycle <span class="op">=</span> [<span class="dv">62</span>, <span class="dv">60</span>, <span class="dv">62</span>, <span class="dv">64</span>, <span class="dv">68</span>, <span class="dv">77</span>, <span class="dv">80</span>, <span class="dv">76</span>, <span class="dv">71</span>, <span class="dv">66</span>, <span class="dv">61</span>, <span class="dv">60</span>, <span class="dv">62</span>]</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>expected_cycles <span class="op">=</span> cardiac_cycle[<span class="dv">1</span>:<span class="op">-</span><span class="dv">2</span>] <span class="op">*</span> <span class="dv">10</span></span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>plt.plot(expected_cycles)</span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Цааш нь та энэ кодын хэсгийг ажиллуулахад гарах үр дүнг мэдэх болно.</p>
+</section>
+<section id="ажиллах-зарчим-7" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-7">Ажиллах зарчим</h3>
+<p>Үзүүлсэн нэг мөрт код нь хоёр үе шаттай ажилладаг. Нэгдүгээрт, бид хамгийн сүүлийн хоёр илүүдэл утгаас бусад баруун төгсгөл хүртэлх бүх элементийг хэрчлээсэд оруулахын тулд <code>-2</code>-той тэнцүү сөрөг төгсгөлийн аргументтай хэрчлээсийн тусламжтай өгөгдлийг цэвэрлэнэ. Хоёрдугаарт, <code>*</code> давтах операторын тусламжтай гарган авсан өгөгдлийн утгуудыг арван удаа дараалан залгана (конкатенац хийнэ). Үр дүнд нь зүрхний үйл ажиллагааны өгөгдлийн конкатенацуудаас бүрдсэн <span class="math inline">\(10 \times 10 = 100\)</span> бүхэл тооны жагсаалтыг гарган авна. Мөн үр дүнгийн байгуулсан график дээр бид өмнө нь Зураг 2.2 дээр үзүүлсэн хүссэн зургийг харна.</p>
+</section>
+</section>
+<section id="генератор-илэрхийллийн-тусламжтай-хөдөлмөрийн-хөлсний-доод-хэмжээнээс-бага-цалин-олгодог-компаниудыг-олох-нь" class="level2">
+<h2 class="anchored" data-anchor-id="генератор-илэрхийллийн-тусламжтай-хөдөлмөрийн-хөлсний-доод-хэмжээнээс-бага-цалин-олгодог-компаниудыг-олох-нь">2.9. Генератор илэрхийллийн тусламжтай хөдөлмөрийн хөлсний доод хэмжээнээс бага цалин олгодог компаниудыг олох нь</h2>
+<p>Энэ хэсэгт таныг өмнө нь үзсэн Python-ий зарим суурь боломжуудын хослол болон эвтэйхэн <code>any()</code> функцтэй танилцах явдал хүлээж байна.</p>
+<section id="ерөнхий-тайлбар-8" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-8">Ерөнхий тайлбар</h3>
+<p>Та АНУ-ын Хөдөлмөрийн яамны хяналт шалгалтын газарт ажилладаг бөгөөд мөрдөн шалгалт эхлүүлэхийн тулд цагийн хөлсний доод хэмжээнээс бага цалин олгодог компаниудыг олохыг хүсэж байна гэж төсөөлье. Мах ачсан ачааны машины хаалганы дэргэдэх өлсгөлөн ноход мэт <em>Хөдөлмөрийн шударга нөхцөлийн тухай хууль (Fair Labor Standards Act, FLSA)</em>-ийн хэрэгжилтийг хянадаг танай байцаагчид хөдөлмөрийн хөлсний доод хэмжээний хуулийг зөрчсөн компаниудын жагсаалтыг хүлээж байна. Та тэдэнд тийм жагсаалтыг гаргаж өгч чадах уу?</p>
+<p>Таны зэвсэглэлдээ авч ашиглах хэрэгсэл энд байна: жагсаалт зэрэг давталт хийх боломжтой объектыг оролтод хүлээн авч, хэрэв тухайн давталт хийх боломжтой объектын дор хаяж нэг элементийн тооцоолол <code>True</code> өгвөл <code>True</code> буцаадаг Python хэлний <code>any()</code> функц. Жишээлбэл, <code>any([True, False, False, False])</code> илэрхийлэл нь <code>True</code>-тэй тэнцүү бол <code>any([2&lt;1, 3+2&gt;5+5, 3-2&lt;0, 0])</code> илэрхийлэл нь <code>False</code>-тэй тэнцүү байна.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Тэмдэглэл
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Python хэлийг бүтээгч Гвидо ван Россум (Guido van Rossum) нь <code>any()</code> функцийн их шүтэн бишрэгч бөгөөд түүнийг Python 3-т суурилуулсан функц болгон оруулахыг санал болгосон билээ. Дэлгэрэнгүйг түүний 2005 оны <em>The Fate of reduce() in Python 3000</em> («Python 3000 дахь <code>reduce()</code>-ийн хувь заяа») блог нийтлэлээс үзнэ үү: <a href="https://www.artima.com/weblogs/viewpost.jsp?thread=98196" class="uri">https://www.artima.com/weblogs/viewpost.jsp?thread=98196</a>.</p>
+</div>
+</div>
+<p>Жагсаалтын ойлголтыг ерөнхийлөн өргөтгөдөг Python-ий нэгэн сонирхолтой өргөтгөл бол <em>генератор илэрхийлэл (generator expression)</em> юм. Тэдгээр нь санах ойд жагсаалтыг өөрийг нь үүсгэлгүйгээр жагсаалтын ойлголттой яг ижил зарчмаар ажилладаг. Тоонууд жагсаалтад ил тод хадгалагдалгүйгээр явцын дунд үүсгэгддэг. Жишээлбэл, эхний 20 натурал тооны квадратуудыг жагсаалтын ойлголтоор <code>sum([x*x for x in range(20)])</code> гэж тооцоолохын оронд <code>sum(x*x for x in range(20))</code> генератор илэрхийллийг ашиглаж болно.</p>
+</section>
+<section id="код-8" class="level3">
+<h3 class="anchored" data-anchor-id="код-8">Код</h3>
+<p>Бидний өгөгдөл нь компаниудын ажилтнуудын цагийн хөлсний хэмжээг хадгалсан толь бичгүүдийн толь бичиг юм. Үүнээс хуулиар тогтоосон цагийн хөлсний доод хэмжээнээс (&lt; $9) бага цалин дор хаяж нэг ажилтандаа олгодог компаниудын жагсаалтыг ялган авах шаардлагатай (Листинг 2.9).</p>
+<p><strong>Листинг 2.9.</strong> Хуулиар тогтоосон цагийн хөлсний доод хэмжээнээс бага цалин олгодог компаниудыг олох нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>companies <span class="op">=</span> {</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">'CoolCompany'</span> : {<span class="st">'Alice'</span> : <span class="dv">33</span>, <span class="st">'Bob'</span> : <span class="dv">28</span>, <span class="st">'Frank'</span> : <span class="dv">29</span>},</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">'CheapCompany'</span> : {<span class="st">'Ann'</span> : <span class="dv">4</span>, <span class="st">'Lee'</span> : <span class="dv">9</span>, <span class="st">'Chrisi'</span> : <span class="dv">7</span>},</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">'SosoCompany'</span> : {<span class="st">'Esther'</span> : <span class="dv">38</span>, <span class="st">'Cole'</span> : <span class="dv">8</span>, <span class="st">'Paris'</span> : <span class="dv">18</span>}}</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>illegal <span class="op">=</span> [x <span class="cf">for</span> x <span class="kw">in</span> companies <span class="cf">if</span> <span class="bu">any</span>(y<span class="op">&lt;</span><span class="dv">9</span> <span class="cf">for</span> y <span class="kw">in</span> companies[x].values())]</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(illegal)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Аль компаниудын үйл ажиллагааг илүү нарийвчлан шалгах шаардлагатай вэ?</p>
+</section>
+<section id="ажиллах-зарчим-8" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-8">Ажиллах зарчим</h3>
+<p>Энэ нэг мөрт кодод хоёр генератор илэрхийлэл (нэг нь генератор илэрхийлэл, нөгөө нь жагсаалтын ойлголт) ашиглагдаж байна.</p>
+<p>Эхний илэрхийлэл болох <code>y&lt;9 for y in companies[x].values()</code> нь <code>any()</code> функцэд зориулсан оролтын өгөгдлийг үүсгэнэ. Энэ нь ажилтан бүрийн хувьд түүнд доод хэмжээнээс бага цагийн хөлсөөр цалин олгож байгаа эсэхийг (<code>y&lt;9</code>) шалгадаг. Үр дүн нь бүүлийн төрлийн утгуудын давталт хийх боломжтой объект байна. Толь бичгийн <code>values()</code> арга нь түүнд хадгалагдаж буй утгуудын цуглуулгыг буцаана. Жишээлбэл, <code>companies['CoolCompany'].values()</code> илэрхийлэл нь <code>dict_values([33, 28, 29])</code> гэсэн цагийн хөлсний цуглуулгыг буцаана. Хэрэв тэдгээрийн дор хаяж нэг нь доод хэмжээнээс бага байвал <code>any()</code> функц <code>True</code> буцаах бөгөөд компанийн нэр доор тайлбарласны дагуу эцсийн <code>illegal</code> жагсаалтад тэмдэгт мөрийн утга хэлбэрээр хадгалагдана.</p>
+<p>Хоёр дахь илэрхийлэл нь <code>[x for x in companies if any(...)]</code> жагсаалтын ойлголт бөгөөд өмнөх <code>any()</code> функцийн дуудалт нь <code>True</code> буцаах компаниудын нэрсийн жагсаалтыг үүсгэнэ. Эдгээр нь л ажилтнууддаа цагийн хөлсний доод хэмжээнээс бага цалин олгодог компаниуд юм. <code>x in companies</code> илэрхийлэл нь толь бичгийн бүх түлхүүр болох <code>'CoolCompany'</code>, <code>'CheapCompany'</code>, <code>'SosoCompany'</code> гэсэн компаниудын нэрсээр тойрон давталт хийдэг болохыг анхаарна уу.</p>
+<p>Тиймээс үр дүн дараах байдлаар харагдана:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(illegal)</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ['CheapCompany', 'SosoCompany']</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Гурван компанийн хоёрт нь дор хаяж нэг ажилтанд хэтэрхий бага цалин олгож байгаа тул цаашид шалгалт хийх шаардлагатай. Танай байцаагчид Энн (Ann), Криси (Chrisi) болон Коул (Cole) нартай ярилцах хэрэгтэй бололтой!</p>
+</section>
+</section>
+<section id="zip-функцийн-тусламжтай-өгөгдлийн-санг-форматлах-нь" class="level2">
+<h2 class="anchored" data-anchor-id="zip-функцийн-тусламжтай-өгөгдлийн-санг-форматлах-нь">2.10. <code>zip()</code> функцийн тусламжтай өгөгдлийн санг форматлах нь</h2>
+<p>Энэ хэсэгт та <code>zip()</code> функцийн тусламжтай мөрүүдийн жагсаалтад өгөгдлийн сангийн баганын нэрсийг хэрхэн оноохыг мэдэж авна.</p>
+<section id="ерөнхий-тайлбар-9" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-9">Ерөнхий тайлбар</h3>
+<p><code>zip()</code> функц нь оролтод <code>iter_1</code>, <code>iter_2</code>, …, <code>iter_n</code> гэсэн давталт хийх боломжтой объектуудыг хүлээн авч, харгалзах <span class="math inline">\(i\)</span>-р утгуудыг нэг кортежид эгнүүлэн байрлуулах замаар тэдгээрийг нэг давталт хийх боломжтой объект болгон <em>нэгтгэдэг (aggregate)</em>. Үр дүнд нь кортежуудаас бүрдсэн давталт хийх боломжтой объект гарна. Жишээлбэл, дараах хоёр жагсаалтыг авч үзье:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>[<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">3</span>]</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>[<span class="dv">4</span>,<span class="dv">5</span>,<span class="dv">6</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Тэдгээрийг хамтад нь багцалбал (доороос харах энгийн өгөгдлийн төрөл хөрвүүлэлтийн дараа) шинэ жагсаалт үүснэ:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>[(<span class="dv">1</span>,<span class="dv">4</span>), (<span class="dv">2</span>,<span class="dv">5</span>), (<span class="dv">3</span>,<span class="dv">6</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Тэдгээрийг анхны кортежууд болгон буцаан задлах нь хоёр үе шатаас бүтнэ. Нэгдүгээрт, дараах гурван кортежийг гарган авахын тулд үр дүнгийн гаднах дөрвөлжин хаалтыг авах шаардлагатай:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>(<span class="dv">1</span>,<span class="dv">4</span>)</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>(<span class="dv">2</span>,<span class="dv">5</span>)</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>(<span class="dv">3</span>,<span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Дараа нь тэдгээрийг хамтад нь багцалбал шинэ жагсаалт гарна:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>[(<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">3</span>), (<span class="dv">4</span>,<span class="dv">5</span>,<span class="dv">6</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Бид дахиад л анхны хоёр жагсаалтыг гарган авлаа! Дараах кодын хэсэг нь энэ үйл явцыг бүрэн харуулж байна:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>lst_1 <span class="op">=</span> [<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>]</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>lst_2 <span class="op">=</span> [<span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>]</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Хоёр жагсаалтыг хамтад нь багцлах</span></span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>zipped <span class="op">=</span> <span class="bu">list</span>(<span class="bu">zip</span>(lst_1, lst_2))</span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(zipped)</span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a><span class="co"># [(1, 4), (2, 5), (3, 6)]</span></span>
+<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-9"><a href="#cb37-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Жагсаалтуудыг буцаан задлах</span></span>
+<span id="cb37-10"><a href="#cb37-10" aria-hidden="true" tabindex="-1"></a>lst_1_new, lst_2_new <span class="op">=</span> <span class="bu">zip</span>(<span class="op">*</span>zipped)  <span class="co"># (1)</span></span>
+<span id="cb37-11"><a href="#cb37-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">list</span>(lst_1_new))</span>
+<span id="cb37-12"><a href="#cb37-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">list</span>(lst_2_new))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>*</code> оператор нь жагсаалтын бүх элементийг <em>задлах (unpacking)</em> <strong>(1)</strong> үүрэг гүйцэтгэнэ. Энэ оператор нь <code>zipped</code> жагсаалтын гаднах дөрвөлжин хаалтыг авч хаяснаар <code>zip()</code> функцийн оролтод гурван давталт хийх боломжтой объект (<code>(1, 4)</code>, <code>(2, 5)</code>, <code>(3, 6)</code> кортежууд) очно. Хэрэв эдгээр давталт хийх боломжтой объектуудыг хамтад нь багцалбал кортежуудын эхний гурван утга болох <code>1</code>, <code>2</code>, <code>3</code> нь нэг шинэ кортежид багцлагдах ба харин кортежуудын хоёр дахь гурван утга болох <code>4</code>, <code>5</code>, <code>6</code> нь өөр нэг шинэ кортежид багцлагдана. Хамтад нь <code>(1, 2, 3)</code> ба <code>(4, 5, 6)</code> гэсэн давталт хийх боломжтой объектууд буюу анхны (багцлагдаагүй) өгөгдөл гарч ирнэ.</p>
+<p>Одоо та компанийнхаа мэдээллийн технологийн хэлтэст ажилладаг гэж төсөөлье. Танд <code>'name'</code>, <code>'salary'</code>, <code>'job'</code> гэсэн баганын нэрстэй бүх ажилтнуудын өгөгдлийн сан бий. Гэвч таны өгөгдөл тэмдэглэгдээгүй бөгөөд зүгээр л <code>('Bob', 99000, 'mid-level manager')</code> хэлбэрийн мөрүүдийн цуглуулга байна. Эдгээр баганын нэрсийг өгөгдлийн элементүүдтэй холбож, тэдгээрийг <code>{'name': 'Bob', 'salary': 99000, 'job': 'mid-level manager'}</code> гэх мэт уншигдахуйц хэлбэрт оруулах шаардлагатай. Үүнийг хэрхэн хийх вэ?</p>
+</section>
+<section id="код-9" class="level3">
+<h3 class="anchored" data-anchor-id="код-9">Код</h3>
+<p>Бидний өгөгдөл нь баганын нэрс болон кортежуудын (мөрүүдийн) жагсаалт хэлбэрийн ажилтнуудын тухай мэдээллээс бүрдэнэ. Баганын нэрсийг мөрүүдтэй холбосноор толь бичгүүдийн жагсаалтыг гарган авна. Толь бичиг бүр нь баганын нэрсийг харгалзах өгөгдлийн элементүүдтэй холбодог (Листинг 2.10).</p>
+<p><strong>Листинг 2.10.</strong> Кортежуудын жагсаалтыг өгөгдлийн сангийн формат руу хөрвүүлэх нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>column_names <span class="op">=</span> [<span class="st">'name'</span>, <span class="st">'salary'</span>, <span class="st">'job'</span>]</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>db_rows <span class="op">=</span> [(<span class="st">'Alice'</span>, <span class="dv">180000</span>, <span class="st">'data scientist'</span>),</span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>           (<span class="st">'Bob'</span>, <span class="dv">99000</span>, <span class="st">'mid-level manager'</span>),</span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>           (<span class="st">'Frank'</span>, <span class="dv">87000</span>, <span class="st">'CEO'</span>)]</span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>db <span class="op">=</span> [<span class="bu">dict</span>(<span class="bu">zip</span>(column_names, row)) <span class="cf">for</span> row <span class="kw">in</span> db_rows]</span>
+<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(db)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>db</code> өгөгдлийн сан ямар форматаар хэвлэгдэж гарах бол?</p>
+</section>
+<section id="ажиллах-зарчим-9" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-9">Ажиллах зарчим</h3>
+<p>Бид жагсаалтын ойлголтын тусламжтай жагсаалт үүсгэсэн (<code>илэрхийлэл + контекст</code> гэж юу болох талаарх дэлгэрэнгүйг 2.1-р хэсгээс үзнэ үү). Контекст нь <code>db_rows</code> хувьсагчийн бүх мөрийн кортежуудаас бүрдэнэ. <code>zip(column_names, row)</code> илэрхийлэл нь <em>схем (schema)</em> болон мөрүүдийг хамтад нь багцална. Жишээлбэл, жагсаалтын ойлголтоор үүсгэгдэх эхний элемент нь <code>zip(['name', 'salary', 'job'], ('Alice', 180000, 'data scientist'))</code> байх бөгөөд энэ объект нь жагсаалт руу хөрвүүлсний дараа <code>[('name', 'Alice'), ('salary', 180000), ('job', 'data scientist')]</code> хэлбэрийг авна. Элементүүдийн хэлбэр нь <code>(түлхүүр, утга)</code> байгаа тул хүссэн өгөгдлийн сангийн форматыг гарган авахын тулд тэдгээрийг <code>dict()</code> хөрвүүлэх функцийн тусламжтай толь бичиг болгон хувиргаж болно.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Тэмдэглэл
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>zip()</code> функцийн хувьд оролтын утгуудын нэг нь жагсаалт, нөгөө нь кортеж байх нь хамаагүй. Түүнд зөвхөн оролтын өгөгдөл нь давталт хийх боломжтой объектууд байх л шаардлагатай (жагсаалт ч, кортеж ч аль аль нь давталт хийх боломжтой).</p>
+</div>
+</div>
+<p>Энэ нэг мөрт кодын гүйцэтгэлийн үр дүн дараах байдалтай байна:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(db)</span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a><span class="co">'''</span></span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a><span class="co">[{'name': 'Alice', 'salary': 180000, 'job': 'data scientist'},</span></span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a><span class="co">{'name': 'Bob', 'salary': 99000, 'job': 'mid-level manager'},</span></span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a><span class="co">{'name': 'Frank', 'salary': 87000, 'job': 'CEO'}]</span></span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a><span class="co">'''</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Одоо толь бичгүүдийн жагсаалт дахь бүх өгөгдлийн элементэд нэр харгалзаж байна. Та <code>zip()</code> функцийг үр дүнтэй ашиглаж сурлаа.</p>
+</section>
+</section>
+<section id="бүлгийн-дүгнэлт" class="level2">
+<h2 class="anchored" data-anchor-id="бүлгийн-дүгнэлт">Бүлгийн дүгнэлт</h2>
+<p>Энэ бүлэгт та жагсаалтын ойлголт, файлаас өгөгдөл унших, ламбда функц, <code>map()</code> ба <code>zip()</code> функцүүд, <code>all()</code> <em>квантификатор (quantifier)</em>, хэрчлээстэй ажиллаж, жагсаалтууд дээрх хамгийн энгийн үйлдлүүдийг гүйцэтгэж сурлаа. Мөн та өдөр тутмын олон төрлийн бодлогыг шийдэхийн тулд өгөгдлийн бүтцийг ашиглаж сурав.</p>
+<p>Өгөгдлийн бүтцийг нааш цааш хялбархан хөрвүүлэх нь код бичих хурдад мэдэгдэхүйц нөлөөлдөг ур чадвар юм. Эргэлзэх хэрэггүй — та өгөгдөлтэй төрөл бүрийн үйлдлүүдийг илүү үр ашигтай гүйцэтгэж сурмагц таны код бичих хурд огцом нэмэгдэх болно. Энэ бүлэгт тааралдсан шиг өгөгдөл боловсруулах жижиг даалгаврууд нь түгээмэл тохиолддог «мянган зүсэлтээр үхэх» (<em>death by a thousand cuts</em>) үзэгдэлд ихээхэн хувь нэмэр оруулдаг бөгөөд энэ нь программистын нийт бүтээмжид асар их хохирол учруулдаг. Энэ бүлэгт авч үзсэн Python-ий арга барил, функц, боломжуудын ачаар та энэхүү «мянган зүсэлтээс» өөрийгөө үр дүнтэй хамгаалж чадна. Зүйрлэн хэлбэл, эдгээр шинээр эзэмшсэн хэрэгслүүд танд «зүсэлт» бүрээс хамаагүй хурдан эдгэрэхэд туслах болно.</p>
+<p>Дараагийн бүлэгт та Python хэл дээрх тоон тооцоололд зориулсан NumPy сангаас олгодог шинэ багц хэрэгслүүдтэй танилцсанаар <em>өгөгдлийн шинжлэх ухаан (data science)</em>-тай ажиллах ур чадвараа улам бүр төгөлдөржүүлэх болно.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Дасгал 2.1-ийн хариу
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Дээр дурдсан <code>'anonymous'</code> тэмдэгтийн мөр агуулсан бүх мөрийг шүүх бодлогыг <code>map()</code> функцийн оронд жагсаалтын ойлголтын тусламжтай хэрхэн шийдэж болохыг энд харуулав. Энэ тохиолдолд би яг жагсаалтын ойлголтыг ашиглахыг зөвлөж байна — энэ нь илүү хурдан бөгөөд цэвэрхэн арга юм.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>mark <span class="op">=</span> [(<span class="va">True</span>, s) <span class="cf">if</span> <span class="st">'anonymous'</span> <span class="kw">in</span> s <span class="cf">else</span> (<span class="va">False</span>, s) <span class="cf">for</span> s <span class="kw">in</span> txt]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+
+
+</section>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr>
+<ol>
+<li id="fn1"><p>Цагаан, халим, ахмад, Ахав.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./ch01-python-refresher.html" class="pagination-link" aria-label="1. Python хэлний товч лавлах">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">1. Python хэлний товч лавлах</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./ch03a-data-science-part1.html" class="pagination-link" aria-label="3. Өгөгдлийн шинжлэх ухаан (1-р хэсэг)">
+        <span class="nav-page-text"><span class="chapter-title">3. Өгөгдлийн шинжлэх ухаан (1-р хэсэг)</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>6. Алгоритмууд (1-р хэсэг) – Python-ийн нэг мөртүүд: Товч бөгөөд агуулга сайтай код</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./ch06b-algorithms-part2.html" rel="next">
+<link href="./ch05-regex.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-8575377b15774f46c10fa1d7752ca172.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ch06a-algorithms-part1.html"><span class="chapter-title">6. Алгоритмууд (1-р хэсэг)</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Python-ийн нэг мөртүүд: Товч бөгөөд агуулга сайтай код</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Номын тухай</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Удиртгал ба зохиогчийн тухай</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch01-python-refresher.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1. Python хэлний товч лавлах</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch02-python-tricks.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2. Python-ий заль мэх ба илэрхийллүүд</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch03a-data-science-part1.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3. Өгөгдлийн шинжлэх ухаан (1-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch03b-data-science-part2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3. Өгөгдлийн шинжлэх ухаан (2-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch04a-machine-learning-part1.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4. Машин сургалт (1-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch04b-machine-learning-part2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4. Машин сургалт (2-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch05-regex.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">5. Регуляр илэрхийллүүд</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch06a-algorithms-part1.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">6. Алгоритмууд (1-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch06b-algorithms-part2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6. Алгоритмууд (2-р хэсэг)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./afterword.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Төгсгөл</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#ламбда-функц-болон-эрэмбэлэлт-ашиглан-анаграмм-хайх-нь" id="toc-ламбда-функц-болон-эрэмбэлэлт-ашиглан-анаграмм-хайх-нь" class="nav-link active" data-scroll-target="#ламбда-функц-болон-эрэмбэлэлт-ашиглан-анаграмм-хайх-нь">6.1. Ламбда функц болон эрэмбэлэлт ашиглан анаграмм хайх нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар" id="toc-ерөнхий-тайлбар" class="nav-link" data-scroll-target="#ерөнхий-тайлбар">Ерөнхий тайлбар</a></li>
+  <li><a href="#код" id="toc-код" class="nav-link" data-scroll-target="#код">Код</a></li>
+  <li><a href="#ажиллах-зарчим" id="toc-ажиллах-зарчим" class="nav-link" data-scroll-target="#ажиллах-зарчим">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#ламбда-функц-болон-сөрөг-хэрчлээс-ашиглан-палиндром-хайх-нь" id="toc-ламбда-функц-болон-сөрөг-хэрчлээс-ашиглан-палиндром-хайх-нь" class="nav-link" data-scroll-target="#ламбда-функц-болон-сөрөг-хэрчлээс-ашиглан-палиндром-хайх-нь">6.2. Ламбда функц болон сөрөг хэрчлээс ашиглан палиндром хайх нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-1" id="toc-ерөнхий-тайлбар-1" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-1">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-1" id="toc-код-1" class="nav-link" data-scroll-target="#код-1">Код</a></li>
+  <li><a href="#ажиллах-зарчим-1" id="toc-ажиллах-зарчим-1" class="nav-link" data-scroll-target="#ажиллах-зарчим-1">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#рекурсив-факториал-функцээр-сэлгэмлийн-тоог-тоолох-нь" id="toc-рекурсив-факториал-функцээр-сэлгэмлийн-тоог-тоолох-нь" class="nav-link" data-scroll-target="#рекурсив-факториал-функцээр-сэлгэмлийн-тоог-тоолох-нь">6.3. Рекурсив факториал функцээр сэлгэмлийн тоог тоолох нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-2" id="toc-ерөнхий-тайлбар-2" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-2">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-2" id="toc-код-2" class="nav-link" data-scroll-target="#код-2">Код</a></li>
+  <li><a href="#ажиллах-зарчим-2" id="toc-ажиллах-зарчим-2" class="nav-link" data-scroll-target="#ажиллах-зарчим-2">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#левенштейний-зайг-тооцоолох-нь" id="toc-левенштейний-зайг-тооцоолох-нь" class="nav-link" data-scroll-target="#левенштейний-зайг-тооцоолох-нь">6.4. Левенштейний зайг тооцоолох нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-3" id="toc-ерөнхий-тайлбар-3" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-3">Ерөнхий тайлбар</a></li>
+  <li><a href="#код-3" id="toc-код-3" class="nav-link" data-scroll-target="#код-3">Код</a></li>
+  <li><a href="#ажиллах-зарчим-3" id="toc-ажиллах-зарчим-3" class="nav-link" data-scroll-target="#ажиллах-зарчим-3">Ажиллах зарчим</a></li>
+  </ul></li>
+  <li><a href="#функциональ-програмчлалын-тусламжтай-булеан-тооцоолох-нь" id="toc-функциональ-програмчлалын-тусламжтай-булеан-тооцоолох-нь" class="nav-link" data-scroll-target="#функциональ-програмчлалын-тусламжтай-булеан-тооцоолох-нь">6.5. Функциональ програмчлалын тусламжтай булеан тооцоолох нь</a>
+  <ul class="collapse">
+  <li><a href="#ерөнхий-тайлбар-4" id="toc-ерөнхий-тайлбар-4" class="nav-link" data-scroll-target="#ерөнхий-тайлбар-4">Ерөнхий тайлбар</a></li>
+  <li><a href="#reduce-функц" id="toc-reduce-функц" class="nav-link" data-scroll-target="#reduce-функц"><code>reduce()</code> функц</a></li>
+  <li><a href="#жагсаалт-дээрх-арифметик-үйлдлүүд" id="toc-жагсаалт-дээрх-арифметик-үйлдлүүд" class="nav-link" data-scroll-target="#жагсаалт-дээрх-арифметик-үйлдлүүд">Жагсаалт дээрх арифметик үйлдлүүд</a></li>
+  <li><a href="#код-4" id="toc-код-4" class="nav-link" data-scroll-target="#код-4">Код</a></li>
+  <li><a href="#ажиллах-зарчим-4" id="toc-ажиллах-зарчим-4" class="nav-link" data-scroll-target="#ажиллах-зарчим-4">Ажиллах зарчим</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-title">6. Алгоритмууд (1-р хэсэг)</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Алгоритмууд эрт дээр үеэс хойш мэдэгдэж ирсэн билээ. <em>Алгоритм (algorithm)</em> гэдэг нь хоолны жортой адилаар ердөө л зааварчилгааны олонлог юм. Гэсэн хэдий ч орчин үеийн нийгэмд алгоритмын гүйцэтгэх үүрэг асар хурдацтай өсөн нэмэгдэж байна: компьютер бидний амьдралын улам бүр чухал хэсэг болохын хэрээр алгоритмууд болон тэдгээрт суурилсан шийдвэр гаргах үйл явц бүхий л салбарт нэвтэрч байна.</p>
+<p>2018 оны нэгэн судалгаанд «манай ертөнцийн талаарх ажиглалт хэлбэрийн өгөгдөл орчин үеийн нийгмийг нэвт шингээж байна… Энэ мэдээллийг эргээд олон талыг харгалзсан — зарим тохиолдолд бүр бүрэн автоматжуулсан — шийдвэр гаргахад ашиглаж болно… Ирээдүйд ийм төрлийн алгоритмууд хүмүүсийн шийдвэр гаргах үйл явцад идэвхтэй оролцох магадлал өндөр бөгөөд энэ нь нийгэмд хүлээн зөвшөөрөгдөх, улмаар өргөн хүрээнд хэрэглэгдэхэд зайлшгүй шаардлагатай юм» хэмээн онцолсон байдаг.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Тэмдэглэл
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Энэхүү судалгааны талаарх дэлгэрэнгүй мэдээллийг S. C. Olhede болон P. J. Wolfe нарын <em>The Growing Ubiquity of Algorithms in Society: Implications, Impacts, and Innovations</em> өгүүллээс унших боломжтой: <a href="https://royalsocietypublishing.org/doi/full/10.1098/rsta.2017.0364#d2696064e1" class="uri">https://royalsocietypublishing.org/doi/full/10.1098/rsta.2017.0364#d2696064e1</a>.</p>
+</div>
+</div>
+<p>Нийгэмд автоматжуулалт, <em>хиймэл оюун ухаан (artificial intelligence, AI)</em> болон компьютерийн өргөн хэрэглээ хөгжихийн хэрээр алгоритмыг ойлгодог хүмүүс болон ойлгодоггүй хүмүүсийн хоорондох нийгмийн ялгаа маш хурдан тэлж байна. Жишээлбэл, логистикийн салбарт өргөн хүрээний автоматжуулалт явагдаж, жолоочгүй автомашин болон ачааны машинууд гарч ирснээр мэргэжлийн жолооч нар алгоритмууд тэдний ажлын байрыг аажмаар булаан авч байгаа бодит байдалтай эвлэрэхээс аргагүй болж байна.</p>
+<p>XXI зуунд эрэлттэй ур чадвар, мэргэжлүүдийн хүрээ тасралтгүй өөрчлөгдөж байгаа энэ үед залуучуудаас энгийн алгоритмуудыг ойлгох, тохируулах болон өөрчлөх чадвартай байхыг шаардаж байна. Бүх зүйл хувьсан өөрчлөгддөг цаг үед алгоритмын үндсэн санаанууд болон <em>алгоритмын онол (algorithm theory)</em> нь ирээдүйд гарах олон өөрчлөлтийн суурь болж өгдөг. Энгийнээр хэлбэл, алгоритмыг ойлгох нь ойрын хэдэн арван жилд таны амжилттай хөгжих баталгаа болно.</p>
+<p>Энэ бүлэг нь онолоос илүүтэйгээр үндсэн санаанууд болон практик хэрэгжүүлэлтийг зөн совингоороо, олон талаас нь ойлгоход түлхүү анхаарч, таны алгоритмын тухай мэдлэгийг тэлэх зорилготой. Хэдийгээр алгоритмын онол нь практик хэрэгжүүлэлт болон ойлголтын түвшний мэдлэгээс дутахгүй чухал боловч ихэнхдээ онолд голчлон зориулсан олон гайхалтай ном байдаг. Энэ бүлгийг уншсанаар та <em>компьютерийн шинжлэх ухаан (computer science)</em> дахь хамгийн түгээмэл алгоритмуудын заримыг зөн совингоороо ойлгож, Python хэл дээр практикт хэрэгжүүлэх ур чадвараа улам хөгжүүлэх болно. Энэ нь танд ирээдүйн шинжлэх ухаан, техникийн ололт амжилтуудын бат бөх суурийг тавьж өгнө.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Тэмдэглэл
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Томас Кормен (Thomas Cormen) болон бусад зохиогчдын <em>Introduction to Algorithms</em> (MIT Press, 2009)<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> ном нь алгоритмын онолын талаарх нэмэлт мэдээлэл авах гайхалтай эх сурвалж юм.</p>
+</div>
+</div>
+<p>Сайн ажил олохыг хүсэж буй программистуудын хувьд ихээхэн ач холбогдолтой энгийн бодлогыг шийдэх жижиг алгоритмаар эхэлцгээе.</p>
+<section id="ламбда-функц-болон-эрэмбэлэлт-ашиглан-анаграмм-хайх-нь" class="level2">
+<h2 class="anchored" data-anchor-id="ламбда-функц-болон-эрэмбэлэлт-ашиглан-анаграмм-хайх-нь">6.1. Ламбда функц болон эрэмбэлэлт ашиглан анаграмм хайх нь</h2>
+<p><em>Анаграмм (anagram)</em> бол программистуудын ажлын ярилцлагад компьютерийн шинжлэх ухааны ерөнхий мэдлэг болон өөрийн энгийн алгоритм зохиох чадварыг шалгах зорилгоор байнга тавигддаг асуулт юм. Энэ хэсэгт бид Python хэл дээр анаграмм хайх энгийн алгоритмыг авч үзнэ.</p>
+<section id="ерөнхий-тайлбар" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар">Ерөнхий тайлбар</h3>
+<p>Хэрэв хоёр үг ижил тэмдэгтүүдээс бүрдэх бөгөөд эхний үгийн тэмдэгт бүр хоёр дахь үгэнд яг нэг удаа орсон байвал тэдгээрийг анаграмм гэнэ. Доорх жагсаалт болон Зураг 6.1-т хэд хэдэн жишээ үзүүлэв:</p>
+<ul>
+<li><code>listen</code> <span class="math inline">\(\rightarrow\)</span> <code>silent</code>;</li>
+<li><code>funeral</code> <span class="math inline">\(\rightarrow\)</span> <code>real fun</code>;</li>
+<li><code>elvis</code> <span class="math inline">\(\rightarrow\)</span> <code>lives</code>.</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u06a_p212_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 6.1. <code>elvis</code> үг нь <code>lives</code> үгийн анаграмм мөн</figcaption>
+</figure>
+</div>
+<p>Энэ бодлогыг барьж аваад, хоёр үг анаграмм мөн эсэхийг тодорхойлох Python хэлний хэв маягт нийцсэн товч бөгөөд оновчтой шийдлийг олцгооё. За тэгвэл код бичиж эхэлцгээе.</p>
+</section>
+<section id="код" class="level3">
+<h3 class="anchored" data-anchor-id="код">Код</h3>
+<p>Бидний зорилго бол оролтод хоёр тэмдэгт мөрийн утга <code>x1</code> ба <code>x2</code>-ийг авч, хэрэв тэдгээр нь анаграмм байвал <code>True</code> буцаадаг <code>is_anagram()</code> функцийг бичих явдал юм! Цааш уншихаасаа өмнө энэ бодлогын талаар хэсэг зуур эргэцүүлэн бодоод үзээрэй. Та үүнийг Python дээр хэрхэн шийдэх байсан бэ? Боломжит шийдлүүдийн нэгийг Листинг 6.1-д үзүүлэв.</p>
+<p><strong>Листинг 6.1.</strong> Хоёр тэмдэгт мөрийн утга анаграмм эсэхийг шалгах нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>is_anagram <span class="op">=</span> <span class="kw">lambda</span> x1, x2: <span class="bu">sorted</span>(x1) <span class="op">==</span> <span class="bu">sorted</span>(x2)  <span class="co"># (1)</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(is_anagram(<span class="st">"elvis"</span>, <span class="st">"lives"</span>))</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(is_anagram(<span class="st">"elvise"</span>, <span class="st">"livees"</span>))</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(is_anagram(<span class="st">"elvis"</span>, <span class="st">"dead"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ код гурван мөр хэвлэнэ. Ямар үр дүн гарах бол?</p>
+</section>
+<section id="ажиллах-зарчим" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим">Ажиллах зарчим</h3>
+<p>Хэрэв хоёр тэмдэгт мөрийн эрэмбэлэгдсэн тэмдэгтийн дараалал нь давхцаж байвал тэдгээр нь анаграмм мөн тул бид тэдгээрийг эрэмбэлж, элемент бүрээр нь жишиж байна. Энэ нь энгийн бөгөөд ямар ч гаднын сан шаардахгүй. Зүгээр л <code>x1</code> болон <code>x2</code> гэсэн хоёр аргументтай <em>ламбда функц (lambda function)</em>-ийг тодорхойлох замаар <code>is_anagram()</code> функц <strong>(1)</strong>-ийг үүсгэх ба (1-р бүлгийг үзнэ үү) энэ нь эрэмбэлэгдсэн тэмдэгтийн дараалал давхцсан үед <code>True</code> утга өгөх <code>sorted(x1) == sorted(x2)</code> илэрхийллийн үр дүнг буцаана. Хоёр тэмдэгтийн дарааллыг эрэмбэлсэн үр дүнг доор харуулав:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">sorted</span>(<span class="st">"elvis"</span>))</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># ['e', 'i', 'l', 's', 'v']</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">sorted</span>(<span class="st">"lives"</span>))</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># ['e', 'i', 'l', 's', 'v']</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>'elvis'</code> болон <code>'lives'</code> тэмдэгт мөрүүд хоёулаа ижил тэмдэгтүүдээс бүрдэж байгаа тул эрэмбэлэгдсэн жагсаалт хэлбэрээрх тэдгээрийн дүрслэл ижил байна. Дээрх гурван <code>print</code> операторын үр дүн:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(is_anagram(<span class="st">"elvis"</span>, <span class="st">"lives"</span>)) <span class="co"># True</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(is_anagram(<span class="st">"elvise"</span>, <span class="st">"livees"</span>)) <span class="co"># True</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(is_anagram(<span class="st">"elvis"</span>, <span class="st">"dead"</span>)) <span class="co"># False</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Туршлагатай программистуудад зориулан бяцхан тэмдэглэл нэмэхэд: Python хэл дээр <span class="math inline">\(n\)</span> элементийн дарааллыг эрэмбэлэх <em>хүндрэл (complexity)</em> нь асимптотикоор <span class="math inline">\(n \log(n)\)</span> функцийн адилаар өсдөг. Энэ нь манай нэг мөрт алгоритм хоёр тэмдэгт мөр хоёуланд нь тэмдэгт бүр байгаа эсэхийг шалгаж, байвал устгадаг «гэнэн» (naive) шийдлээс илүү үр ашигтай гэсэн үг юм. «Гэнэн» алгоритмын хүндрэл нь асимптотикоор <span class="math inline">\(n^2\)</span> (<code>n**2</code>) квадрат функцийн адилаар өсдөг.</p>
+<p>Гэхдээ энэ бодлогыг шийдэх өөр нэг үр ашигтай арга бий — тэмдэгт мөрийн бүх тэмдэгтийн орсон тоог тоолсны үндсэн дээр хоёр тэмдэгт мөрийн хувьд <em>гистограмм (histogram)</em> үүсгээд, дараа нь хоёр гистограммыг жиших явдал юм. Хэрэв цагаан толгойн хэмжээ өөрчлөгдөхгүй бол ийм хандлагаар тооцоолох хүндрэл нь шугаман байх бөгөөд асимптотикоор <span class="math inline">\(n\)</span> функц шиг өснө. Энэ алгоритмыг хэрэгжүүлэхийг уншигчдад зориулсан бяцхан дасгал болгон үлдээе!</p>
+</section>
+</section>
+<section id="ламбда-функц-болон-сөрөг-хэрчлээс-ашиглан-палиндром-хайх-нь" class="level2">
+<h2 class="anchored" data-anchor-id="ламбда-функц-болон-сөрөг-хэрчлээс-ашиглан-палиндром-хайх-нь">6.2. Ламбда функц болон сөрөг хэрчлээс ашиглан палиндром хайх нь</h2>
+<p>Энэ хэсэгт та ажлын ярилцлагын асуултуудад байнга тааралддаг компьютерийн шинжлэх ухааны өөр нэгэн нэр томьёо болох <em>палиндром (palindrome)</em>-той танилцана. Бид нэг мөрт кодын тусламжтайгаар хоёр үг харилцан палиндром мөн эсэхийг шалгана.</p>
+<section id="ерөнхий-тайлбар-1" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-1">Ерөнхий тайлбар</h3>
+<p>Эхлээд палиндром гэж юу вэ? Палиндром гэдэг нь эхнээс нь төгсгөл хүртэл болон эсрэг чиглэлд ижил уншигддаг элементүүдийн дараалал (жишээлбэл, тэмдэгт мөр эсвэл жагсаалт) юм. Палиндромын хэд хэдэн хөгжилтэй жишээг авч үзье (хоосон зайг тооцохгүйгээр):</p>
+<ul>
+<li><em>Mr Owl ate my metal worm.</em></li>
+<li><em>Was it a car or a cat I saw?</em></li>
+<li><em>Go hang a salami, I’m a lasagna hog.</em></li>
+<li><em>Rats live on no evil star.</em></li>
+<li><em>Hannah.</em></li>
+<li><em>Anna.</em></li>
+<li><em>Bob.</em></li>
+</ul>
+<p>Бидний нэг мөрт шийдэл нь <em>хэрчлээс (slicing)</em>-ийн талаар тодорхой хэмжээний мэдлэг шаардана. 2-р бүлгээс та бүхний мэдэж байгаачлан Python дахь хэрчлээс гэдэг нь тэмдэгт мөр эсвэл жагсаалт гэх мэт янз бүрийн төрлийн дарааллуудаас утгын муж «хэрчиж авах»-ыг хэлнэ. <code>эхлэл</code> индексээс (үүнийг оролцуулан) эхлээд <code>төгсгөл</code> индекс хүртэлх (үүнийг оролцуулахгүй) хэрчлээсийн хувьд маш товч <code>[эхлэл:төгсгөл:алхам]</code> тэмдэглэгээг ашигладаг. Гурав дахь <code>алхам</code> параметр нь алхмын хэмжээ буюу хэрчлээсийн дараагийн элементийг авахаас өмнө анхны дарааллын алгасах элементүүдийн тоог заах боломжийг олгодог (жишээ нь, <code>алхам=2</code> гэдэг нь хэрчлээс зөвхөн хоёр дахь элемент бүрийг агуулна гэсэн үг). Алхмын хэмжээ сөрөг үед дарааллыг эсрэг дарааллаар тойрон уншина.</p>
+<p>Python дээр энгийн бөгөөд товч нэг мөрт шийдэл бий болгоход мэдэх шаардлагатай бүх зүйл ердөө л энэ байна.</p>
+</section>
+<section id="код-1" class="level3">
+<h3 class="anchored" data-anchor-id="код-1">Код</h3>
+<p>Бидний код нь өгөгдсөн тэмдэгт мөрийн тэмдэгтүүд урвуу дарааллаараа анхны тэмдэгт мөртэй давхцаж байгаа эсэхийг буюу уг тэмдэгт мөр палиндром мөн эсэхийг тодорхойлох ёстой.</p>
+<p><strong>Листинг 6.2.</strong> Тэмдэгт мөрийн утга палиндром эсэхийг шалгах нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>is_palindrome <span class="op">=</span> <span class="kw">lambda</span> phrase: phrase <span class="op">==</span> phrase[::<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(is_palindrome(<span class="st">"anna"</span>))</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(is_palindrome(<span class="st">"kdljfasjf"</span>))</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(is_palindrome(<span class="st">"rats live on no evil star"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="ажиллах-зарчим-1" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-1">Ажиллах зарчим</h3>
+<p>Бидний энгийн нэг мөрт шийдэл нь ажиллахад ямар ч гаднын сан шаардахгүй. Бид шалгаж буй тэмдэгтийн мөр болох <code>phrase</code> хэмээх ганц аргумент авч, урвуу дарааллаар тэмдэгтүүдийн дараалал хэвээр үлдэж байгаа эсэхийг илэрхийлэх <em>бүүлийн утга (boolean)</em> буцаадаг ламбда функцийг тодорхойлж байна. Тэмдэгтийн мөрийг урвуу дарааллаар авахын тулд бид хэрчлээсийг ашигладаг (2-р бүлгийг үзнэ үү).</p>
+<p>Энэ кодын хэсгийн үр дүн дараах байдалтай харагдана:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(is_palindrome(<span class="st">"anna"</span>)) <span class="co"># True</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(is_palindrome(<span class="st">"kdljfasjf"</span>)) <span class="co"># False</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(is_palindrome(<span class="st">"rats live on no evil star"</span>)) <span class="co"># True</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Эхний болон гурав дахь тэмдэгтийн мөр нь палиндром мөн бол хоёр дахь нь биш юм. Дараа нь бид компьютерийн шинжлэх ухаанд түгээмэл хэрэглэгддэг өөр нэгэн ойлголт болох <em>сэлгэмэл (permutation)</em>-ийг авч үзнэ.</p>
+</section>
+</section>
+<section id="рекурсив-факториал-функцээр-сэлгэмлийн-тоог-тоолох-нь" class="level2">
+<h2 class="anchored" data-anchor-id="рекурсив-факториал-функцээр-сэлгэмлийн-тоог-тоолох-нь">6.3. Рекурсив факториал функцээр сэлгэмлийн тоог тоолох нь</h2>
+<p>Энэ хэсэгт бид өгөгдлийн олонлог дахь боломжит сэлгэмлийн хамгийн их тоог тодорхойлохын тулд ганц мөр кодоор <em>факториал (factorial)</em>-ийг тооцоолох энгийн бөгөөд үр дүнтэй аргыг харуулна.</p>
+<section id="ерөнхий-тайлбар-2" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-2">Ерөнхий тайлбар</h3>
+<p>Дараах бодлогыг авч үзье: Английн Премьер лиг нь 20 хөлбөмбөгийн багаас бүрдэх ба улирлын дүнгээр баг бүр чансааны 20 байрын аль нэгийг эзлэх боломжтой. Нийт 20 баг гэсэн тогтмол тоо өгөгдсөн үед чансааны хэдэн боломжит хувилбар оршин байгааг тооцоолж болно. Асуулт нь нэг баг чансааны хэдэн байр эзэлж чадах тухай биш (мэдээж энэ асуултын хариулт нь 20), харин ерөөс бүх багийн хичнээн ширхэг чансаа оршин байх тухай гэдгийг анхаарна уу. Зураг 6.2-т ердөө л гурван боломжит чансааг харуулав.</p>
+<p>Компьютерийн шинжлэх ухааны онолын хэлээр ярьвал, тодорхой чансаа бүрийг <em>сэлгэмэл (permutation)</em> буюу олонлогийн элементүүдийн тодорхой дараалал гэж нэрлэдэг. Бидний зорилго бол өгөгдсөн олонлогийн боломжит сэлгэмлийн тоог олох явдал юм. Сэлгэмлийн тоо нь тотализаторт тоглох, тоглолтын үр дүнг таамаглах болон тоглоомын шинжилгээ хийхтэй холбоотой програмуудад чухал үүрэг гүйцэтгэдэг. Жишээлбэл, хэрэв 100 өөр чансаа тус бүрийн анхны магадлал ижил байвал, чансаа тус бүрийн магадлал <span class="math inline">\(1/100 = 1\%\)</span> тэнцүү байна. Энэ утгыг тоглолтын үр дүнг таамаглах алгоритмуудад суурь (<em>априор буюу анхдагч</em>) магадлал болгон ашиглаж болно. Ийм нөхцөлд санамсаргүй байдлаар сонгосон чансаа нь улирлын эцэст зөв үр дүн болж таарах магадлал 1%-тай тэнцүү байна.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u06a_p217_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 6.2. Английн Премьер лигийн хөлбөмбөгийн багуудын боломжит гурван чансаа</figcaption>
+</figure>
+</div>
+<p><span class="math inline">\(n\)</span> элементээс бүрдэх өгөгдсөн олонлогийн сэлгэмлийн тоог <span class="math inline">\(n!\)</span> факториал функцийн тусламжтай тооцоолж болно. Яагаад гэдгийг та дараагийн хэдэн догол мөрөөс мэдэж авна. Факториалын тодорхойлолт нь дараах байдалтай харагдана:</p>
+<p><span class="math display">\[n! = n \times (n - 1) \times (n - 2) \times \dots \times 1.\]</span></p>
+<p>Жишээлбэл:</p>
+<p><span class="math display">\[1! = 1\]</span> <span class="math display">\[3! = 3 \times 2 \times 1 = 6\]</span> <span class="math display">\[10! = 10 \times 9 \times 8 \times 7 \times 6 \times 5 \times 4 \times 3 \times 2 \times 1 = 3\,628\,800\]</span> <span class="math display">\[20! = 20 \times 19 \times 18 \times \dots \times 3 \times 2 \times 1 = 2\,432\,902\,008\,176\,640\,000.\]</span></p>
+<p>Энэ функц хэрхэн ажилладгийг харъя. <span class="math inline">\(S = \{s_0, s_1, s_2, \dots, s_9\}\)</span> гэсэн 10 элементтэй олонлог болон <span class="math inline">\(B = \{b_0, b_1, b_2, \dots, b_9\}\)</span> гэсэн 10 сагс өгөгдсөн байг. Бид сагс бүрд <span class="math inline">\(S\)</span> олонлогоос яг нэг элементийг хийхийг хүсэж байна. Манай хөлбөмбөгийн жишээн дээр 20 баг нь элементүүдийн үүргийг, харин чансааны байрлалууд нь сагсны үүргийг гүйцэтгэнэ. <span class="math inline">\(S\)</span> олонлогийн тодорхой сэлгэмэл бүр нь зүгээр л бүх элементийг бүх сагсанд байрлуулснаар үүснэ. Элементүүдийг сагсанд хуваарилах ялгаатай аргуудын тоо нь <span class="math inline">\(S\)</span> олонлогийн элементүүдийн сэлгэмлийн нийт тоо болно.</p>
+<p>Арван элементээс бүрдэх олонлогийн (эдгээрийг арван сагсанд байрлуулах шаардлагатай) сэлгэмлийн тоог дараах алгоритмаар тодорхойлж болно:</p>
+<ol type="1">
+<li><span class="math inline">\(S\)</span> олонлогоос эхний элементийг авна. Хоосон сагс арван ширхэг байгаа тул бидэнд уг элементийг хаана хийх арван хувилбар байна. Энэ нэг элементийг ямар нэгэн сагсанд хийнэ.</li>
+<li>Нэг сагс хэдийнээ дүүрсэн. <span class="math inline">\(S\)</span> олонлогоос дахиад нэг элемент авна. Есөн хоосон сагс үлдсэн тул есөн хувилбар байна.</li>
+<li>Эцэст нь <span class="math inline">\(S\)</span> олонлогоос арав дахь (сүүлийн) элементийг авна. Есөн сагс хэдийнээ дүүрсэн. Зөвхөн ганцхан хоосон сагс үлдсэн тул ганцхан хувилбар байна.</li>
+</ol>
+<p>Нийтдээ <span class="math inline">\(10 \times 9 \times 8 \times 7 \times 6 \times 5 \times 4 \times 3 \times 2 \times 1 = 10!\)</span> хувилбар гарна. Элементүүдийг сагсанд байрлуулах боломжит хувилбар бүр нь олонлогийн элементүүдийн нэг сэлгэмэлд харгалзана. Тиймээс <span class="math inline">\(n\)</span> элементтэй олонлогийн элементүүдийн сэлгэмлийн тоо нь <span class="math inline">\(n!\)</span>-тай тэнцүү.</p>
+<p>Факториал функцийг <em>рекурсив (recursive)</em> байдлаар дараах байдлаар тодорхойлж болно:</p>
+<p><span class="math display">\[n! = n \times (n - 1)!\]</span></p>
+<p>Рекурсийн хязгаарын тохиолдлууд ийнхүү тодорхойлогдоно:</p>
+<p><span class="math display">\[1! = 0! = 1.\]</span></p>
+<p>Нэг элементтэй олонлогийн хувьд зөвхөн ганцхан боломжит сэлгэмэл оршин байдаг шиг, тэг элементтэй олонлогийн хувьд ч мөн адил ганцхан (тэг элементийг тэг сагсанд хуваарилах зөвхөн нэг л арга бий) байдаг тул эдгээр утга зөн совингоор шууд ойлгомжтой байна.</p>
+</section>
+<section id="код-2" class="level3">
+<h3 class="anchored" data-anchor-id="код-2">Код</h3>
+<p>Листинг 6.3 дахь нэг мөрт код нь <span class="math inline">\(n\)</span> элементээс тогтох олонлогийн <span class="math inline">\(n!\)</span> сэлгэмлийн тоог тооцоолдог.</p>
+<p><strong>Листинг 6.3.</strong> Факториал функцийг рекурсивээр тооцоолох нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="dv">5</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>factorial <span class="op">=</span> <span class="kw">lambda</span> n: n <span class="op">*</span> factorial(n<span class="op">-</span><span class="dv">1</span>) <span class="cf">if</span> n <span class="op">&gt;</span> <span class="dv">1</span> <span class="cf">else</span> <span class="dv">1</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(factorial(n))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ код ямар үр дүн буцаахыг таамаглах гээд оролдоорой.</p>
+</section>
+<section id="ажиллах-зарчим-2" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-2">Ажиллах зарчим</h3>
+<p>Энэ кодод факториалын рекурсив тодорхойлолт ашиглагдаж байна. <em>Рекурс (recursion)</em>-ийн тухай бидний зөн совингийн ойлголтыг товчхон томьёолъё. Стивен Хокинг рекурс гэж юу болохыг тайлбарлах товч арга олсон байдаг: «Рекурс гэж юу болохыг ойлгохын тулд эхлээд рекурс гэж юу болохыг ойлгох хэрэгтэй».</p>
+<p>Merriam-Webster толь бичигт рекурсийг «тодорхой нөхцөл биелэх хүртэл функц өөрийгөө нэг буюу хэд хэдэн удаа дуудаж, ингэхдээ эдгээр давталт бүрийн үлдсэн дуудалтууд нь сүүлчийн дуудалтаас эхлэн эхний дуудалт хүртэл боловсруулагддаг компьютер програмчлалын аргачлал» хэмээн тодорхойлсон байдаг. Энэ тодорхойлолтын тулгын чулуу нь өөрөө өөрийгөө дууддаг энгийн функц буюу <em>рекурсив функц (recursive function)</em> юм. Гэвч хэрэв функц өөрийгөө дуудаад байвал түүний гүйцэтгэл хэзээ ч дуусахгүй. Тиймээс тодорхой <em>хязгаарын нөхцөл (boundary condition)</em> зааж өгдөг. Түүнд хүрмэгц функцийн сүүлчийн дуудалт дуусаж, үр дүнгээ өмнөх дуудалт руугаа буцаана. Өмнөх дуудалт нь эргээд үр дүнгээ түүний өмнөх дуудалт руу буцаана. Хамгийн эхний дуудалт нь дуудагч талдаа эцсийн үр дүнг буцаах хүртэл үр дүнгүүд рекурсийн дээд түвшнүүд рүү гинжин урвалаар дамжин тархдаг. Магадгүй энэ санааг хэдхэн мөрөнд багтаан тайлбарлах амаргүй байх, гэхдээ түр хүлээзнээрэй: бид үүнийг цааш нь өөрсдийн нэг мөрт кодын жишээн дээр нарийвчлан ярилцах болно.</p>
+<p>Ерөнхий тохиолдолд <span class="math inline">\(f\)</span> рекурсив функцийг бүтээхэд дөрвөн үе шат ордог:</p>
+<ol type="1">
+<li>Анхны бодлогыг илүү жижиг дэд бодлогуудад хуваах.</li>
+<li>Эдгээр жижиг дэд бодлогыг <span class="math inline">\(f\)</span> функцийн оролтын өгөгдөл болгон ашиглах (цааш нь бүр жижиг алхмууд болгон хуваана гэх мэт).</li>
+<li><em>Суурь тохиолдол (base case)</em> буюу <span class="math inline">\(f\)</span> функцийг цааш дуудахгүйгээр тооцоолох боломжтой оролтын өгөгдлийн хамгийн бага хувилбарыг тодорхойлох.</li>
+<li>Гарган авсан жижиг үр дүнгүүдийг нийт үр дүн болгон нэгтгэх аргыг заах.</li>
+</ol>
+<p>Бид <code>n</code> хэмээх ганц аргументтай ламбда функц үүсгэж, түүнийг <code>factorial</code> хувьсагчид оноосон. Дараа нь <code>factorial(n)</code> функцийн дуудалтын үр дүнг тооцоолохын тулд <code>factorial(n-1)</code> нэрлэсэн функцийг дуудсан. <code>n</code> утга нь Премьер лигийн хөлбөмбөгийн багуудын тоо (<code>n=20</code>) эсвэл өөр ямар ч утга, тухайлбал дээрх Листинг 6.3 дахь шиг утга байж болно.</p>
+<p>Энгийнээр хэлбэл, бид илүү хялбар бодлого болох <code>factorial(n-1)</code>-ийн шийдийг оролтын <code>n</code> аргументаар үржүүлэх замаар илүү нарийн төвөгтэй <code>factorial(n)</code> бодлогын шийдийг бүрдүүлж байна. <code>n &lt;= 1</code> суурь тохиолдолд хүрмэгц код дотор «хатуу суулгасан» (hardcoded) <code>factorial(1) = factorial(0) = 1</code> шийдийг зүгээр л буцаадаг.</p>
+<p>Энэ алгоритм нь хэрэв эхлээд бодлогоо сайтар эргэцүүлэн бодвол түүнийг шийдэх энгийн, товч бөгөөд үр дүнтэй аргыг ихэвчлэн олж болдгийг харуулж байна. Хамгийн энгийн шийдийг сонгох нь өөрийн алгоритм зохиох хамгийн чухал элементүүдийн нэг юм. Эхлэн суралцагчид нүсэр, хэт хүндрүүлсэн код бичдэгээ байнга анзаардаг.</p>
+<p>Энэ тохиолдолд факториалын рекурсив (нэг мөрт) тодорхойлолт нь рекурсгүйгээр бичсэн <em>давталтат буюу итератив (iterative)</em> (нэг мөрт) тодорхойлолтоос богино байна. Дасгал болгож энэ нэг мөрт кодыг рекурсгүйгээр болон гаднын сан ашиглахгүйгээр дахин бичиж үзээрэй — энэ нь огтхон ч энгийн зүйл биш бөгөөд илүү урт код шаардах нь гарцаагүй!</p>
+</section>
+</section>
+<section id="левенштейний-зайг-тооцоолох-нь" class="level2">
+<h2 class="anchored" data-anchor-id="левенштейний-зайг-тооцоолох-нь">6.4. Левенштейний зайг тооцоолох нь</h2>
+<p>Энэ хэсэгт та Левенштейний зайг тооцоолоход ашиглагддаг чухал алгоритмын талаар суралцах болно. Энэ алгоритмыг ойлгох нь өмнөх хэсгүүдийнхээс илүү төвөгтэй тул та дашрамд нь бодлогыг тодорхой задлан шинжлэх ур чадвараа мөн дасгалжуулах болно.</p>
+<section id="ерөнхий-тайлбар-3" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-3">Ерөнхий тайлбар</h3>
+<p><em>Левенштейний зай (Levenshtein distance)</em> гэдэг нь хоёр тэмдэгтийн мөрийн хоорондох зайг тооцоолох <em>хэмжигдэхүүн (metric)</em> юм; өөрөөр хэлбэл, энэ нь хоёр тэмдэгтийн мөрийн ижил төстэй байдлыг тоон хэлбэрээр үнэлэхэд үйлчилдэг. Үүний өөр нэг нэршил болох <em>засварлах зай (edit distance)</em> нь түүний тусламжтай чухам юуг хэмждэг болохыг яг таг тодорхойлдог: нэг тэмдэгт мөрийг нөгөө болгон хувиргахад хэдэн тэмдэгтийн засвар (<em>оруулах (insertion)</em>, <em>устгах (deletion)</em> болон <em>солих (substitution)</em>) шаардлагатай вэ гэдгийг хэмжинэ. Левенштейний зай бага байх тусам тэмдэгт мөрүүд хоорондоо илүү төстэй байна.</p>
+<p>Левенштейний зай нь тухайлбал таны ухаалаг утасны <em>автомат залруулга (autocorrect)</em> хийх програмд өргөн хэрэглэгддэг. Хэрэв та WhatsApp мессенжертээ <code>helo</code> гэж бичвэл ухаалаг утас толь бичигт байхгүй үгийг илрүүлж, орлуулах хамгийн магадлалтай хэд хэдэн үгийг сонгосны дараа тэдгээрийг Левенштейний зайгаар нь эрэмбэлнэ. Жишээ нь, энэ тохиолдолд хамгийн бага Левенштейний зайтай буюу хамгийн их ижил төстэй үг нь <code>hello</code> тэмдэгтийн мөр байх тул утас <code>helo</code>-г автоматаар <code>hello</code> болгон солино.</p>
+<p>Харьцангуй бага төстэй <code>'cat'</code> болон <code>'chello'</code> гэсэн хоёр тэмдэгт мөрийн жишээг авч үзье. Хүснэгт 6.1-т эхний тэмдэгт мөрөөс хоёр дахь тэмдэгт мөрийг гарган авахад шаардлагатай бөгөөд Левенштейний зайг тодорхойлох засваруудын хамгийн цөөн дарааллыг харуулав.</p>
+<p><strong>Хүснэгт 6.1.</strong> <code>'cat'</code>-ийг <code>'chello'</code> болгон хувиргах засваруудын хамгийн цөөн дараалал</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Одоогийн үг</th>
+<th>Хийгдсэн засвар</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>cat</code></td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td><code>cht</code></td>
+<td><code>a</code>-г <code>h</code>-аар солино</td>
+</tr>
+<tr class="odd">
+<td><code>che</code></td>
+<td><code>t</code>-г <code>e</code>-ээр солино</td>
+</tr>
+<tr class="even">
+<td><code>chel</code></td>
+<td><code>3</code>-р байрлалд <code>l</code> оруулна</td>
+</tr>
+<tr class="odd">
+<td><code>chell</code></td>
+<td><code>4</code>-р байрлалд <code>l</code> оруулна</td>
+</tr>
+<tr class="even">
+<td><code>chello</code></td>
+<td><code>5</code>-р байрлалд <code>o</code> оруулна</td>
+</tr>
+</tbody>
+</table>
+<p>Хүснэгт 6.1 нь <code>'cat'</code> тэмдэгтийн мөрийг таван алхмаар <code>'chello'</code> болгон хувиргаж байгааг харуулж байгаа тул Левенштейний зай нь <code>5</code>-тай тэнцүү байна.</p>
+</section>
+<section id="код-3" class="level3">
+<h3 class="anchored" data-anchor-id="код-3">Код</h3>
+<p>Одоо <code>a</code> ба <code>b</code>, <code>a</code> ба <code>c</code>, <code>b</code> ба <code>c</code> тэмдэгтийн мөрүүдийн хоорондох Левенштейний зайг тооцоолох Python-ий нэг мөрт кодыг бичье (Листинг 6.4).</p>
+<p><strong>Листинг 6.4.</strong> Ганц мөр кодоор хоёр тэмдэгтийн мөрийн Левенштейний зайг тооцоолох нь</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> <span class="st">"cat"</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> <span class="st">"chello"</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>c <span class="op">=</span> <span class="st">"chess"</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>ls <span class="op">=</span> <span class="kw">lambda</span> a, b: <span class="bu">len</span>(b) <span class="cf">if</span> <span class="kw">not</span> a <span class="cf">else</span> <span class="bu">len</span>(a) <span class="cf">if</span> <span class="kw">not</span> b <span class="cf">else</span> <span class="bu">min</span>(  <span class="co"># (1)</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  ls(a[<span class="dv">1</span>:], b[<span class="dv">1</span>:])<span class="op">+</span>(a[<span class="dv">0</span>] <span class="op">!=</span> b[<span class="dv">0</span>]),  <span class="co"># (2)</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  ls(a[<span class="dv">1</span>:], b)<span class="op">+</span><span class="dv">1</span>,  <span class="co"># (3)</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  ls(a, b[<span class="dv">1</span>:])<span class="op">+</span><span class="dv">1</span>)  <span class="co"># (4)</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(ls(a,b))</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(ls(a,c))</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(ls(b,c))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Програмыг ажиллуулахаасаа өмнө энэ кодын хэсгийн ажиллах үр дүнг тооцоолоод үзээрэй.</p>
+</section>
+<section id="ажиллах-зарчим-3" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-3">Ажиллах зарчим</h3>
+<p>Код руу гүнзгийрэн орохоосоо өмнө энэ нэг мөрт кодод идэвхтэй ашиглагдаж байгаа Python-ий нэгэн чухал заль мэхийг харцгаая. Python хэлэнд <em>объект бүр</em> <code>True</code> эсвэл <code>False</code>-той тэнцүү <em>бүүлийн утга (boolean value)</em>-тай байдаг. Үнэн хэрэгтээ ихэнх объект <code>True</code> утгатай тэнцүү байдаг бөгөөд ердөө цөөхөн хэдэн объект л <code>False</code> утгатай тэнцүү болохыг зөн совингоор тааварлахад хялбар юм:</p>
+<ul>
+<li><code>0</code> тоон утга <code>False</code>-той тэнцүү;</li>
+<li>хоосон тэмдэгт мөр <code>''</code> <code>False</code>-той тэнцүү;</li>
+<li>хоосон жагсаалт <code>[]</code> <code>False</code>-той тэнцүү;</li>
+<li>хоосон олонлог <code>set()</code> <code>False</code>-той тэнцүү;</li>
+<li>хоосон ассоциатив массив <code>{}</code> <code>False</code>-той тэнцүү.</li>
+</ul>
+<p><em>Туршилтын дүрэм (rule of thumb)</em> болгон авч үзвэл: Python-ий объектууд хоосон эсвэл тэгтэй тэнцүү бол <code>False</code> гэж тооцогдоно. Энэ мэдээллээр зэвсэглээд бид Левенштейний зайг тооцоолох функцийн эхний хэсгийг харж болно: оролтод <code>a</code> болон <code>b</code> хоёр тэмдэгт мөрийн утгыг авч, <code>a</code>-г <code>b</code> болгон хувиргахад шаардлагатай засваруудын тоог буцаадаг ламбда функц <strong>(1)</strong>-ийг үүсгэе. Хоёр энгийн (<em>тривиал</em>) тохиолдол оршин байна: хэрэв <code>a</code> тэмдэгт мөрийн утга хоосон бол <code>b</code> тэмдэгт мөрийн бүх тэмдэгтийг нэг нэгээр нь оруулахад л хангалттай тул хамгийн бага засварлах зай нь <code>len(b)</code>-тэй тэнцүү байна. Үүнтэй адилаар, хэрэв <code>b</code> тэмдэгт мөрийн утга хоосон бол хамгийн бага засварлах зай нь <code>len(a)</code>-тай тэнцүү байна. Энэ нь хэрэв эдгээр тэмдэгт мөрийн аль нэг нь хоосон байвал бид зөв засварлах зайг шууд буцааж чадна гэсэн үг юм.</p>
+<p>Хоёр тэмдэгт мөрийн утга хоёулаа хоосон биш байг. Зураг 6.3-т үзүүлсний дагуу анхны <code>a</code> ба <code>b</code> тэмдэгт мөрүүдийн илүү жижиг <em>дагавар буюу төгсгөл хэсэг (suffix)</em>-үүдийн Левенштейний зайг тооцоолох замаар бид бодлогыг хялбарчилж чадна.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/u06a_p223_fig1.png" class="img-fluid figure-img"></p>
+<figcaption>Зураг 6.3. Эхлээд бодлогын илүү жижиг алхмуудыг бодох замаар <code>'cat'</code> ба <code>'chello'</code> үгсийн Левенштейний зайг рекурсивээр тооцоолох нь</figcaption>
+</figure>
+</div>
+<p><code>'cat'</code> болон <code>'chello'</code> үгсийн хувьд Левенштейний зайг рекурсивээр тооцоолохын тулд бид эхлээд тооцооллын илүү хялбар бодлогуудыг (рекурсивээр) шийднэ:</p>
+<ol type="1">
+<li><code>at</code> болон <code>hello</code> дагавруудын хоорондох зайг тооцоолно. Учир нь хэрэв <code>at</code>-ийг <code>hello</code> болгон хэрхэн хувиргахыг мэдэж байгаа бол эхлээд эхний тэмдэгтийг өөрчлөх (эсвэл хоёр тэмдэгт мөр ижил тэмдэгтээр эхэлж байвал хэвээр үлдээх) замаар <code>cat</code>-ийг <code>chello</code> болгон хялбархан хувиргаж чадна. Хэрэв энэ зай <code>5</code>-тай тэнцүү бол <code>cat</code> ба <code>chello</code>-ийн хоорондох зай ч мөн <code>5</code>-аас хэтрэхгүй гэж дүгнэж болно, учир нь яг тэр засваруудын дарааллаар нэгийг нь нөгөөгөөс гарган авч болно (хоёр үг хоёулаа <code>c</code> тэмдэгтээр эхэлж байгаа тул түүнийг засварлах шаардлагагүй).</li>
+<li><code>at</code> болон <code>chello</code> дагавруудын хоорондох зайг тооцоолно. Хэрэв энэ нь <code>6</code>-тай тэнцүү бол <code>cat</code> ба <code>chello</code>-ийн хоорондох зай <code>6 + 1 = 7</code>-оос хэтрэхгүй гэж дүгнэж болно, учир нь эхний үгийн эхэн дэх <code>c</code> тэмдэгтийг зүгээр л авч хаяад (нэг нэмэлт үйлдэл), дараа нь <code>at</code>-аас <code>chello</code>-г гарган авах яг тэр шийдийг дахин ашиглаж болно.</li>
+<li><code>cat</code> болон <code>hello</code> хоорондох зайг тооцоолно. Хэрэв энэ нь <code>5</code>-тай тэнцүү бол <code>cat</code> ба <code>chello</code>-ийн хоорондох зай <code>5 + 1 = 6</code>-аас хэтрэхгүй гэж дүгнэж болно, учир нь хоёр дахь үгийн эхэнд <code>c</code> тэмдэгтийг зүгээр л оруулж (нэг нэмэлт үйлдэл) болно.</li>
+</ol>
+<p>Эдгээр нь эхний тэмдэгт дээр хийж болох бүх боломжит үйлдлүүд (солих, устгах, оруулах) учраас <code>cat</code> ба <code>chello</code>-ийн хоорондох Левенштейний зай нь 1, 2 болон 3-р тохиолдлуудын хамгийн багатай нь тэнцүү байна. Одоо Листинг 6.4 дэх гурван тохиолдлыг илүү нарийвчлан авч үзье.</p>
+<p>Нэгдүгээрт, бид <code>a[1:]</code> ба <code>b[1:]</code> хоорондох засварлах зайг <strong>(2)</strong> рекурсивээр тооцоолж байна. Хэрэв эхлэл тэмдэгтүүд болох <code>a[0]</code> ба <code>b[0]</code> ялгаатай байвал <code>a[0]</code>-ийг <code>b[0]</code>-ээр солих замаар нөхцөл байдлыг засах шаардлагатай тул засварлах зайг нэгээр нэмэгдүүлнэ. Эхлэл тэмдэгтүүд давхцсан үед илүү хялбар <code>ls(a[1:], b[1:])</code> бодлогын шийд нь Зураг 6.3-т таны харсанчлан илүү төвөгтэй <code>ls(a, b)</code> бодлогын шийдтэй давхцана.</p>
+<p>Хоёрдугаарт, бид <code>a[1:]</code> ба <code>b</code> хоорондох зайг <strong>(3)</strong> рекурсивээр тооцоолж байна. Тооцооллын (<code>a[1:]</code>-ийг <code>b</code> болгон хувиргах) үр дүн бидэнд мэдэгдэж байгаа гэж үзье — тэгвэл одоо нэг алхам цааш буюу <code>a</code>-аас <code>b</code> хүртэлх зайг хэрхэн тооцоолох вэ? Хариулт: <code>a</code>-ийн эхнээс эхний <code>a[0]</code> тэмдэгтийг зүгээр л устгах буюу яг нэгээр илүү үйлдэл хийнэ. Үүний ачаар бид илүү төвөгтэй бодлогыг илүү энгийн бодлого руу шилжүүллээ.</p>
+<p>Гуравдугаарт, бид <code>a</code> ба <code>b[1:]</code> хоорондох зайг <strong>(4)</strong> рекурсивээр тооцоолж байна. Тооцооллын (<code>a</code>-г <code>b[1:]</code> болгон хувиргах) үр дүн бидэнд мэдэгдэж байгаа гэж үзье. Тэгвэл одоо <code>a</code>-аас <code>b</code> хүртэлх зайг хэрхэн тооцоолох вэ? Энэ тохиолдолд бид <code>b[1:]</code> үгийн эхэнд <code>b[0]</code> тэмдэгтийг оруулснаар зүгээр л нэг алхам цааш (<code>a</code>-аас <code>b[1:]</code> руу, тэндээс <code>b</code> рүү) алхах ба энэ нь зайг нэгээр нэмэгдүүлнэ.</p>
+<p>Эцэст нь бид эдгээр гурваас (эхний тэмдэгтийг солих, эхний тэмдэгтийг устгах болон эхний тэмдэгтийг оруулах) хамгийн бага засварлах зайг зүгээр л сонгож авна.</p>
+<p>Энэхүү нэг мөрт шийдэл нь рекурстэй ажиллах ур чадварын ач холбогдлыг дахин харуулж байна. Магадгүй рекурсийг ойлгох нь танд тийм ч амар өгөгдөхгүй байж мэдэх ч үүнтэй төстэй рекурсийн олон бодлогыг судлахын хэрээр гарцаагүй танд ойлгогдох болно.</p>
+</section>
+</section>
+<section id="функциональ-програмчлалын-тусламжтай-булеан-тооцоолох-нь" class="level2">
+<h2 class="anchored" data-anchor-id="функциональ-програмчлалын-тусламжтай-булеан-тооцоолох-нь">6.5. Функциональ програмчлалын тусламжтай булеан тооцоолох нь</h2>
+<p>Энэ хэсэгт бид танд <em>булеан (powerset)</em> буюу бүх дэд олонлогийн олонлог хэмээх математикийн чухал ойлголтын талаар өгүүлэх болно. Булеаныг статистик, олонлогийн онол, <em>функциональ програмчлал (functional programming)</em>, магадлалын онол болон алгоритмын шинжилгээнд ашигладаг.</p>
+<section id="ерөнхий-тайлбар-4" class="level3">
+<h3 class="anchored" data-anchor-id="ерөнхий-тайлбар-4">Ерөнхий тайлбар</h3>
+<p><em>Булеан (powerset)</em> гэдэг нь өгөгдсөн <span class="math inline">\(s\)</span> олонлогийн хоосон олонлог <code>{}</code>, анхны <span class="math inline">\(s\)</span> олонлог болон бусад бүх боломжит дэд олонлогийг багтаасан бүх дэд олонлогийн олонлог юм. Доор хэдэн жишээг харуулав.</p>
+<p>Жишээ 1:</p>
+<ul>
+<li>олонлог: <span class="math inline">\(s = \{1\}\)</span>;</li>
+<li>түүний булеан: <span class="math inline">\(P = \{\{\}, \{1\}\}\)</span>.</li>
+</ul>
+<p>Жишээ 2:</p>
+<ul>
+<li>олонлог: <span class="math inline">\(s = \{1, 2\}\)</span>;</li>
+<li>түүний булеан: <span class="math inline">\(P = \{\{\}, \{1\}, \{2\}, \{1, 2\}\}\)</span>.</li>
+</ul>
+<p>Жишээ 3:</p>
+<ul>
+<li>олонлог: <span class="math inline">\(s = \{1, 2, 3\}\)</span>;</li>
+<li>түүний булеан: <span class="math inline">\(P = \{\{\}, \{1\}, \{2\}, \{3\}, \{1, 2\}, \{1, 3\}, \{2, 3\}, \{1, 2, 3\}\}\)</span>.</li>
+</ul>
+<p><span class="math inline">\(n\)</span> элементээс бүрдэх <span class="math inline">\(s\)</span> олонлогийн булеан <span class="math inline">\(P_n\)</span>-ийг тооцоолохын тулд <span class="math inline">\((n - 1)\)</span> элементээс бүрдэх <span class="math inline">\(s\)</span>-ийн дэд олонлогийн булеан <span class="math inline">\(P_{n - 1}\)</span>-ийг ашиглаж болно. Бидэнд <span class="math inline">\(s = \{1, 2, 3\}\)</span> олонлогийн булеаныг тооцоолох шаардлагатай байг.</p>
+<ol type="1">
+<li>Тэг элементтэй <span class="math inline">\(P_0\)</span> булеаны анхны утгыг <span class="math inline">\(P_0 = \{\{\}\}\)</span> гэж өгнө. Өөрөөр хэлбэл, энэ нь хоосон олонлогийн булеан юм. Энэ нь зөвхөн хоосон олонлог өөрийг нь агуулна.</li>
+<li><span class="math inline">\((n - 1)\)</span> элементээс бүрдэх олонлогийн <span class="math inline">\(P_{n - 1}\)</span> булеанаас <span class="math inline">\(n\)</span> элементээс бүрдэх олонлогийн <span class="math inline">\(P_n\)</span> булеаныг үүсгэхийн тулд <span class="math inline">\(s\)</span> олонлогоос нэг (дурын) <span class="math inline">\(x\)</span> элементийг авч, дараах процедурын тусламжтай үүсэх бүх дэд олонлогийг илүү том <span class="math inline">\(P_n\)</span> булеанд багтаана.</li>
+<li><span class="math inline">\(P_{n - 1}\)</span> доторх бүх <span class="math inline">\(p\)</span> олонлогоор гүйж, <span class="math inline">\(x\)</span> ба <span class="math inline">\(p\)</span>-ийн нэгдлээс тогтох шинэ дэд олонлогуудыг үүсгэнэ. Үүний үр дүнд бид олонлогуудын шинэ түр олонлог <span class="math inline">\(T\)</span>-г гарган авна. Жишээ нь, хэрэв <span class="math inline">\(P_2 = \{\{\}, \{1\}, \{2\}, \{1, 2\}\}\)</span> бол бид <span class="math inline">\(P_2\)</span>-ийн бүх олонлогт <span class="math inline">\(x\)</span> элементийг нэмэх замаар <span class="math inline">\(T = \{\{3\}, \{1, 3\}, \{2, 3\}, \{1, 2, 3\}\}\)</span> гэсэн олонлогуудын түр олонлогийг үүсгэнэ.</li>
+<li>Энэхүү шинэ <span class="math inline">\(T\)</span> олонлогуудын олонлогийг <span class="math inline">\(P_{n - 1}\)</span> булеантай нэгтгэж <span class="math inline">\(P_n\)</span> булеаныг гарган авна. Жишээлбэл, <span class="math inline">\(P_3\)</span> булеаныг <span class="math inline">\(T\)</span> түр олонлогийг <span class="math inline">\(P_2\)</span> булеантай дараах байдлаар нэгтгэж гаргаж авна: <span class="math inline">\(P_3 = T \cup P_2\)</span>.</li>
+<li>Анхны <span class="math inline">\(s\)</span> олонлог хоосон болох хүртэл 2-р алхам руу шилжинэ.</li>
+</ol>
+<p>Доор таныг энэ стратегийн талаар илүү нарийвчилсан тайлбарууд хүлээж байна.</p>
+</section>
+<section id="reduce-функц" class="level3">
+<h3 class="anchored" data-anchor-id="reduce-функц"><code>reduce()</code> функц</h3>
+<p>Гэхдээ эхлээд манай нэг мөрт кодод ашиглах Python-ий чухал функц болох <code>reduce()</code>-тай сайтар танилцах шаардлагатай. Энэ функц нь Python 2-т суурилагдсан байсан боловч Python бүтээгчид үүнийг хэтэрхий бага ашиглаж байна гэж үзээд Python 3-т оруулаагүй тул эхлээд <code>functools</code> сангаас импортлох шаардлагатай болно.</p>
+<p><code>reduce()</code> функц гурван аргумент авдаг: <code>reduce(функц, давталт_хийх_объект, анхны_утга)</code>. <code>функц</code> аргумент нь <code>x</code> болон <code>y</code> гэсэн хоёр утгыг нэг утга болгон хэрхэн <em>эвхэх буюу хураах (reduce/fold)</em> аргыг тодорхойлно (жишээлбэл, <code>lambda x, y: x + y</code>). Ийм замаар <code>давталт_хийх_объект</code> (хоёр дахь аргумент)-д зөвхөн ганц утга үлдэх хүртэл түүний хоёр утгыг давталтаар нэгтгэн хурааж болно. <code>анхны_утга</code> аргумент нь заавал шаардлагатай биш бөгөөд хэрэв заагаагүй бол Python анхдагчаар <code>давталт_хийх_объект</code>-ын эхний утгыг ашиглана.</p>
+<p>Жишээлбэл, <code>reduce(lambda x, y: x + y, [0, 1, 2, 3])</code>-ийг дуудахад дараах тооцоолол хийгдэнэ: <code>(((0 + 1) + 2) + 3) = 6</code>. Өөрөөр хэлбэл, эхлээд <code>x=0</code> ба <code>y=1</code> хоёр утга тэдгээрийн нийлбэр <code>x + y = 0 + 1 = 1</code> болж хураагдана. Ламбда функцийн эхний дуудалтын энэ үр дүн нь түүний хоёр дахь дуудалтын оролтын өгөгдөл болно: <code>x=1</code> ба <code>y=2</code>. Үүний үр дүнд <code>x + y = 1 + 2 = 3</code> нийлбэр гарна. Эцэст нь ламбда функцийн хоёр дахь дуудалтын энэ үр дүн нь түүний гурав дахь дуудалтын оролтын өгөгдөл болно: <code>x=3</code> ба <code>y=3</code>. Үр дүнд нь <code>x + y = 3 + 3 = 6</code> нийлбэр гарна.</p>
+<p>Энэ сүүлийн жишээн дээр таны анзаарсанчлан <code>x</code>-ийн утга нь үргэлж ламбда функцийн өмнөх дуудалтын үр дүнтэй тэнцүү байлаа. <code>x</code> аргумент нь <em>хуримтлуулагч утга (accumulator)</em>-ын үүргийг гүйцэтгэдэг бол <code>y</code> аргумент нь <code>давталт_хийх_объект</code>-оос авах <em>шинэчлэгдэх утга (updating value)</em>-ын үүргийг гүйцэтгэдэг. Ийм үйлдэл нь давталтаар <code>давталт_хийх_объект</code>-ын бүх утгыг нэг утга руу «хураах» зорилготой. Заавал биш гурав дахь аргумент нь <code>x</code>-ийн анхны утгыг тодорхойлдог. Энэ бүхэн нь доор Листинг 6.5-д үзүүлсний дагуу дарааллын <em>агрегатор (aggregator)</em>-ийг тодорхойлох боломжийг олгодог.</p>
+</section>
+<section id="жагсаалт-дээрх-арифметик-үйлдлүүд" class="level3">
+<h3 class="anchored" data-anchor-id="жагсаалт-дээрх-арифметик-үйлдлүүд">Жагсаалт дээрх арифметик үйлдлүүд</h3>
+<p>Нэг мөрт кодоо шууд авч үзэхээсээ өмнө та жагсаалт дээр хийдэг өөр хоёр үйлдэл хэрхэн ажилладгийг ойлгох хэрэгтэй. Эхнийх нь хоёр жагсаалтыг хооронд нь залгадаг <em>жагсаалт залгах (list concatenation)</em> <code>+</code> оператор юм. Жишээлбэл, <code>[1, 2] + [3, 4]</code> үйлдлийн үр дүн нь <code>[1, 2, 3, 4]</code> шинэ жагсаалт болно. Хоёр дахь нь хоёр олонлогийг нэгтгэх энгийн үйлдлийг гүйцэтгэдэг <em>нэгдлийн (union)</em> <code>|</code> оператор юм. Жишээлбэл, <code>{1, 2} | {3, 4}</code> илэрхийллийн үр дүн нь <code>{1, 2, 3, 4}</code> шинэ олонлог болно.</p>
+</section>
+<section id="код-4" class="level3">
+<h3 class="anchored" data-anchor-id="код-4">Код</h3>
+<p>Листинг 6.5-д өгөгдсөн <code>s</code> олонлогийн булеаныг тооцоолох нэг мөрт шийдлийг үзүүлэв.</p>
+<p><strong>Листинг 6.5.</strong> Өгөгдсөн олонлогийн булеаныг тооцоолох нэг мөрт шийдэл</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">## Хамаарал</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> functools <span class="im">import</span> <span class="bu">reduce</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co">## Өгөгдөл</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> {<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>}</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co">## Нэг мөрт</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>ps <span class="op">=</span> <span class="kw">lambda</span> s: <span class="bu">reduce</span>(<span class="kw">lambda</span> P, x: P <span class="op">+</span> [subset <span class="op">|</span> {x} <span class="cf">for</span> subset <span class="kw">in</span> P],  <span class="co"># (1)</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>     s, [<span class="bu">set</span>()])  <span class="co"># (2)</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="co">## Үр дүн</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(ps(s))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Энэ кодын хэсэг юу буцаахыг таагаад үзээрэй!</p>
+</section>
+<section id="ажиллах-зарчим-4" class="level3">
+<h3 class="anchored" data-anchor-id="ажиллах-зарчим-4">Ажиллах зарчим</h3>
+<p>Энэхүү нэг мөрт кодын санаа нь булеаныг хоосон олонлогоос <strong>(2)</strong> эхлүүлэн үүсгэж, цааш нэмэх зүйл үлдэхгүй болтол түүнд дэд олонлогуудыг <strong>(1)</strong> дараалан нэмэх явдал юм.</p>
+<p>Анхнаасаа булеан нь зөвхөн хоосон олонлогийг агуулна. Алхам бүрд бид <code>s</code> өгөгдлийн олонлогоос нэг <code>x</code> элемент авч, булеаны <strong>(2)</strong> дэд олонлог бүрд <code>x</code>-ийг нэмэх замаар жам ёсоор үүсэх шинэ дэд олонлогуудыг бий болгодог. Дээрээс таны харсанчлан <code>s</code> өгөгдлийн олонлогоос нэмэлт <code>x</code> элемент авах бүрд булеаны хэмжээ хоёр дахин нэмэгддэг. Ийм аргаар нэг удаад өгөгдлийн олонлогийн нэг элементээр (гэхдээ нэг дор <span class="math inline">\(n\)</span> дэд олонлогоор) <span class="math inline">\(n\)</span> дэд олонлогоос тогтох булеаныг өсгөж болно. Булеаны хэмжээ <em>экспоненциаль (exponential)</em> хурдаар өсдөгийг анхаарна уу: өгөгдлийн олонлогийн шинэ <code>x</code> элемент бүр нь булеаны хэмжээг хоёр дахин өсгөхөд хүргэдэг. Энэ бол булеаны салшгүй шинж чанар бөгөөд тэдгээр нь ердөө хэдхэн арван элементтэй харьцангуй жижиг өгөгдлийн олонлогийн тохиолдолд ч ямар ч хадгалах санг асар хурдан дүүргэдэг.</p>
+<p><code>reduce()</code> функцийн тусламжтайгаар бид одоогийн булеаныг <code>P</code> хувьсагчид (анх зөвхөн хоосон олонлогийг агуулсан) хадгалж байна. <em>Жагсаалтын ойлголт (list comprehension)</em> ашиглан <code>reduce()</code> функц нь одоо байгаа дэд олонлог бүрд нэгийг харгалзуулан шинэ дэд олонлогуудыг үүсгэж, тэдгээрийг <code>P</code> булеанд нэмдэг. Тухайлбал, энэ нь өгөгдлийн олонлогоос <code>x</code> утгыг дэд олонлог бүрд нэмж, улмаар булеаны хэмжээг хоёр дахин нэмэгдүүлдэг (ингэснээр одоо өгөгдлийн олонлогийн <code>x</code> элементийг агуулсан <em>болон</em> агуулаагүй дэд олонлогуудыг хоёуланг нь багтаана). Үүний ачаар <code>reduce()</code> функц нь <code>P</code> булеан болон өгөгдлийн олонлогийн <code>x</code> элемент гэсэн хоёр элементийг дараалан «нэгтгэн нийлүүлдэг».</p>
+<p>Иймээс манай нэг мөрт кодын үр дүн дараах байдалтай харагдана:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Үр дүн</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(ps(s))</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co"># [set(), {1}, {2}, {1, 2}, {3}, {1, 3}, {2, 3}, {1, 2, 3}]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+
+
+</section>
+</section>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr>
+<ol>
+<li id="fn1"><p>Кормен Т. Х., Лейзерсон Ч. И., Ривест Р. Л., Штайн К. Алгоритмы: построение и анализ. 3-е изд. — М.: Вильямс, 2013.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./ch05-regex.html" class="pagination-link" aria-label="5. Регуляр илэрхийллүүд">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">5. Регуляр илэрхийллүүд</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./ch06b-algorithms-part2.html" class="pagination-link" aria-label="6. Алгоритмууд (2-р хэсэг)">
+        <span class="nav-page-text">6. Алгоритмууд (2-р хэсэг)</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
