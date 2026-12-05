@@ -1,6 +1,6 @@
 # Номын тухай {.unnumbered}
 
-Энэхүү цахим ном нь **Кристиан Майер (Christian Mayer)**-ийн *Python One-Liners: Write Concise, Eloquent Python Like a Professional* (*Однострочники Python: лаконичный и содержательный код*, Питер, 2022) бүтээлийн монгол хэл дээрх Quarto ном юм.
+Энэхүү цахим ном нь **Кристиан Майер (Christian Mayer)**-ийн *Python One-Liners: Write Concise, Eloquent Python Like a Professional* бүтээлийн монгол хэл дээрх орчуулгын ном юм.
 
 ## Номын агуулга
 

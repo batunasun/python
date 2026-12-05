@@ -4,9 +4,8 @@ project:
 
 book:
   title: "Python-ийн нэг мөртүүд: Товч бөгөөд агуулга сайтай код"
-  subtitle: "Python One-Liners / Однострочники Python — Кристиан Майер (Christian Mayer)"
-  author: "Кристиан Майер (Christian Mayer)"
-  date: "2026-12-04"
+  subtitle: "Python One-Liners / Christian Mayer"
+
   chapters:
     - index.qmd
     - intro.qmd
